@@ -820,7 +820,7 @@ let tok=null,tokenClient=null;
 try{const t=JSON.parse(store.get("consigne-jeton")||"null");if(t&&t.exp>Date.now()+6e4)tok=t}catch(e){}
 let cfgId="";
 if(SA){const m=location.hash.match(/(?:^#|&)cid=([\w.\-]+\.apps\.googleusercontent\.com)/);if(m){store.set("consigne-client-id",m[1]);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}}
-const clientId=()=>store.get("consigne-client-id")||cfgId||CLIENT_ID_DEFAUT;
+const clientId=()=>cfgId||store.get("consigne-client-id")||CLIENT_ID_DEFAUT;
 const signedIn=()=>!!(tok&&tok.exp>Date.now());
 function gisLoad(){return new Promise((ok,ko)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=()=>ok();s.onerror=()=>ko(new Error("Script Google non chargé"));document.head.append(s)})}
 async function gisInit(){
