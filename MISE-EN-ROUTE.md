@@ -9,7 +9,7 @@ Consigne fonctionne seule, sans Claude : elle parle directement à Google Agenda
 3. « Écran de consentement OAuth » : type **Externe**, nom d'application « Consigne », votre e-mail en contact. Dans « Utilisateurs test », ajoutez votre adresse Google (tant que l'application reste en mode Test, vous seul pouvez vous connecter, ce qui est voulu).
 4. « Identifiants », puis « Créer des identifiants », puis **ID client OAuth**, type **Application Web**.
    - Origines JavaScript autorisées : `https://ytl1-ops.github.io`
-   - Pas d'URI de redirection nécessaire.
+   - URI de redirection autorisés : `https://ytl1-ops.github.io/AGENDA-VOICE/` (exactement, avec la barre finale ; Connexions dans Consigne affiche l'adresse à copier).
 5. Copier l'ID client (il finit par `.apps.googleusercontent.com`). Ce n'est pas un secret.
 
 ## 2. Ouvrir Consigne sur le téléphone

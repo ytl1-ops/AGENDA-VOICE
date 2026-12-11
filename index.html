@@ -305,7 +305,13 @@ textarea.f{min-height:64px;resize:vertical}
     <div id="cxsa" hidden>
       <label for="cxid">Identifiant client Google (OAuth)</label>
       <input class="f" id="cxid" placeholder="123…apps.googleusercontent.com" autocomplete="off" spellcheck="false">
-      <div class="acts" style="justify-content:flex-start;flex-wrap:wrap;margin:10px 0 14px"><button class="btn p" id="cxin">Se connecter avec Google</button><button class="btn g" id="cxout">Se déconnecter</button><button class="btn g" id="cxnotif">Activer les notifications</button></div>
+      <div class="acts" style="justify-content:flex-start;flex-wrap:wrap;margin:10px 0 14px"><button class="btn p" id="cxin">Se connecter avec Google</button><button class="btn g" id="cxpop">Autre méthode (fenêtre)</button><button class="btn g" id="cxout">Se déconnecter</button><button class="btn g" id="cxnotif">Activer les notifications</button></div>
+    </div>
+    <div id="cxuri" class="cc" style="display:block" hidden>
+      <b>Adresse de retour à autoriser dans Google Cloud</b>
+      <small>Clients, votre client, « URI de redirection autorisés », Ajouter, collez cette adresse exacte puis Enregistrer :</small>
+      <code id="cxuriv" style="display:block;word-break:break-all;margin:6px 0"></code>
+      <button class="btn g" id="cxuricopy">Copier l'adresse</button>
     </div>
     <div id="cxinv" class="cc" style="display:block" hidden>
       <b>Passer l'application à quelqu'un</b>
@@ -739,6 +745,7 @@ const errTxt=e=>{const c=e&&e.code;return c==="server_not_connected"?"Pas relié
 function renderCx(){$("cxl").innerHTML=SVC.map(([k,n,d])=>{const s=ST[k]||{c:"",t:"À vérifier"};return`<div class="cc"><span class="ic"><svg viewBox="0 0 24 24"><path d="${IC[k]}"/></svg></span><div><b>${n}</b><small>${d}</small><span class="st ${s.c}">${esc(s.t)}</span></div><button class="btn g" data-t="${k}">Tester</button></div>`}).join("")}
 async function initCx(){
   if(SA){$("cxsa").hidden=false;$("cxid").value=clientId();$("cxout").hidden=!tok;$("cxin").textContent=signedIn()?"Reconnecter Google":"Se connecter avec Google";
+    $("cxuri").hidden=false;$("cxuriv").textContent=redirectUri();
     $("cxnotif").hidden=!("Notification" in window)||Notification.permission==="granted";
     {const id=clientId(),base=location.origin+location.pathname.replace(/index\.html$/,""),link=id?base+"#cid="+id:base;$("cxinv").hidden=false;
       $("invcopy").onclick=()=>copyTxt("Voici Consigne, mon agenda vocal : "+link,"Lien copié.");
@@ -767,7 +774,9 @@ $("cxl").onclick=async e=>{
 $("cxid").onchange=()=>{const v=$("cxid").value.replace(/\s+/g,"");$("cxid").value=v;if(!ID_OK(v)){toast(v?"Cet identifiant n'est pas un ID client valide (il finit par .apps.googleusercontent.com).":"");return}store.set("consigne-client-id",v);tokenClient=null;gisInit().then(()=>initCx()).catch(e=>toast(e.message))};
 $("cxin").onclick=()=>{const v=$("cxid").value.replace(/\s+/g,"");$("cxid").value=v;
   if(!ID_OK(v)){toast(v?"Cet identifiant n'est pas un ID client valide. Il doit ressembler à 123456789012-abcdef….apps.googleusercontent.com":"Collez d'abord l'ID client Google.");$("cxid").focus();return}
-  if(v!==clientId()){store.set("consigne-client-id",v);tokenClient=null}signIn()};
+  if(v!==clientId()){store.set("consigne-client-id",v);tokenClient=null}signInRedirect()};
+$("cxpop").onclick=()=>{const v=$("cxid").value.replace(/\s+/g,"");if(ID_OK(v)&&v!==clientId()){store.set("consigne-client-id",v);tokenClient=null}signIn()};
+$("cxuricopy").onclick=()=>copyTxt(redirectUri(),"Adresse copiée.");
 $("cxout").onclick=signOut;
 $("cxnotif").onclick=()=>Notification.requestPermission().then(p=>{toast(p==="granted"?"Notifications activées.":"Notifications refusées.");initCx()});
 $("cxgo").onclick=()=>{$("cx").hidden=true;store.set("consigne-cx","1")};
@@ -820,7 +829,10 @@ const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…ap
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
 try{const t=JSON.parse(store.get("consigne-jeton")||"null");if(t&&t.exp>Date.now()+6e4)tok=t}catch(e){}
-let cfgId="";
+let cfgId="",justIn=false;
+if(SA&&/access_token=/.test(location.hash)){try{const q=new URLSearchParams(location.hash.slice(1));
+  if(q.get("access_token")&&q.get("state")&&q.get("state")===store.get("consigne-etat")){tok={t:q.get("access_token"),exp:Date.now()+(+q.get("expires_in")||3600)*1e3};store.set("consigne-jeton",JSON.stringify(tok));justIn=true}
+  store.set("consigne-etat","");history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
 if(SA){const m=location.hash.match(/(?:^#|&)cid=([\w.\-]+\.apps\.googleusercontent\.com)/);if(m){store.set("consigne-client-id",m[1]);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}}
 const ID_OK=v=>/^\d{6,}-[a-z0-9]{8,}\.apps\.googleusercontent\.com$/i.test(v||"");
 const clientId=()=>cfgId||store.get("consigne-client-id")||CLIENT_ID_DEFAUT;
@@ -834,6 +846,13 @@ async function gisInit(){
   return tokenClient;
 }
 function signIn(){if(!tokenClient){toast(clientId()?"Chargement de Google… réessayez dans 2 secondes.":"Collez d'abord l'identifiant client Google.");gisInit().catch(e=>toast(e.message));return}tokenClient.requestAccessToken({prompt:tok?"":"consent"})}
+const redirectUri=()=>location.origin+location.pathname.replace(/index\.html$/,"");
+function signInRedirect(){
+  const id=clientId();if(!ID_OK(id)){toast("ID client Google manquant ou invalide.");return}
+  const st=Math.random().toString(36).slice(2)+Date.now().toString(36);store.set("consigne-etat",st);
+  const q=new URLSearchParams({client_id:id,redirect_uri:redirectUri(),response_type:"token",scope:SCOPES,state:st,include_granted_scopes:"true",prompt:signedIn()?"":"consent"});
+  location.href="https://accounts.google.com/o/oauth2/v2/auth?"+q;
+}
 function signOut(){if(tok&&window.google)try{google.accounts.oauth2.revoke(tok.t,()=>{})}catch(e){}tok=null;store.set("consigne-jeton","");demo=true;load();initCx()}
 const mkErr=(code,message)=>Object.assign(new Error(message),{code,message});
 async function gapi(method,url,body,headers){
@@ -914,7 +933,7 @@ if(SA&&"serviceWorker" in navigator&&location.protocol.startsWith("http"))naviga
     dict.onFinal(({text})=>{base+=text+" ";$("rtxt").value=base});
     dict.onState(onDictState);
   }
-  initCx();showDrive(null);
+  initCx();showDrive(null);if(justIn){toast("Connecté à Google.");justIn=false}
   $("sync").textContent=demo?"Exemples":"";$("sync").className="sync"+(demo?" off":"");
   await load();await watch();setInterval(tick,20e3);setInterval(watch,5*6e4);setTimeout(tick,1500);
   loadCals();
