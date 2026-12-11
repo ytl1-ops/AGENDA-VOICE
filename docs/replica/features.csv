@@ -1,0 +1,25 @@
+feature,area,priority,original,clone,notes
+Vue planning (liste),vues,must,yes,yes,
+Vue jour,vues,must,yes,yes,
+Vue semaine (3 j mobile),vues,must,yes,yes,
+Vue mois,vues,must,yes,yes,
+Bouton Aujourd'hui + navigation,vues,must,yes,yes,
+Glisser pour changer de période,vues,should,yes,yes,
+Menu latéral,navigation,should,yes,yes,
+Bouton flottant +,création,must,yes,yes,
+Commande vocale (dicter),création,must,partial,yes,exigence YORO
+Saisie rapide en langage naturel,création,must,partial,yes,exigence YORO
+Fiche à valider avant inscription,création,must,yes,yes,règle YORO
+Types Appel 9 / Tâche 5 / RDV 10,création,must,no,yes,exigence YORO
+Rappels pop-up,rappels,must,yes,yes,dans la page + rappel natif
+Détail + suppression,événement,must,yes,yes,
+Synchro Google Agenda réel,données,must,yes,yes,MCP
+Choix de l'agenda,données,should,yes,yes,
+Mode sombre,affichage,must,yes,yes,
+Recherche,navigation,could,yes,no,à faire
+Modifier un événement,événement,could,yes,skip,outil update non déclaré
+Invités / Meet,collab,could,yes,skip,hors besoin
+Enregistreur vocal long (inspiré Plaud),vocal,must,no,yes,minuteur + onde + transcription
+Résumé automatique,vocal,should,no,yes,via IA de la page
+Extraction multi-actions à cocher,vocal,must,no,yes,validation avant inscription
+Historique des enregistrements,vocal,could,no,yes,local à l'appareil
