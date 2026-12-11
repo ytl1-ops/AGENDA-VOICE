@@ -23,6 +23,10 @@ Agenda vocal en français pour mobile (priorité Samsung A07), relié à Google 
 
 Capacités déclarées : `dictation`, `sample`, `mcp` (Google Calendar : create_event, list_events, delete_event, list_calendars ; Google Drive : create_file, search_files).
 
+## Passerelle Claude (extension)
+
+`extension/` : outil qui aide Claude à prendre en main une page web, sur téléphone (favori pour Chrome Android) et sur ordinateur (extension Chrome). Guide : [extension/GUIDE.md](extension/GUIDE.md).
+
 ## Documents
 
 - `docs/replica/` : reconnaissance, matrice des fonctionnalités et journal de construction (méthode en salle blanche : aucun code, nom ni élément graphique repris de Google ou de Plaud)
