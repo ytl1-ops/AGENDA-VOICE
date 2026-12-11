@@ -222,6 +222,9 @@ textarea.f{min-height:64px;resize:vertical}
   <h2>Enregistrements</h2>
   <label class="opt" for="o-auto">Sauver chaque enregistrement sur Drive<input type="checkbox" id="o-auto"></label>
   <label class="opt" for="o-gz">Format ultra compact (.gz, illisible sans décompresser)<input type="checkbox" id="o-gz"></label>
+  <h2>Où ranger les fichiers</h2>
+  <div class="opt" style="flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>Dossier du PC</b><br><small class="mute" id="pcst">Aucun dossier choisi</small></div><div style="display:flex;gap:6px"><button class="btn g" id="pcpick">Choisir</button><button class="btn g" id="pcoff" hidden>Retirer</button></div></div>
+  <div class="opt" style="flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>Dossier Google Drive</b><br><small class="mute">Nom du dossier. Il est créé s'il n'existe pas.</small><input class="f" id="drvnom" autocomplete="off" spellcheck="false" aria-label="Nom du dossier Google Drive"></div></div>
   <h2>Enregistrements récents</h2>
   <div id="hist"><p class="mute" style="padding:0 14px">Aucun pour l'instant.</p></div>
   <h2>Synchronisation</h2>
@@ -277,7 +280,7 @@ textarea.f{min-height:64px;resize:vertical}
       <button class="btn" id="sh-link" hidden><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Lien Drive</button>
     </div>
     <p class="mute" id="shnote" style="margin:6px 2px 0"></p>
-    <div class="drv"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg><span id="dstat">Pas encore sauvegardé sur Drive</span><button class="btn g" id="dsave">Sauver sur Drive</button></div>
+    <div class="drv"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg><span id="dstat">Pas encore sauvegardé sur Drive</span><button class="btn g" id="dsave">Sauver sur Drive</button><button class="btn g" id="psave" hidden>Sauver sur le PC</button></div>
   </div>
 </section>
 
@@ -627,7 +630,8 @@ async function analyse(t){
     curH={t:Date.now(),...meta,titre:r.titre||"",points:(r.points||[]).map(String),dur:Math.round(elapsed()/6e4),text:t,resume:r.resume||"",decisions:(r.decisions||[]).map(String),actions:acts};
     showRes(curH);$("rstate").textContent="Vérifiez puis inscrivez ce qui vous convient.";saveHist(curH);
     $("rres").scrollIntoView({behavior:"smooth",block:"start"});
-    if(store.get("consigne-auto")!=="0"&&driveOK())saveDrive(curH)}
+    if(store.get("consigne-auto")!=="0"&&driveOK())saveDrive(curH);
+    if(typeof pcDir!=="undefined"&&pcDir)savePC(curH,true)}
   finally{b.disabled=false;b.textContent="Extraire les actions"}
 }
 function renderItems(){
@@ -651,7 +655,9 @@ $("hist").onclick=e=>{const b=e.target.closest("[data-h]");if(!b)return;const h=
 showHist();setMode(store.get("consigne-mode")||"note");
 
 /* ---------- Google Drive : stockage compact ---------- */
-const DRV="Google Drive",FOLDER="Consigne - Enregistrements";
+const DRV="Google Drive",FOLDER0="Consigne - Enregistrements";
+const folderName=()=>((store.get("consigne-drv-nom")||"").trim()||FOLDER0).slice(0,100);
+const qn=()=>folderName().replace(/\\/g,"\\\\").replace(/'/g,"\\'");
 let drvState="?";const driveOK=()=>mcp&&drvState!=="ko";
 function compact(h){
   const d=new Date(h.t),L=[`Consigne · ${h.mode==="reunion"?"Réunion":"Note vocale"} · ${ymd(d)} ${hm(d)}${h.dur?" · "+h.dur+" min":""}`];
@@ -670,15 +676,16 @@ async function gzipB64(txt){
 const ko=n=>n<1024?n+" o":(n/1024).toFixed(1).replace(".",",")+" Ko";
 async function folderId(fresh){
   let id=fresh?null:store.get("consigne-drv-dossier");if(id)return id;
-  const p=payload(await mcp.callTool(DRV,"search_files",{query:`title = '${FOLDER}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`,pageSize:1,excludeContentSnippets:true}));
+  const p=payload(await mcp.callTool(DRV,"search_files",{query:`title = '${qn()}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`,pageSize:1,excludeContentSnippets:true}));
   id=p&&p.files&&p.files[0]&&p.files[0].id;
-  if(!id){const f=payload(await mcp.callTool(DRV,"create_file",{title:FOLDER,contentMimeType:"application/vnd.google-apps.folder"}));id=f&&(f.id||(f.file&&f.file.id))}
+  if(!id){const f=payload(await mcp.callTool(DRV,"create_file",{title:folderName(),contentMimeType:"application/vnd.google-apps.folder"}));id=f&&(f.id||(f.file&&f.file.id))}
   if(id)store.set("consigne-drv-dossier",id);return id||"";
 }
 function showDrive(h){
   const s=$("dstat");s.textContent="";
   if(h&&h.drive){s.append("Sauvé sur Drive · "+ko(h.drive.size)+" ");if(/^https:\/\//.test(h.drive.url||"")){const a=document.createElement("a");a.href=h.drive.url;a.target="_blank";a.rel="noopener";a.textContent="ouvrir";s.append(a)}$("dsave").hidden=true}
   else{s.textContent=mcp?"Pas encore sauvegardé sur Drive":"Drive non relié sur cet appareil";$("dsave").hidden=!mcp}
+  if(typeof showPC==="function")showPC();
 }
 async function saveDrive(h){
   if(!h||h.drive)return;const b=$("dsave");b.disabled=true;$("dstat").textContent="Sauvegarde sur Drive…";
@@ -697,6 +704,30 @@ async function saveDrive(h){
   finally{b.disabled=false}
 }
 $("dsave").onclick=()=>{if(curH)saveDrive(curH)};
+
+/* ---------- dossier du PC (Chrome sur ordinateur) + nom du dossier Drive ---------- */
+const PCOK=typeof window.showDirectoryPicker==="function";let pcDir=null;
+const idb=(m,k,v)=>new Promise((ok,ko)=>{const r=indexedDB.open("consigne",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onerror=()=>ko(r.error);
+  r.onsuccess=()=>{const t=r.result.transaction("kv",m==="get"?"readonly":"readwrite"),o=t.objectStore("kv"),q=m==="get"?o.get(k):m==="set"?o.put(v,k):o.delete(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)}});
+function showPC(){
+  $("pcst").textContent=!PCOK?"Disponible avec Chrome sur ordinateur":pcDir?"Dossier : "+pcDir.name+" (un fichier .txt par enregistrement)":"Aucun dossier choisi";
+  $("pcpick").hidden=!PCOK;$("pcpick").textContent=pcDir?"Changer":"Choisir";$("pcoff").hidden=!pcDir;
+  $("psave").hidden=!(pcDir&&curH&&!curH.pc)}
+async function pcPerm(ask){
+  if(!pcDir)return false;try{let p=await pcDir.queryPermission({mode:"readwrite"});if(p!=="granted"&&ask)p=await pcDir.requestPermission({mode:"readwrite"});return p==="granted"}catch(e){return false}}
+async function savePC(h,ask){
+  if(!h||h.pc||!pcDir)return;
+  if(!await pcPerm(ask)){$("psave").hidden=false;toast("Dossier du PC : touchez « Sauver sur le PC » pour l'autoriser.");return}
+  try{const d=new Date(h.t),name=`Consigne ${ymd(d)} ${pad(d.getHours())}h${pad(d.getMinutes())} - ${(h.obj||h.resume||h.text).replace(/[\\/:*?"<>|\n]+/g," ").slice(0,48).trim()}.txt`;
+    const w=await(await pcDir.getFileHandle(name,{create:true})).createWritable();await w.write(compact(h));await w.close();
+    h.pc={name,dir:pcDir.name};saveHist(h);showPC();toast("Enregistrement rangé dans le dossier "+pcDir.name+".")}
+  catch(e){toast("Dossier du PC injoignable : choisissez-le de nouveau.")}}
+$("pcpick").onclick=async()=>{try{const d=await window.showDirectoryPicker({mode:"readwrite",id:"consigne"});pcDir=d;showPC();toast("Dossier choisi : "+d.name);try{await idb("set","pcdir",d)}catch(e){toast("Dossier choisi, mais à redonner à la prochaine ouverture.")}}catch(e){if(e&&e.name!=="AbortError")toast("Choix du dossier impossible ici : ouvrez la page directement dans Chrome.")}};
+$("pcoff").onclick=async()=>{pcDir=null;try{await idb("del","pcdir")}catch(e){}showPC();toast("Dossier du PC retiré.")};
+$("psave").onclick=()=>{if(curH)savePC(curH,true)};
+$("drvnom").value=folderName();$("drvnom").placeholder=FOLDER0;
+$("drvnom").onchange=()=>{const v=$("drvnom").value.trim().replace(/[\\/]+/g," ");store.set("consigne-drv-nom",v&&v!==FOLDER0?v:"");store.set("consigne-drv-dossier","");$("drvnom").value=folderName();toast("Dossier Drive : « "+folderName()+" » pour les prochains enregistrements.")};
+if(PCOK)idb("get","pcdir").then(d=>{if(d){pcDir=d}showPC()}).catch(()=>showPC());else showPC();
 const drvMsg=e=>{const c=e&&e.code;return c==="server_not_connected"?"Google Drive n'est pas relié : ajoutez-le dans claude.ai, Paramètres, Connecteurs.":c==="needs_reauth"?"Session Google Drive expirée : reconnectez-la dans claude.ai.":c==="not_in_manifest"||c==="approval_required"?"Accès à Drive non autorisé : ouvrez Connexions et touchez Tester.":c==="blocked_by_policy"?"Drive n'est pas disponible pour cette page.":"Drive injoignable pour l'instant : réessayez ("+((e&&e.message)||"erreur")+")."};
 for(const [id,k,def] of [["o-auto","consigne-auto","1"],["o-gz","consigne-gz","0"]]){const c=$(id);c.checked=(store.get(k)||def)==="1";c.onchange=()=>store.set(k,c.checked?"1":"0")}
 
@@ -728,7 +759,7 @@ $("cxl").onclick=async e=>{
     dict.start().then(()=>{ST.mic={c:"ok",t:"Micro autorisé"};renderCx();setTimeout(()=>{userStop=true;dict.stop().catch(()=>{})},1500)}).catch(er=>{ST.mic={c:"ko",t:er&&er.code==="not_granted"?"Micro refusé":"Micro non démarré"};renderCx()});return}
   if(k==="ia"){renderCx();return}
   if(!mcp)return;if(SA&&!signedIn()){signIn();return}b.disabled=true;b.textContent="Test…";
-  try{if(k==="cal")await mcp.callTool(SRV,"list_calendars",{});else{await mcp.callTool(DRV,"search_files",{query:`title = '${FOLDER}' and trashed = false`,pageSize:1,excludeContentSnippets:true});drvState="ok"}
+  try{if(k==="cal")await mcp.callTool(SRV,"list_calendars",{});else{await mcp.callTool(DRV,"search_files",{query:`title = '${qn()}' and trashed = false`,pageSize:1,excludeContentSnippets:true});drvState="ok"}
     ST[k]={c:"ok",t:"Relié et autorisé"}}
   catch(er){ST[k]={c:"ko",t:errTxt(er)};if(k==="drv")drvState="ko"}
   renderCx();
