@@ -764,8 +764,10 @@ $("cxl").onclick=async e=>{
   catch(er){ST[k]={c:"ko",t:errTxt(er)};if(k==="drv")drvState="ko"}
   renderCx();
 };
-$("cxid").onchange=()=>{store.set("consigne-client-id",$("cxid").value.trim());tokenClient=null;gisInit().then(()=>initCx()).catch(e=>toast(e.message))};
-$("cxin").onclick=()=>{const v=$("cxid").value.trim();if(v&&v!==clientId()){store.set("consigne-client-id",v);tokenClient=null}signIn()};
+$("cxid").onchange=()=>{const v=$("cxid").value.replace(/\s+/g,"");$("cxid").value=v;if(!ID_OK(v)){toast(v?"Cet identifiant n'est pas un ID client valide (il finit par .apps.googleusercontent.com).":"");return}store.set("consigne-client-id",v);tokenClient=null;gisInit().then(()=>initCx()).catch(e=>toast(e.message))};
+$("cxin").onclick=()=>{const v=$("cxid").value.replace(/\s+/g,"");$("cxid").value=v;
+  if(!ID_OK(v)){toast(v?"Cet identifiant n'est pas un ID client valide. Il doit ressembler à 123456789012-abcdef….apps.googleusercontent.com":"Collez d'abord l'ID client Google.");$("cxid").focus();return}
+  if(v!==clientId()){store.set("consigne-client-id",v);tokenClient=null}signIn()};
 $("cxout").onclick=signOut;
 $("cxnotif").onclick=()=>Notification.requestPermission().then(p=>{toast(p==="granted"?"Notifications activées.":"Notifications refusées.");initCx()});
 $("cxgo").onclick=()=>{$("cx").hidden=true;store.set("consigne-cx","1")};
@@ -820,11 +822,12 @@ let tok=null,tokenClient=null;
 try{const t=JSON.parse(store.get("consigne-jeton")||"null");if(t&&t.exp>Date.now()+6e4)tok=t}catch(e){}
 let cfgId="";
 if(SA){const m=location.hash.match(/(?:^#|&)cid=([\w.\-]+\.apps\.googleusercontent\.com)/);if(m){store.set("consigne-client-id",m[1]);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}}
+const ID_OK=v=>/^\d{6,}-[a-z0-9]{8,}\.apps\.googleusercontent\.com$/i.test(v||"");
 const clientId=()=>cfgId||store.get("consigne-client-id")||CLIENT_ID_DEFAUT;
 const signedIn=()=>!!(tok&&tok.exp>Date.now());
 function gisLoad(){return new Promise((ok,ko)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=()=>ok();s.onerror=()=>ko(new Error("Script Google non chargé"));document.head.append(s)})}
 async function gisInit(){
-  if(!clientId())return null;await gisLoad();
+  if(!ID_OK(clientId()))return null;await gisLoad();
   tokenClient=google.accounts.oauth2.initTokenClient({client_id:clientId(),scope:SCOPES,callback:r=>{
     if(r&&r.access_token){tok={t:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1e3};store.set("consigne-jeton",JSON.stringify(tok));onSignedIn()}
     else toast("Connexion Google refusée ou annulée.")},error_callback:e=>toast("Connexion Google interrompue : "+((e&&e.type)||"erreur"))});
