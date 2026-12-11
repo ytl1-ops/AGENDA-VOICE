@@ -4,7 +4,8 @@ Agenda vocal en français pour mobile (priorité Samsung A07), relié à Google 
 
 - Vues Planning, Jour, 3 jours, Semaine, Mois, avec un bouton Aujourd'hui et le glissement d'une période à l'autre
 - Saisie rapide en langage naturel et fiche à valider avant chaque inscription
-- Enregistreur : note vocale ou réunion, transcription, résumé, décisions, actions avec leur responsable
+- Enregistreur : note vocale ou réunion, transcription, résumé, points clés, décisions, actions avec leur responsable
+- Compte rendu de réunion en 3 modèles (complet, court, actions) à partager : copier, WhatsApp, e-mail, partager, télécharger (.md), PDF, lien Drive
 - Couleurs par type d'événement : Appel (9), Tâche (5), Rendez-vous (10)
 - Rappels : notifications de Google Agenda sur le téléphone, plus une fenêtre de rappel dans la page quand elle est ouverte
 - Sauvegarde compacte sur Google Drive : texte .txt (option .txt.gz) dans le dossier « Consigne - Enregistrements »

@@ -177,6 +177,11 @@ textarea.f{min-height:64px;resize:vertical}
 .drv{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--mute)}
 .drv .btn{margin-left:auto;min-height:40px;font-size:14px;border:1px solid var(--line)}
 .resume h4{font-size:14px;margin:10px 0 2px}.resume h4:first-child{margin-top:0}.resume ul{margin:0;padding-left:18px}
+.doc{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 Figtree,system-ui,sans-serif;background:var(--bg2);border-radius:12px;padding:12px 14px;margin:10px 0 0;max-height:320px;overflow:auto}
+.share{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.share .btn,.share a.btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 8px;font-size:14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);background:none}
+.share svg{width:18px;height:18px}
+@media print{body{overflow:visible;height:auto;display:block}body *{visibility:hidden}#rdoc,#rdoc *{visibility:visible}#rdoc{position:absolute;left:0;top:0;width:100%;max-height:none;background:none;font-size:12pt}}
 [hidden]{display:none!important}
 @media(max-width:380px){.sync{display:none}}
 @media(min-width:900px){.dock{max-width:760px;margin:0 auto}}
@@ -259,6 +264,19 @@ textarea.f{min-height:64px;resize:vertical}
     <h3>Résumé</h3><div class="resume" id="rsum"></div>
     <h3 id="rh">Actions repérées</h3><div id="ritems"></div>
     <div class="acts"><button class="btn p" id="rsave">Inscrire la sélection</button></div>
+    <h3>Compte rendu</h3>
+    <div class="mode" id="tpl"><button data-p="complet" aria-pressed="true">Complet</button><button data-p="court" aria-pressed="false">Court</button><button data-p="actions" aria-pressed="false">Actions</button></div>
+    <pre class="doc" id="rdoc"></pre>
+    <div class="share" id="share">
+      <button class="btn" id="sh-copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copier</button>
+      <a class="btn" id="sh-wa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13.3 7.9L3 21l1.2-4.5A9 9 0 1 1 21 12z"/></svg>WhatsApp</a>
+      <a class="btn" id="sh-mail" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>E-mail</a>
+      <button class="btn" id="sh-native"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v6h14v-6"/></svg>Partager</button>
+      <button class="btn" id="sh-dl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>Télécharger</button>
+      <button class="btn" id="sh-print"><svg viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg>PDF</button>
+      <button class="btn" id="sh-link" hidden><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Lien Drive</button>
+    </div>
+    <p class="mute" id="shnote" style="margin:6px 2px 0"></p>
     <div class="drv"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg><span id="dstat">Pas encore sauvegardé sur Drive</span><button class="btn g" id="dsave">Sauver sur Drive</button></div>
   </div>
 </section>
@@ -558,14 +576,41 @@ async function extract(t,meta){
   const now=new Date(),meet=meta.mode==="reunion";
   const p=`Tu analyses la transcription d'${meet?"une réunion":"une note vocale"} en français, pour un responsable sûreté. Maintenant : ${JOURS[now.getDay()]} ${ymd(now)} ${hm(now)} (heure locale).${meet?`\nObjet : ${meta.obj||"non précisé"}. Participants : ${meta.who||"non précisés"}.`:""}
 Transcription : """${t}"""
-Réponds uniquement en JSON : {"resume":string (${meet?"5 à 8 phrases : contexte, points discutés, risques évoqués":"3 à 5 phrases courtes, factuelles"}),"decisions":[string courtes],"actions":[{"type":"appel"|"tache"|"rdv","summary":string court à l'infinitif (ex. "Appeler M. Kouassi (commissariat)"),"owner":string (qui doit le faire, "" si c'est l'utilisateur ou inconnu),"date":"AAAA-MM-JJ","time":"HH:MM","duration":minutes,"reminders":[minutes],"notes":string}]}
+Réponds uniquement en JSON : {"titre":string court (6 mots max),"resume":string (${meet?"5 à 8 phrases : contexte, points discutés, risques évoqués":"3 à 5 phrases courtes, factuelles"}),"points":[3 à 6 points clés, phrases courtes],"decisions":[string courtes],"actions":[{"type":"appel"|"tache"|"rdv","summary":string court à l'infinitif (ex. "Appeler M. Kouassi (commissariat)"),"owner":string (qui doit le faire, "" si c'est l'utilisateur ou inconnu),"date":"AAAA-MM-JJ","time":"HH:MM","duration":minutes,"reminders":[minutes],"notes":string}]}
 Pas de doublons. Règles : "lundi" = le prochain lundi ; "dans 2 heures" = maintenant + 2 h ; "ce soir" = 19:00 ; "matin" = 08:00 ; "midi" = 12:00 ; "après-midi" = 15:00 ; sans date : aujourd'hui si l'heure est à venir, sinon demain ; sans heure : 08:00 et rappel [0]. Rappels sans indication : appel→[0,10], tache→[0,30], rdv→[15,60]. Durée par défaut : appel 15, tache 30, rdv 60. Mets dans notes les détails utiles (numéro, lieu, personne).`;
   try{const r=await sample.json(p,{modelTier:meet&&t.length>6000?"standard":"quick"});if(r&&Array.isArray(r.actions))return r}catch(e){if(e&&e.code==="not_granted")sample=null}
   return localExtract(t);
 }
+let tpl="complet";
+const fdate=t=>{const d=new Date(t);return JOURS[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()]+" "+d.getFullYear()+" à "+fh(d)};
+function docText(h,p){
+  if(!h)return"";const L=[],acts=h.actions||[],title=h.obj||h.titre||(h.mode==="reunion"?"Compte rendu de réunion":"Note vocale");
+  L.push("# "+title,fdate(h.t)+(h.dur?" · "+h.dur+" min":"")+(h.who?" · Participants : "+h.who:""));
+  const sec=(t,a)=>{if(a&&a.length){L.push("","## "+t,...a)}};
+  if(p!=="actions")L.push("","## Résumé",h.resume||"-");
+  if(p==="complet")sec("Points clés",(h.points||[]).map(x=>"- "+x));
+  if(p!=="actions")sec("Décisions",(h.decisions||[]).map(x=>"- "+x));
+  sec("Actions",acts.map(a=>`- [${a.done?"x":" "}] ${a.summary}${a.owner?" ("+a.owner+")":""} — ${a.date.split("-").reverse().join("/")} ${a.time.replace(":"," h ")}`));
+  L.push("","Compte rendu généré avec Consigne");return L.join("\n");
+}
+function renderDoc(){
+  const t=docText(curH,tpl);$("rdoc").textContent=t;
+  $("sh-wa").href="https://wa.me/?text="+encodeURIComponent(t.slice(0,3500));
+  $("sh-mail").href="mailto:?subject="+encodeURIComponent((curH&&(curH.obj||curH.titre))||"Compte rendu")+"&body="+encodeURIComponent(t.slice(0,1500));
+  $("sh-native").hidden=!navigator.share;
+  const u=curH&&curH.drive&&/^https:\/\//.test(curH.drive.url||"")?curH.drive.url:"";$("sh-link").hidden=!u;$("sh-link").dataset.u=u;
+  $("shnote").textContent=SA?"":"Dans Claude, certains boutons (e-mail, téléchargement, impression) peuvent être bloqués : utilisez alors Copier, ou la version installée.";
+}
+async function copyTxt(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||"Copié.")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}a.remove();toast(ok?(msg||"Copié."):"Copie refusée : sélectionnez le texte à la main.")}}
+$("tpl").onclick=e=>{const b=e.target.closest("button");if(!b)return;tpl=b.dataset.p;for(const x of $("tpl").children)x.setAttribute("aria-pressed",x===b);renderDoc()};
+$("sh-copy").onclick=()=>copyTxt(docText(curH,tpl),"Compte rendu copié.");
+$("sh-link").onclick=()=>copyTxt($("sh-link").dataset.u,"Lien Drive copié.");
+$("sh-native").onclick=()=>navigator.share({title:(curH&&(curH.obj||curH.titre))||"Compte rendu",text:docText(curH,tpl)}).catch(()=>{});
+$("sh-dl").onclick=()=>{const t=docText(curH,tpl);try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/markdown"}));a.download="Compte-rendu "+ymd(new Date(curH.t))+".md";document.body.append(a);a.click();a.remove();if(!SA)copyTxt(t,"Si rien ne se télécharge, le texte est copié.")}catch(e){copyTxt(t,"Téléchargement bloqué : texte copié.")}};
+$("sh-print").onclick=()=>{try{window.print()}catch(e){}if(!SA)copyTxt(docText(curH,tpl),"Impression bloquée ici : texte copié.")};
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
-  recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);
+  recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);renderDoc();
 }
 async function analyse(t){
   t=t.trim();if(!t){$("rstate").textContent="Rien à analyser : enregistrez ou écrivez d'abord.";return}
@@ -573,7 +618,7 @@ async function analyse(t){
   const meta={mode,obj:$("m-obj").value.trim(),who:$("m-who").value.trim()};
   try{const r=await extract(t,meta);recText=t;
     const acts=(r.actions||[]).filter(a=>a&&a.summary&&a.date&&a.time).map(a=>({...a,type:TYPES[a.type]?a.type:"tache",on:!a.owner}));
-    curH={t:Date.now(),...meta,dur:Math.round(elapsed()/6e4),text:t,resume:r.resume||"",decisions:(r.decisions||[]).map(String),actions:acts};
+    curH={t:Date.now(),...meta,titre:r.titre||"",points:(r.points||[]).map(String),dur:Math.round(elapsed()/6e4),text:t,resume:r.resume||"",decisions:(r.decisions||[]).map(String),actions:acts};
     showRes(curH);$("rstate").textContent="Vérifiez puis inscrivez ce qui vous convient.";saveHist(curH);
     $("rres").scrollIntoView({behavior:"smooth",block:"start"});
     if(store.get("consigne-auto")!=="0"&&driveOK())saveDrive(curH)}
@@ -590,7 +635,7 @@ $("ritems").onclick=e=>{const b=e.target.closest("[data-e]");if(b){editIdx=+b.da
 $("rsave").onclick=async()=>{
   const b=$("rsave"),todo=recItems.filter(a=>a.on&&!a.done);b.disabled=true;let ok=0,ko=0;
   for(const a of todo){b.textContent=`Inscription ${ok+ko+1}/${todo.length}…`;try{await inscribe(a,recText,"primary");a.done=true;ok++}catch(e){ko++}}
-  renderItems();load();if(curH)saveHist(curH);toast(`${ok} inscrit${ok>1?"s":""}${demo?" (exemples)":" dans Google Agenda"}${ko?`, ${ko} en échec : réessayez`:""}.`);
+  renderItems();renderDoc();load();if(curH)saveHist(curH);toast(`${ok} inscrit${ok>1?"s":""}${demo?" (exemples)":" dans Google Agenda"}${ko?`, ${ko} en échec : réessayez`:""}.`);
 };
 function hist(){try{return JSON.parse(store.get("consigne-notes")||"[]")}catch(e){return[]}}
 function saveHist(h){const l=hist().filter(x=>x.t!==h.t&&x.text!==h.text);l.unshift(h);store.set("consigne-notes",JSON.stringify(l.slice(0,15)));showHist()}
@@ -606,6 +651,7 @@ function compact(h){
   const d=new Date(h.t),L=[`Consigne · ${h.mode==="reunion"?"Réunion":"Note vocale"} · ${ymd(d)} ${hm(d)}${h.dur?" · "+h.dur+" min":""}`];
   if(h.obj)L.push("Objet : "+h.obj);if(h.who)L.push("Participants : "+h.who);
   L.push("","RÉSUMÉ",h.resume||"-");
+  if((h.points||[]).length)L.push("","POINTS CLÉS",...h.points.map(x=>"- "+x));
   if((h.decisions||[]).length)L.push("","DÉCISIONS",...h.decisions.map(x=>"- "+x));
   if((h.actions||[]).length)L.push("","ACTIONS",...h.actions.map(a=>`- [${TYPES[a.type]?TYPES[a.type][0]:"Tâche"}] ${a.date} ${a.time} ${a.summary}${a.owner?" (resp. "+a.owner+")":""}${a.done?" ✓ agenda":""}`));
   L.push("","TRANSCRIPTION",String(h.text||"").replace(/\s+/g," ").trim());
@@ -640,7 +686,7 @@ async function saveDrive(h){
     if(pid)input.parentId=pid;
     let f;try{f=payload(await mcp.callTool(DRV,"create_file",input))}
     catch(e){if(e&&e.code==="tool_error"&&pid){store.set("consigne-drv-dossier","");pid=await folderId(true).catch(()=>"");if(pid)input.parentId=pid;else delete input.parentId;f=payload(await mcp.callTool(DRV,"create_file",input))}else throw e}
-    h.drive={id:(f&&f.id)||"",url:(f&&(f.viewUrl||f.webViewLink||f.alternateLink))||"",size};drvState="ok";saveHist(h);if(curH===h)showDrive(h);toast("Enregistrement rangé sur Drive ("+ko(size)+").")
+    h.drive={id:(f&&f.id)||"",url:(f&&(f.viewUrl||f.webViewLink||f.alternateLink))||"",size};drvState="ok";saveHist(h);if(curH===h){showDrive(h);renderDoc()}toast("Enregistrement rangé sur Drive ("+ko(size)+").")
   }catch(e){$("dstat").textContent=drvMsg(e);if(e&&["server_not_connected","needs_reauth","not_in_manifest","blocked_by_policy"].includes(e.code))drvState="ko"}
   finally{b.disabled=false}
 }
