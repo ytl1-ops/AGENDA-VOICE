@@ -174,8 +174,25 @@ textarea.f{min-height:64px;resize:vertical}
 .mode button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 4px #0002;font-weight:600}
 .meet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 8px}
 @media(max-width:420px){.meet{grid-template-columns:minmax(0,1fr)}}
-.drv{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--mute)}
-.drv .btn{margin-left:auto;min-height:40px;font-size:14px;border:1px solid var(--line)}
+.drv{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--mute)}
+.drv>span{flex:1;min-width:160px}
+.drv .btn{min-height:40px;font-size:14px;border:1px solid var(--line)}
+.ga{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ga .k{display:inline-block;background:var(--c);color:var(--ci);font-size:12px;font-weight:700;border-radius:5px;padding:1px 6px;margin-right:6px}
+.ga b{font-weight:600}.ga small{display:block;color:var(--mute);font-size:13px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.ga a.btn{width:100%;gap:8px}.ga a.btn svg{width:18px;height:18px}
+.ga.sent a.btn{background:none;color:var(--acc);border:1px solid var(--line)}
+.gacts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
+.gacts .btn{border:1px solid var(--line)}.gacts .btn.p{border-color:transparent}
+details.adv{border:1px solid var(--line);border-radius:16px;padding:0 14px;margin-bottom:10px}
+details.adv>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600;color:var(--acc);list-style:none}
+details.adv>summary::-webkit-details-marker{display:none}
+details.adv>summary::after{content:"▾";margin-left:auto;color:var(--mute)}
+details.adv[open]>summary::after{content:"▴"}
+details.adv .cc{border-style:dashed}
+.cc.loc{display:block;border-color:var(--acc);background:var(--acc-soft)}
+.cc.loc .btn{margin-top:10px;background:var(--bg)}
 .resume h4{font-size:14px;margin:10px 0 2px}.resume h4:first-child{margin-top:0}.resume ul{margin:0;padding-left:18px}
 .doc{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 Figtree,system-ui,sans-serif;background:var(--bg2);border-radius:12px;padding:12px 14px;margin:10px 0 0;max-height:320px;overflow:auto}
 .share{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
@@ -229,6 +246,7 @@ textarea.f{min-height:64px;resize:vertical}
   <div id="hist"><p class="mute" style="padding:0 14px">Aucun pour l'instant.</p></div>
   <h2>Synchronisation</h2>
   <button class="nav" id="refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>Actualiser depuis Google Agenda</button>
+  <button class="nav" id="icsall"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>Exporter mes consignes (.ics)</button>
   <p class="mute" style="padding:4px 14px">Les rappels s'affichent ici tant que la page est ouverte. Le téléphone reçoit aussi le rappel de Google Agenda.</p>
 </nav>
 
@@ -280,7 +298,7 @@ textarea.f{min-height:64px;resize:vertical}
       <button class="btn" id="sh-link" hidden><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Lien Drive</button>
     </div>
     <p class="mute" id="shnote" style="margin:6px 2px 0"></p>
-    <div class="drv"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg><span id="dstat">Pas encore sauvegardé sur Drive</span><button class="btn g" id="dsave">Sauver sur Drive</button><button class="btn g" id="psave" hidden>Sauver sur le PC</button></div>
+    <div class="drv"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg><span id="dstat">Pas encore sauvegardé sur Drive</span><button class="btn g" id="tsave">Télécharger .txt</button><button class="btn g" id="dsave">Sauver sur Drive</button><button class="btn g" id="psave" hidden>Sauver sur le PC</button></div>
   </div>
 </section>
 
@@ -288,7 +306,16 @@ textarea.f{min-height:64px;resize:vertical}
   <div class="dt" id="dtc"><i></i><div><h2 id="dtt" style="margin:0"></h2><p class="mute" id="dtw"></p></div></div>
   <div class="dt" id="dtrow-n"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><p id="dtn"></p></div>
   <div class="dt" id="dtrow-l"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><p id="dtl"></p></div>
+  <div class="gacts" id="dga" hidden><a class="btn p" id="dgl" target="_blank" rel="noopener">Ouvrir dans Google Agenda</a><button class="btn g" id="dics">Fichier .ics</button></div>
   <div class="acts"><button class="btn d" id="del">Supprimer</button><button class="btn p" id="dclose">Fermer</button></div>
+</section>
+
+<section class="sheet" id="gadd" hidden aria-labelledby="gat">
+  <h2 id="gat">Ajouter à Google Agenda</h2>
+  <p class="mute" id="gaintro" style="margin:0">C'est gardé sur ce téléphone. Touchez « Ouvrir dans Google Agenda », puis « Enregistrer » dans Google.</p>
+  <div id="galist"></div>
+  <div class="gacts"><button class="btn g" id="gaics">Fichier .ics (rappels inclus)</button><button class="btn g" id="gashare" hidden>Partager</button><button class="btn p" id="gaclose">Terminé</button></div>
+  <p class="mute" style="margin:10px 2px 0;font-size:13px">Le lien Google utilise vos rappels Google habituels. Le fichier .ics garde les rappels choisis : ouvrez-le avec Samsung Calendar, Outlook ou importez-le sur calendar.google.com (Paramètres, Importer).</p>
 </section>
 
 <div class="alarm" id="alarm" hidden role="alertdialog" aria-labelledby="alt">
@@ -319,6 +346,11 @@ textarea.f{min-height:64px;resize:vertical}
       <div class="acts" style="justify-content:flex-start;flex-wrap:wrap;margin-top:10px"><button class="btn g" id="invcopy">Copier le lien</button><a class="btn g" id="invwa" target="_blank" rel="noopener">WhatsApp</a></div>
       <small id="invnote" style="margin-top:6px"></small>
     </div>
+    <div class="cc loc" id="cxloc" hidden>
+      <b>Si la connexion Google bloque : mode sans connexion</b>
+      <small>En cas d'erreur (par exemple « redirect_uri_mismatch »), continuez quand même. Vos consignes restent sur ce téléphone et chaque fiche validée propose « Ouvrir dans Google Agenda » : un toucher sur « Enregistrer » et c'est dans votre agenda. Les enregistrements se téléchargent en .txt. Dès que la connexion Google marche, Consigne repasse en direct.</small>
+      <button class="btn g" id="cxlocgo">Continuer sans connexion</button>
+    </div>
     <div id="cxl"></div>
     <p class="mute" id="cxh" style="margin:6px 2px 0">Pour relier un service manquant : claude.ai, Paramètres, Connecteurs, puis revenez ici et touchez « Tester ».</p>
     <button class="btn p go" id="cxgo">Ouvrir mon agenda</button>
@@ -345,7 +377,7 @@ const narrow=()=>innerWidth<700;
 /* ---------- utilitaires d'interface ---------- */
 let tt;const toast=t=>{const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,4200)};
 const open=id=>{$("scrim").hidden=false;$(id).hidden=false};
-const closeAll=()=>{for(const id of["scrim","drawer","card","det","rec"])$(id).hidden=true};
+const closeAll=()=>{for(const id of["scrim","drawer","card","det","rec","gadd"])$(id).hidden=true};
 $("scrim").onclick=closeAll;$("menu").onclick=()=>open("drawer");
 addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
 function setTheme(t){store.set("consigne-theme",t);if(t==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.dataset.theme=t;for(const b of $("theme").children)b.setAttribute("aria-pressed",b.dataset.t===t)}
@@ -364,7 +396,7 @@ function norm(e){
   const sum=e.summary||"(sans titre)",col=e.colorId!=null?String(e.colorId):"";const ty=typeOf(sum,col);
   const r=e.reminders||{};let rems=(r.overrides||r.overrideReminders||[]).filter(x=>!x.method||x.method==="popup").map(x=>+x.minutes);
   if(!rems.length&&r.useDefault!==false)rems=[30];
-  return{id:e.id||e.eventId||"",title:ty==="autre"?sum:sum.replace(/^(Appel|Rendez-vous|Tâche)\s*:\s*/i,""),ty,start:st,end:ed,allDay,desc:e.description||"",loc:e.location||"",rems};
+  return{src:e,id:e.id||e.eventId||"",title:ty==="autre"?sum:sum.replace(/^(Appel|Rendez-vous|Tâche)\s*:\s*/i,""),ty,start:st,end:ed,allDay,desc:e.description||"",loc:e.location||"",rems};
 }
 const sty=t=>`--c:${TYPES[t][2]};--ci:${TYPES[t][3]}`;
 
@@ -404,7 +436,9 @@ async function load(){
     events=all.map(norm).filter(Boolean);
     $("sync").className="sync ok";$("sync").textContent=fh(new Date());
     render();
-  }catch(err){if(seq!==loadSeq)return;$("sync").className="sync off";$("sync").textContent="Hors ligne";events=[];render();toast(SA&&err&&(err.code==="needs_reauth"||err.code==="server_not_connected")?"Connexion Google nécessaire : menu, puis Connexions.":"Impossible de lire Google Agenda : "+((err&&err.message)||"erreur"))}
+  }catch(err){if(seq!==loadSeq)return;
+    if(SA&&err&&(err.code==="needs_reauth"||err.code==="server_not_connected")){demo=true;$("sync").className="sync off";$("sync").textContent="Sur l'appareil";toast("Session Google terminée : mode sans connexion. Menu, Connexions, pour vous reconnecter.");load();return}
+    $("sync").className="sync off";$("sync").textContent="Hors ligne";events=[];render();toast(SA&&err&&(err.code==="needs_reauth"||err.code==="server_not_connected")?"Connexion Google nécessaire : menu, puis Connexions.":"Impossible de lire Google Agenda : "+((err&&err.message)||"erreur"))}
 }
 $("refresh").onclick=()=>{closeAll();load();watch()};
 
@@ -422,7 +456,8 @@ const evOn=d=>{const a=day0(d),b=addD(a,1);return events.filter(e=>e.start<b&&e.
 const evBtn=(e,extra="",g)=>`<button class="ev${e.end<new Date()?" past":""}${g&&e.end-e.start<45*6e4?" sh":""}" style="${sty(e.ty)}${extra}" data-k="${events.indexOf(e)}"><b>${esc(e.ty!=="autre"&&!g?TYPES[e.ty][0]+" · "+e.title:e.title)}</b><small>${e.allDay?"Toute la journée":fh(e.start)+" – "+fh(e.end)}${e.loc?" · "+esc(e.loc):""}</small></button>`;
 function render(loading){
   setTitle();const M=$("main"),today=ymd(new Date());
-  let h=demo?(SA?`<p class="demo">Pas encore connecté à Google : vous voyez des exemples. Menu, puis Connexions, puis « Se connecter avec Google ».</p>`:`<p class="demo">Google Agenda n'est pas relié sur cet appareil : vous voyez des exemples. Ouvrez la page depuis claude.ai, connecté à votre compte, pour voir vos vrais événements.</p>`):"";
+  const nl=demo?(DEMO||[]).filter(x=>!x.sent&&new Date(x.end.dateTime)>new Date()).length:0;
+  let h=demo?`<p class="demo">Mode sans connexion : vos consignes sont gardées sur ce téléphone. Après chaque fiche, touchez « Ouvrir dans Google Agenda ».${nl?` <b>${nl} à envoyer dans Google Agenda</b> : touchez-les pour les ajouter.`:""}</p>`:"";
   if(loading&&!events.length){M.innerHTML=h+'<p class="empty">Lecture de votre agenda…</p>';return}
   const [a,b]=range();
   if(view==="liste"){
@@ -473,12 +508,15 @@ function showDet(e){
   if(!e)return;curEv=e;$("dtc").style.cssText=sty(e.ty);$("dtt").textContent=(e.ty!=="autre"?TYPES[e.ty][0]+" · ":"")+e.title;
   $("dtw").textContent=JOURS[e.start.getDay()]+" "+e.start.getDate()+" "+MOIS[e.start.getMonth()]+(e.allDay?" · toute la journée":" · "+fh(e.start)+" – "+fh(e.end))+(e.rems.length&&!e.allDay?" · rappel "+e.rems.map(remTxt).join(", "):"");
   $("dtn").textContent=e.desc;$("dtrow-n").hidden=!e.desc;$("dtl").textContent=e.loc;$("dtrow-l").hidden=!e.loc;
-  $("del").hidden=!e.id;$("del").textContent="Supprimer";$("del").dataset.c="";open("det");
+  $("del").hidden=!e.id;$("del").textContent="Supprimer";$("del").dataset.c="";
+  const loc=demo&&e.src&&e.src.start&&e.src.start.dateTime;$("dga").hidden=!loc;
+  if(loc){$("dgl").href=gcalUrl(e.src);$("dgl").textContent=e.src.sent?"Rouvrir dans Google Agenda":"Ouvrir dans Google Agenda"}
+  open("det");
 }
 $("dclose").onclick=closeAll;
 $("del").onclick=async()=>{
   const b=$("del");if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Confirmer la suppression";return}
-  if(demo){DEMO=DEMO.filter(x=>x.id!==curEv.id);closeAll();load();toast("Exemple retiré.");return}
+  if(demo){DEMO=DEMO.filter(x=>x.id!==curEv.id);saveLocal();closeAll();load();watch();toast("Retiré de ce téléphone."+(curEv.src&&curEv.src.sent?" S'il est déjà dans Google Agenda, supprimez-le aussi là-bas.":""));return}
   b.disabled=true;
   try{await mcp.callTool(SRV,"delete_event",{eventId:curEv.id,notificationLevel:"NONE"});closeAll();toast("Supprimé de Google Agenda : "+curEv.title);load()}
   catch(err){toast("Suppression impossible : "+((err&&err.message)||"erreur"))}finally{b.disabled=false}
@@ -520,7 +558,7 @@ function fill(r,src){
   $("f-sum").value=r.summary||"";$("f-date").value=r.date;$("f-time").value=r.time;
   $("f-dur").value=String(r.duration||30);if(!$("f-dur").value)$("f-dur").value="30";
   const rs=(r.reminders||[]).map(Number);for(const x of $("chips").children)x.setAttribute("aria-pressed",rs.includes(+x.dataset.m));
-  $("f-notes").value=r.notes||"";$("heard").textContent="Compris depuis : « "+src+" »";open("card");
+  $("f-notes").value=r.notes||"";$("heard").textContent="Compris depuis : « "+src+" »";$("save").textContent=saveLbl();open("card");
 }
 async function prepare(t){
   t=t.trim();if(!t){$("qtxt").focus();toast("Dictez ou écrivez d'abord ce que vous devez faire.");return}
@@ -536,10 +574,12 @@ $("save").onclick=async()=>{
   const it={type,summary:sum,date,time,duration:+$("f-dur").value,reminders:[...$("chips").children].filter(x=>x.getAttribute("aria-pressed")==="true").map(x=>+x.dataset.m),notes:$("f-notes").value.trim()};
   const b=$("save");b.disabled=true;b.textContent="Inscription…";
   try{const msg=await inscribe(it,heard,$("f-cal").value);closeAll();$("qtxt").value="";
-    if(editIdx!=null&&recItems[editIdx]){recItems[editIdx].done=true;editIdx=null;renderItems();open("rec");toast(msg)}
-    else{cur=new Date(it.date+"T"+it.time+":00");load();toast(msg)}}
+    const fromRec=editIdx!=null&&recItems[editIdx];
+    if(fromRec){recItems[editIdx].done=true;editIdx=null;renderItems();renderDoc()}
+    else{cur=new Date(it.date+"T"+it.time+":00");load()}
+    if(demo)showGadd([DEMO[DEMO.length-1]],fromRec?"rec":"");else{if(fromRec)open("rec");toast(msg)}}
   catch(e){toast("L'inscription a échoué : "+((e&&e.message)||"erreur inconnue")+". Réessayez.")}
-  finally{b.disabled=false;b.textContent="Inscrire"}
+  finally{b.disabled=false;b.textContent=saveLbl()}
 };
 async function inscribe(it,src,cal){
   const L=TYPES[it.type]||TYPES.tache,start=new Date(it.date+"T"+it.time+":00"),end=new Date(start.getTime()+(+it.duration||30)*6e4);
@@ -549,7 +589,7 @@ async function inscribe(it,src,cal){
     description:(it.notes?it.notes+"\n\n":"")+"Dicté : « "+src+" »\nAjouté avec Consigne."};
   if(rems.length)input.overrideReminders=rems;else input.useDefaultReminders=false;
   const msg=`${L[0]} inscrit le ${JOURS[start.getDay()]} ${start.getDate()} ${MOIS[start.getMonth()]} à ${fh(start)}.`;
-  if(demo){DEMO.push({id:"d"+Date.now()+Math.random(),summary:input.summary,colorId:L[1],start:{dateTime:input.startTime},end:{dateTime:input.endTime},description:input.description,reminders:{overrides:rems}});watch();return"Exemple seulement : "+msg}
+  if(demo){seed();DEMO.push({id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),summary:input.summary,colorId:L[1],start:{dateTime:input.startTime},end:{dateTime:input.endTime},description:(it.notes?it.notes+"\n\n":"")+"Dicté : « "+src+" »",location:it.loc||"",reminders:{useDefault:false,overrides:rems},sent:false});saveLocal();watch();return"Gardé sur ce téléphone : "+msg}
   await mcp.callTool(SRV,"create_event",input);watch();return msg;
 }
 /* ---------- enregistreur : note vocale ou réunion ---------- */
@@ -649,9 +689,11 @@ function renderItems(){
 $("ritems").onchange=e=>{const c=e.target.closest("[data-i]");if(c){recItems[+c.dataset.i].on=c.checked;renderItems()}};
 $("ritems").onclick=e=>{const b=e.target.closest("[data-e]");if(b){editIdx=+b.dataset.e;$("rec").hidden=true;fill(recItems[editIdx],recText)}};
 $("rsave").onclick=async()=>{
-  const b=$("rsave"),todo=recItems.filter(a=>a.on&&!a.done);b.disabled=true;let ok=0,ko=0;
+  const b=$("rsave"),todo=recItems.filter(a=>a.on&&!a.done);b.disabled=true;let ok=0,ko=0;const n0=demo?seed().length:0;
   for(const a of todo){b.textContent=`Inscription ${ok+ko+1}/${todo.length}…`;try{await inscribe(a,recText,"primary");a.done=true;ok++}catch(e){ko++}}
-  renderItems();renderDoc();load();if(curH)saveHist(curH);toast(`${ok} inscrit${ok>1?"s":""}${demo?" (exemples)":" dans Google Agenda"}${ko?`, ${ko} en échec : réessayez`:""}.`);
+  renderItems();renderDoc();load();if(curH)saveHist(curH);
+  if(demo&&ok)showGadd(DEMO.slice(n0),"rec");
+  else toast(`${ok} inscrit${ok>1?"s":""} dans Google Agenda${ko?`, ${ko} en échec : réessayez`:""}.`);
 };
 function hist(){try{return JSON.parse(store.get("consigne-notes")||"[]")}catch(e){return[]}}
 function saveHist(h){const l=hist().filter(x=>x.t!==h.t&&x.text!==h.text);l.unshift(h);store.set("consigne-notes",JSON.stringify(l.slice(0,15)));showHist()}
@@ -664,7 +706,7 @@ showHist();setMode(store.get("consigne-mode")||"note");
 const DRV="Google Drive",FOLDER0="Consigne - Enregistrements";
 const folderName=()=>((store.get("consigne-drv-nom")||"").trim()||FOLDER0).slice(0,100);
 const qn=()=>folderName().replace(/\\/g,"\\\\").replace(/'/g,"\\'");
-let drvState="?";const driveOK=()=>mcp&&drvState!=="ko";
+let drvState="?";const driveOK=()=>!!mcp&&drvState!=="ko"&&(!SA||signedIn());
 function compact(h){
   const d=new Date(h.t),L=[`Consigne · ${h.mode==="reunion"?"Réunion":"Note vocale"} · ${ymd(d)} ${hm(d)}${h.dur?" · "+h.dur+" min":""}`];
   if(h.obj)L.push("Objet : "+h.obj);if(h.who)L.push("Participants : "+h.who);
@@ -690,7 +732,7 @@ async function folderId(fresh){
 function showDrive(h){
   const s=$("dstat");s.textContent="";
   if(h&&h.drive){s.append("Sauvé sur Drive · "+ko(h.drive.size)+" ");if(/^https:\/\//.test(h.drive.url||"")){const a=document.createElement("a");a.href=h.drive.url;a.target="_blank";a.rel="noopener";a.textContent="ouvrir";s.append(a)}$("dsave").hidden=true}
-  else{s.textContent=mcp?"Pas encore sauvegardé sur Drive":"Drive non relié sur cet appareil";$("dsave").hidden=!mcp}
+  else{const on=driveOK();s.textContent=on?"Pas encore sauvegardé sur Drive":h&&h.txt?"Gardé sur ce téléphone · .txt téléchargé":"Gardé sur ce téléphone (Drive non connecté)";$("dsave").hidden=!on}
   if(typeof showPC==="function")showPC();
 }
 async function saveDrive(h){
@@ -710,6 +752,8 @@ async function saveDrive(h){
   finally{b.disabled=false}
 }
 $("dsave").onclick=()=>{if(curH)saveDrive(curH)};
+$("tsave").onclick=()=>{if(!curH)return;const d=new Date(curH.t),name=`Consigne ${ymd(d)} ${pad(d.getHours())}h${pad(d.getMinutes())} - ${(curH.obj||curH.resume||curH.text).replace(/[\\/:*?"<>|\n]+/g," ").slice(0,48).trim()}.txt`;
+  dlFile(fname(name.slice(0,-4))+".txt",compact(curH),"text/plain;charset=utf-8",SA?"Fichier .txt téléchargé (dossier Téléchargements).":"Si rien ne se télécharge, le texte est copié.");curH.txt=1;saveHist(curH);showDrive(curH)};
 
 /* ---------- dossier du PC (Chrome sur ordinateur) + nom du dossier Drive ---------- */
 const PCOK=typeof window.showDirectoryPicker==="function";let pcDir=null;
@@ -751,12 +795,13 @@ async function initCx(){
       $("invcopy").onclick=()=>copyTxt("Voici Consigne, mon agenda vocal : "+link,"Lien copié.");
       $("invwa").href="https://wa.me/?text="+encodeURIComponent("Voici Consigne, mon agenda vocal (à ouvrir dans Chrome sur Android) : "+link);
       $("invnote").textContent=id?"Avant d'envoyer : ajoutez l'adresse Google de la personne dans Google Cloud, Écran de consentement, Utilisateurs test (100 maximum). Sinon Google refusera sa connexion.":"Collez d'abord l'identifiant client ci-dessus : le lien d'invitation le contiendra.";}
-    $("cxt").nextElementSibling.textContent="Consigne se connecte directement à votre compte Google. La connexion se fait sur la page officielle de Google : aucun mot de passe n'est saisi ici. Une session dure une heure, touchez ensuite « Reconnecter Google ».";
-    $("cxh").textContent=clientId()?"Diagnostic : version 7 · identifiant utilisé "+clientId().slice(0,18)+"…"+clientId().slice(-30)+" ("+clientId().length+" caractères, attendu 72) · adresse "+location.origin+location.pathname:"Première fois : collez l'identifiant client créé dans Google Cloud (voir le guide MISE-EN-ROUTE.md du dépôt).";}
+    $("cxt").nextElementSibling.textContent="Consigne se connecte directement à votre compte Google. La connexion se fait sur la page officielle de Google : aucun mot de passe n'est saisi ici. Une session dure une heure, touchez ensuite « Reconnecter Google ». Si Google refuse la connexion, le mode sans connexion (plus bas) prend le relais.";
+    $("cxloc").hidden=signedIn();
+    $("cxh").textContent=clientId()?"Diagnostic : version 8 · identifiant utilisé "+clientId().slice(0,18)+"…"+clientId().slice(-30)+" ("+clientId().length+" caractères, attendu 72) · adresse "+location.origin+location.pathname:"Première fois : collez l'identifiant client créé dans Google Cloud (voir le guide MISE-EN-ROUTE.md du dépôt).";}
   ST.mic=dict?{c:"ok",t:"Disponible"}:{c:"ko",t:"Indisponible ici : micro du clavier"};
   ST.ia=sample?{c:"ok",t:"Disponible"}:{c:"ko",t:"Analyse simple sur l'appareil"};
   if(!mcp){ST.cal=ST.drv={c:"ko",t:"Ouvrez la page depuis claude.ai"}}
-  else if(SA&&!signedIn()){ST.cal=ST.drv={c:"ko",t:tok?"Session expirée : reconnectez":"Non connecté"}}
+  else if(SA&&!signedIn()){ST.cal={c:"ok",t:tok?"Session expirée · lien actif":"Mode lien Google"};ST.drv={c:"",t:"Fichier .txt"}}
   else{try{const r=await mcp.listTools();for(const [k,n] of [["cal",SRV],["drv",DRV]]){const s=(r.servers||[]).find(x=>x.server===n);ST[k]=!s||!s.tools||!s.tools.length?{c:"ko",t:"Pas relié"}:s.authStatus==="needs_reauth"?{c:"ko",t:"Session expirée"}:s.authStatus==="connected"?{c:"ok",t:"Relié"}:{c:"",t:"À autoriser : touchez Tester"};if(k==="drv"&&ST.drv.c==="ko")drvState="ko"}}catch(e){}}
   renderCx();
 }
@@ -780,6 +825,7 @@ $("cxuricopy").onclick=()=>copyTxt(redirectUri(),"Adresse copiée.");
 $("cxout").onclick=signOut;
 $("cxnotif").onclick=()=>Notification.requestPermission().then(p=>{toast(p==="granted"?"Notifications activées.":"Notifications refusées.");initCx()});
 $("cxgo").onclick=()=>{$("cx").hidden=true;store.set("consigne-cx","1")};
+$("cxlocgo").onclick=()=>{$("cx").hidden=true;store.set("consigne-cx","1");toast("Mode sans connexion : vos consignes restent sur ce téléphone.")};
 $("opencx").onclick=()=>{closeAll();initCx();$("cx").hidden=false};
 if(!store.get("consigne-cx"))$("cx").hidden=false;
 
@@ -811,17 +857,62 @@ const dismiss=()=>{$("alarm").hidden=true;document.title="Consigne vocale";setTi
 $("aok").onclick=dismiss;
 $("snz").onclick=()=>{const e=alEv;dismiss();setTimeout(()=>{queue.push([e,0]);tick()},5*6e4);toast("Je vous le rappelle dans 5 minutes.")};
 
-/* ---------- exemples si l'agenda n'est pas relié ---------- */
+/* ---------- mode sans connexion : agenda gardé sur l'appareil + lien Google Agenda + .ics ---------- */
 let DEMO=null;
 function seed(){
-  if(!DEMO){const t=day0(new Date()),at=(dd,h,m)=>iso(new Date(addD(t,dd).getTime()+(h*60+m)*6e4));
-    const mk=(id,s,c,dd,h,m,dur,loc)=>({id,summary:s,colorId:c,start:{dateTime:at(dd,h,m)},end:{dateTime:at(dd,h,m+dur)},location:loc||"",reminders:{overrides:[{method:"popup",minutes:10}]}});
-    DEMO=[mk("d1","Appel : Commissariat du Plateau, rapport de ronde","9",0,8,30,15),mk("d2","Rendez-vous : Point sûreté avec la direction","10",0,10,0,60,"Salle B2"),
-      mk("d3","Tâche : Valider les plannings des agents","5",0,14,0,30),mk("d4","Appel : Prestataire vidéosurveillance","9",0,16,30,15),
-      mk("d5","Rendez-vous : Audit du site portuaire","10",1,9,0,120,"Zone portuaire"),mk("d6","Tâche : Relire la main courante","5",1,15,0,30),
-      mk("d7","Formation incendie","",2,11,0,90,"Bâtiment A"),mk("d8","Appel : Chef de poste nuit","9",3,19,0,15),mk("d9","Tâche : Rapport mensuel des incidents","5",6,8,0,60)]}
-  return DEMO.map(norm)
+  if(!DEMO){try{DEMO=JSON.parse(store.get("consigne-local")||"[]");if(!Array.isArray(DEMO))DEMO=[]}catch(e){DEMO=[]}}
+  return DEMO.map(norm).filter(Boolean)
 }
+const saveLocal=()=>{const lim=Date.now()-180*864e5;DEMO=DEMO.filter(x=>new Date(x.end.dateTime).getTime()>lim).slice(-500);store.set("consigne-local",JSON.stringify(DEMO))};
+const TZ="Africa/Abidjan";
+const utc=d=>new Date(d).toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+const remsOf=r=>((r.reminders&&r.reminders.overrides)||[]).map(x=>+x.minutes).filter(x=>x>=0);
+function gcalUrl(r){
+  const rs=remsOf(r),det=(r.description||"")+(rs.length?"\n\nRappels souhaités : "+rs.map(remTxt).join(", ")+".":"")+"\nAjouté avec Consigne.";
+  const q=new URLSearchParams({action:"TEMPLATE",text:r.summary||"",dates:utc(r.start.dateTime)+"/"+utc(r.end.dateTime),details:det.trim(),ctz:TZ});
+  if(r.location)q.set("location",r.location);
+  return"https://calendar.google.com/calendar/render?"+q.toString();
+}
+const icsEsc=s=>String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
+const fold=l=>{const o=[];let x=l;while(x.length>73){o.push(x.slice(0,73));x=" "+x.slice(73)}o.push(x);return o.join("\r\n")};
+function icsText(list){
+  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Consigne//Agenda vocal//FR","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-TIMEZONE:"+TZ],now=utc(new Date());
+  for(const r of list){const t=typeOf(r.summary||"",r.colorId||"");
+    L.push("BEGIN:VEVENT","UID:"+r.id+"@consigne","DTSTAMP:"+now,"DTSTART:"+utc(r.start.dateTime),"DTEND:"+utc(r.end.dateTime),"SUMMARY:"+icsEsc(r.summary),"DESCRIPTION:"+icsEsc((r.description||"")+"\nAjouté avec Consigne."));
+    if(r.location)L.push("LOCATION:"+icsEsc(r.location));
+    if(t!=="autre")L.push("CATEGORIES:"+icsEsc(TYPES[t][0]));
+    for(const m of remsOf(r))L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(r.summary),"TRIGGER:-PT"+m+"M","END:VALARM");
+    L.push("END:VEVENT")}
+  L.push("END:VCALENDAR");return L.map(fold).join("\r\n")+"\r\n";
+}
+function dlFile(name,txt,type,msg){
+  try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
+    if(SA)toast(msg||"Fichier téléchargé.");else copyTxt(txt,"Si rien ne se télécharge, le contenu est copié.")}
+  catch(e){copyTxt(txt,"Téléchargement bloqué : contenu copié.")}
+}
+const fname=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w .()-]+/g," ").replace(/\s+/g," ").trim();
+const icsName=list=>fname(list.length===1?"Consigne "+ymd(new Date(list[0].start.dateTime))+" "+String(list[0].summary).slice(0,40):"Consigne "+ymd(new Date())+" ("+list.length+" consignes)")+".ics";
+const dlIcs=list=>{if(!list.length){toast("Rien à exporter pour l'instant.");return}dlFile(icsName(list),icsText(list),"text/calendar;charset=utf-8","Fichier .ics téléchargé : ouvrez-le pour l'ajouter à votre agenda.")};
+let gaList=[],gaBack="";
+const GICON='<svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M12 13v5M9.5 15.5h5"/></svg>';
+function renderGadd(){
+  $("galist").innerHTML=gaList.map((r,i)=>{const t=typeOf(r.summary||"",r.colorId||""),d=new Date(r.start.dateTime);
+    return`<div class="ga${r.sent?" sent":""}" style="${sty(t)}"><div>${t!=="autre"?`<span class="k">${TYPES[t][0]}</span>`:""}<b>${esc(String(r.summary).replace(/^(Appel|Rendez-vous|Tâche)\s*:\s*/i,""))}</b><small>${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} · ${fh(d)}${remsOf(r).length?" · rappel "+remsOf(r).map(remTxt).join(", "):""}${r.sent?" · ouvert dans Google Agenda":""}</small></div><a class="btn p" href="${esc(gcalUrl(r))}" target="_blank" rel="noopener" data-ga="${i}">${GICON}${r.sent?"Rouvrir dans Google Agenda":"Ouvrir dans Google Agenda"}</a></div>`}).join("");
+  $("gat").textContent=gaList.length>1?`Ajouter ${gaList.length} consignes à Google Agenda`:"Ajouter à Google Agenda";
+  $("gaintro").textContent=gaList.length>1?"C'est gardé sur ce téléphone. Touchez chaque bouton, puis « Enregistrer » dans Google. Ou prenez le fichier .ics pour tout ajouter d'un coup.":"C'est gardé sur ce téléphone. Touchez « Ouvrir dans Google Agenda », puis « Enregistrer » dans Google.";
+  $("gaics").textContent=gaList.length>1?`Tout en un fichier .ics (${gaList.length})`:"Fichier .ics (rappels inclus)";
+}
+function showGadd(list,back){gaList=list.filter(Boolean);gaBack=back||"";if(!gaList.length)return;closeAll();renderGadd();
+  $("gashare").hidden=!(navigator.canShare&&(()=>{try{return navigator.canShare({files:[new File(["x"],"a.ics",{type:"text/calendar"})]})}catch(e){return false}})());open("gadd")}
+const markSent=r=>{if(r&&!r.sent){r.sent=true;saveLocal();setTimeout(()=>{if(!$("gadd").hidden)renderGadd();load()},400)}};
+$("galist").onclick=e=>{const a=e.target.closest("[data-ga]");if(a)markSent(gaList[+a.dataset.ga])};
+$("gaics").onclick=()=>dlIcs(gaList);
+$("gashare").onclick=()=>{const f=new File([icsText(gaList)],icsName(gaList),{type:"text/calendar"});navigator.share({files:[f],title:"Consigne"}).catch(()=>{})};
+$("gaclose").onclick=()=>{closeAll();if(gaBack==="rec")open("rec")};
+$("dgl").onclick=()=>{if(curEv)markSent(curEv.src)};
+$("dics").onclick=()=>{if(curEv&&curEv.src)dlIcs([curEv.src])};
+$("icsall").onclick=()=>{closeAll();if(!demo){toast("Vous êtes connecté : vos consignes sont déjà dans Google Agenda.");return}const now=Date.now();dlIcs(seed().filter(e=>e.end.getTime()>now).map(e=>e.src))};
+const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
@@ -934,7 +1025,7 @@ if(SA&&"serviceWorker" in navigator&&location.protocol.startsWith("http"))naviga
     dict.onState(onDictState);
   }
   initCx();showDrive(null);if(justIn){toast("Connecté à Google.");justIn=false}
-  $("sync").textContent=demo?"Exemples":"";$("sync").className="sync"+(demo?" off":"");
+  $("sync").textContent=demo?"Sur l'appareil":"";$("sync").className="sync"+(demo?" off":"");
   await load();await watch();setInterval(tick,20e3);setInterval(watch,5*6e4);setTimeout(tick,1500);
   loadCals();
 })();

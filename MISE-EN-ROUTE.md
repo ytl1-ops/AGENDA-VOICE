@@ -49,3 +49,15 @@ L'ID client est le seul réglage, stocké dans votre navigateur. Le jeton Google
 ## Limite : « temps réel » entre plusieurs personnes
 
 Chacun utilise Consigne de son côté, en temps réel (dictée, inscription immédiate dans son Google Agenda). Il n'y a pas de transcription partagée en direct entre deux téléphones : cela demanderait un serveur, que cette version n'utilise volontairement pas. Pour partager un compte rendu, utiliser les boutons de partage (WhatsApp, e-mail, lien Drive).
+
+## Si la connexion Google bloque (ex. « redirect_uri_mismatch »)
+
+Consigne fonctionne aussi **sans connexion Google** :
+
+1. Menu, **Connexions**, puis **Continuer sans connexion** (ou fermez simplement l'écran).
+2. Dictez ou écrivez une consigne, vérifiez la fiche, touchez **Valider**.
+3. Touchez **Ouvrir dans Google Agenda** : Google Agenda s'ouvre avec l'événement pré-rempli, touchez **Enregistrer**.
+4. Après un enregistrement avec plusieurs actions : un bouton par action, ou **Tout en un fichier .ics** (rappels inclus).
+5. Les enregistrements se gardent sur le téléphone ; **Télécharger .txt** les range dans Téléchargements.
+
+La connexion Google directe reste disponible dans Connexions et reprend la main dès qu'elle fonctionne.
