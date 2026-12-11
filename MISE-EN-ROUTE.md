@@ -21,6 +21,16 @@ Consigne fonctionne seule, sans Claude : elle parle directement à Google Agenda
 
 La session Google dure 1 heure ; ensuite, Connexions, puis « Reconnecter Google » (un toucher).
 
+## 3. Passer l'application à quelqu'un d'autre
+
+Chaque personne utilise **son propre compte Google** et voit **son propre agenda** : rien n'est partagé, aucun serveur ne stocke de données.
+
+1. Pour ne plus coller l'ID client : ouvrir `config.json` dans le dépôt (icône crayon sur GitHub), mettre votre ID client entre les guillemets, enregistrer. Toute personne qui ouvre l'adresse est alors prête à se connecter.
+2. Dans Google Cloud, « Écran de consentement OAuth », « Utilisateurs test » : ajouter l'adresse Google de la personne (100 personnes maximum tant que l'application n'est pas validée par Google).
+3. Dans Consigne, Connexions, « Passer l'application à quelqu'un » : copier le lien ou l'envoyer par WhatsApp. La personne l'ouvre dans Chrome (Android), se connecte, puis installe l'application.
+
+Au-delà de 100 personnes, il faut faire valider l'application par Google (procédure officielle, plusieurs semaines).
+
 ## Ce qui change par rapport à la version Claude
 
 | | Dans Claude | Hors Claude |
@@ -35,3 +45,7 @@ Les rappels de l'application Google Agenda restent la référence : ils arrivent
 ## Confidentialité
 
 L'ID client est le seul réglage, stocké dans votre navigateur. Le jeton Google est gardé dans le navigateur (localStorage) pendant une heure. Drive : seul le dossier « Consigne - Enregistrements » créé par Consigne est accessible (portée `drive.file`). Aucun serveur intermédiaire.
+
+## Limite : « temps réel » entre plusieurs personnes
+
+Chacun utilise Consigne de son côté, en temps réel (dictée, inscription immédiate dans son Google Agenda). Il n'y a pas de transcription partagée en direct entre deux téléphones : cela demanderait un serveur, que cette version n'utilise volontairement pas. Pour partager un compte rendu, utiliser les boutons de partage (WhatsApp, e-mail, lien Drive).

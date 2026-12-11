@@ -9,6 +9,7 @@ Agenda vocal en français pour mobile (priorité Samsung A07), relié à Google 
 - Couleurs par type d'événement : Appel (9), Tâche (5), Rendez-vous (10)
 - Rappels : notifications de Google Agenda sur le téléphone, plus une fenêtre de rappel dans la page quand elle est ouverte
 - Sauvegarde compacte sur Google Drive : texte .txt (option .txt.gz) dans le dossier « Consigne - Enregistrements »
+- Application transférable : lien d'invitation, chaque personne se connecte avec son propre compte Google
 - Écran de connexion des services, mode clair, sombre ou automatique
 
 ## Utiliser Consigne

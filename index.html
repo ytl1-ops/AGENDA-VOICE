@@ -304,6 +304,12 @@ textarea.f{min-height:64px;resize:vertical}
       <input class="f" id="cxid" placeholder="123…apps.googleusercontent.com" autocomplete="off" spellcheck="false">
       <div class="acts" style="justify-content:flex-start;flex-wrap:wrap;margin:10px 0 14px"><button class="btn p" id="cxin">Se connecter avec Google</button><button class="btn g" id="cxout">Se déconnecter</button><button class="btn g" id="cxnotif">Activer les notifications</button></div>
     </div>
+    <div id="cxinv" class="cc" style="display:block" hidden>
+      <b>Passer l'application à quelqu'un</b>
+      <small>La personne ouvre le lien, se connecte avec son propre compte Google et voit son propre agenda. Rien n'est partagé avec vous.</small>
+      <div class="acts" style="justify-content:flex-start;flex-wrap:wrap;margin-top:10px"><button class="btn g" id="invcopy">Copier le lien</button><a class="btn g" id="invwa" target="_blank" rel="noopener">WhatsApp</a></div>
+      <small id="invnote" style="margin-top:6px"></small>
+    </div>
     <div id="cxl"></div>
     <p class="mute" id="cxh" style="margin:6px 2px 0">Pour relier un service manquant : claude.ai, Paramètres, Connecteurs, puis revenez ici et touchez « Tester ».</p>
     <button class="btn p go" id="cxgo">Ouvrir mon agenda</button>
@@ -703,6 +709,10 @@ function renderCx(){$("cxl").innerHTML=SVC.map(([k,n,d])=>{const s=ST[k]||{c:"",
 async function initCx(){
   if(SA){$("cxsa").hidden=false;$("cxid").value=clientId();$("cxout").hidden=!tok;$("cxin").textContent=signedIn()?"Reconnecter Google":"Se connecter avec Google";
     $("cxnotif").hidden=!("Notification" in window)||Notification.permission==="granted";
+    {const id=clientId(),base=location.origin+location.pathname.replace(/index\.html$/,""),link=id?base+"#cid="+id:base;$("cxinv").hidden=false;
+      $("invcopy").onclick=()=>copyTxt("Voici Consigne, mon agenda vocal : "+link,"Lien copié.");
+      $("invwa").href="https://wa.me/?text="+encodeURIComponent("Voici Consigne, mon agenda vocal (à ouvrir dans Chrome sur Android) : "+link);
+      $("invnote").textContent=id?"Avant d'envoyer : ajoutez l'adresse Google de la personne dans Google Cloud, Écran de consentement, Utilisateurs test (100 maximum). Sinon Google refusera sa connexion.":"Collez d'abord l'identifiant client ci-dessus : le lien d'invitation le contiendra.";}
     $("cxt").nextElementSibling.textContent="Consigne se connecte directement à votre compte Google. La connexion se fait sur la page officielle de Google : aucun mot de passe n'est saisi ici. Une session dure une heure, touchez ensuite « Reconnecter Google ».";
     $("cxh").textContent=clientId()?"":"Première fois : collez l'identifiant client créé dans Google Cloud (voir le guide MISE-EN-ROUTE.md du dépôt).";}
   ST.mic=dict?{c:"ok",t:"Disponible"}:{c:"ko",t:"Indisponible ici : micro du clavier"};
@@ -777,7 +787,9 @@ const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…ap
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
 try{const t=JSON.parse(store.get("consigne-jeton")||"null");if(t&&t.exp>Date.now()+6e4)tok=t}catch(e){}
-const clientId=()=>store.get("consigne-client-id")||CLIENT_ID_DEFAUT;
+let cfgId="";
+if(SA){const m=location.hash.match(/(?:^#|&)cid=([\w.\-]+\.apps\.googleusercontent\.com)/);if(m){store.set("consigne-client-id",m[1]);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}}
+const clientId=()=>store.get("consigne-client-id")||cfgId||CLIENT_ID_DEFAUT;
 const signedIn=()=>!!(tok&&tok.exp>Date.now());
 function gisLoad(){return new Promise((ok,ko)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=()=>ok();s.onerror=()=>ko(new Error("Script Google non chargé"));document.head.append(s)})}
 async function gisInit(){
@@ -860,7 +872,7 @@ if(SA&&"serviceWorker" in navigator&&location.protocol.startsWith("http"))naviga
 (async()=>{
   const h=location.hash.slice(1);view=VIEWS.some(x=>x[0]===h)?h:(store.get("consigne-vue")||"liste");
   let m=null,s=null,d=null;
-  if(SA){m=saMcp;d=saDictation();gisInit().catch(()=>{})}
+  if(SA){try{const r=await fetch("config.json",{cache:"no-store"});if(r.ok){const c=await r.json();if(c&&/\.apps\.googleusercontent\.com$/.test(c.clientId||""))cfgId=c.clientId}}catch(e){}m=saMcp;d=saDictation();gisInit().catch(()=>{})}
   else try{[m,s,d]=await Promise.all([claude.use("mcp"),claude.use("sample"),claude.use("dictation")])}catch(e){}
   mcp=m;sample=s;dict=d;demo=!mcp||(SA&&!signedIn());
   if(dict){
