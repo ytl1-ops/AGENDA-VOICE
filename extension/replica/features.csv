@@ -1,0 +1,19 @@
+feature,area,priority,original,clone,notes
+Numéroter les éléments cliquables et champs,Lire,must,yes,yes,pastilles visibles
+Fiche texte de la page pour Claude,Lire,must,yes,yes,copier ou partager vers l'appli Claude
+Remplir un champ,Agir,must,yes,yes,compatible applis React/Google
+Cliquer,Agir,must,yes,yes,
+Cocher / décocher,Agir,must,yes,yes,
+Choisir dans une liste,Agir,should,yes,yes,
+Touche Entrée/Échap,Agir,could,yes,yes,
+Pas à pas avec surlignage,Agir,must,no,yes,ajout propre à la Passerelle
+Garde-fou actions sensibles,Agir,must,yes,yes,supprimer payer envoyer
+Cible par libellé,Agir,should,yes,yes,"remplir ""Titre"" = ..."
+Ajout rapide Google Agenda,Raccourcis,should,yes,yes,lien pré-rempli Africa/Abidjan
+Copier la sélection,Raccourcis,could,yes,yes,
+Extension Chrome ordinateur,Installation,must,yes,yes,MV3
+Extension Firefox Android,Installation,should,no,partial,signature Mozilla requise en version stable
+Favori-script Chrome Android,Installation,must,no,yes,repli car Chrome Android n'a pas d'extensions
+Contrôle à distance par Claude,Agir,skip,yes,no,impossible sur Chrome Android
+Captures d'écran automatiques,Lire,skip,yes,no,hors périmètre
+Tâches programmées,Agir,skip,yes,no,hors périmètre
