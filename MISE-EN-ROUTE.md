@@ -14,7 +14,7 @@ Consigne fonctionne seule, sans Claude : elle parle directement à Google Agenda
 
 ## 2. Ouvrir Consigne sur le téléphone
 
-1. Ouvrir <https://ytl1-ops.github.io/agenda-voice/> dans **Chrome** (Android).
+1. Ouvrir <https://ytl1-ops.github.io/AGENDA-VOICE/> dans **Chrome** (Android).
 2. Menu, puis Connexions : coller l'ID client, toucher « Se connecter avec Google », accepter. Google affiche un avertissement « application non validée » tant que l'écran de consentement est en mode Test : choisir « Continuer » (c'est votre propre application).
 3. Menu Chrome (trois points), puis « Installer l'application » : Consigne apparaît sur l'écran d'accueil.
 4. Connexions, puis « Activer les notifications » pour les rappels de la page.
