@@ -745,7 +745,7 @@ async function initCx(){
       $("invwa").href="https://wa.me/?text="+encodeURIComponent("Voici Consigne, mon agenda vocal (à ouvrir dans Chrome sur Android) : "+link);
       $("invnote").textContent=id?"Avant d'envoyer : ajoutez l'adresse Google de la personne dans Google Cloud, Écran de consentement, Utilisateurs test (100 maximum). Sinon Google refusera sa connexion.":"Collez d'abord l'identifiant client ci-dessus : le lien d'invitation le contiendra.";}
     $("cxt").nextElementSibling.textContent="Consigne se connecte directement à votre compte Google. La connexion se fait sur la page officielle de Google : aucun mot de passe n'est saisi ici. Une session dure une heure, touchez ensuite « Reconnecter Google ».";
-    $("cxh").textContent=clientId()?"":"Première fois : collez l'identifiant client créé dans Google Cloud (voir le guide MISE-EN-ROUTE.md du dépôt).";}
+    $("cxh").textContent=clientId()?"Diagnostic : version 7 · identifiant utilisé "+clientId().slice(0,18)+"…"+clientId().slice(-30)+" ("+clientId().length+" caractères, attendu 72) · adresse "+location.origin+location.pathname:"Première fois : collez l'identifiant client créé dans Google Cloud (voir le guide MISE-EN-ROUTE.md du dépôt).";}
   ST.mic=dict?{c:"ok",t:"Disponible"}:{c:"ko",t:"Indisponible ici : micro du clavier"};
   ST.ia=sample?{c:"ok",t:"Disponible"}:{c:"ko",t:"Analyse simple sur l'appareil"};
   if(!mcp){ST.cal=ST.drv={c:"ko",t:"Ouvrez la page depuis claude.ai"}}
