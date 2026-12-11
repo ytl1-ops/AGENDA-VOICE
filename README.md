@@ -10,9 +10,14 @@ Agenda vocal en français pour mobile (priorité Samsung A07), relié à Google 
 - Sauvegarde compacte sur Google Drive : texte .txt (option .txt.gz) dans le dossier « Consigne - Enregistrements »
 - Écran de connexion des services, mode clair, sombre ou automatique
 
+## Utiliser Consigne
+
+- Hors de Claude (recommandé au quotidien) : suivre [MISE-EN-ROUTE.md](MISE-EN-ROUTE.md), application installable depuis Chrome (GitHub Pages).
+- Dans Claude : ouverte comme Artifact, avec les connecteurs Google Calendar et Google Drive.
+
 ## Fonctionnement
 
-`index.html` est une page autonome publiée comme Artifact Claude. Les connecteurs (Google Calendar, Google Drive), la dictée et l'analyse passent par `claude.use("mcp" | "dictation" | "sample")`. Ouverte hors de claude.ai, la page affiche des exemples.
+`index.html` est une page autonome publiée comme Artifact Claude. Les connecteurs (Google Calendar, Google Drive), la dictée et l'analyse passent par `claude.use("mcp" | "dictation" | "sample")`. Hors de claude.ai, la même page passe en mode autonome : API Google en direct (OAuth), dictée de Chrome, service worker et manifeste pour l'installation.
 
 Capacités déclarées : `dictation`, `sample`, `mcp` (Google Calendar : create_event, list_events, delete_event, list_calendars ; Google Drive : create_file, search_files).
 

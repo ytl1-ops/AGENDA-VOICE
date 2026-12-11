@@ -1,6 +1,6 @@
 # Replica — carte de reconnaissance : agenda de référence (Google Agenda, mobile Android)
 
-Portée : application mobile Android, boucle cœur « voir sa journée/semaine → ajouter → être rappelé ». Pour YORO (responsable sûreté, Samsung A07), un seul utilisateur.
+Portée : application mobile Android, boucle cœur « voir sa journée/semaine → ajouter → être rappelé ». Pour un responsable sûreté sur Samsung A07, un seul utilisateur.
 Salle blanche : uniquement des sources publiques (centre d'aide, fiche Play Store, doc publique de l'API). Aucun code, logo, nom, icône ni capture de l'original dans le clone. Nom du clone : **Consigne**.
 
 ## Sources
@@ -9,7 +9,7 @@ Salle blanche : uniquement des sources publiques (centre d'aide, fiche Play Stor
 | Centre d'aide (vues, créer un événement, rappels) | https://support.google.com/calendar |
 | Fiche Play Store | https://play.google.com/store/apps/details?id=com.google.android.calendar |
 | Doc publique API (Events, colorId, reminders) | https://developers.google.com/calendar/api/v3/reference/events |
-| Compte de YORO (via connecteur MCP Google Calendar) | lecture/écriture de ses propres événements |
+| Compte de l'utilisateur (via connecteur MCP Google Calendar) | lecture/écriture de ses propres événements |
 
 ## Écrans
 | ID | Écran | Route | Rôle | Composants | États |

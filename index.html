@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2f5bd3"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <title>Consigne vocale</title>
 <meta name="claude:search" content="Consigne, agenda mobile en français relié à Google Agenda, à l'ergonomie familière d'un agenda classique : vues planning, jour, 3 jours, semaine et mois, bouton Aujourd'hui, menu latéral. On dicte ou tape un appel, une tâche ou un rendez-vous, la page prépare une fiche à vérifier puis l'inscrit. Enregistreur de notes et de réunions avec transcription, résumé, décisions et actions, rangé en texte compact sur Google Drive. Écran de connexion des services. Rappels en fenêtre pop-up, couleurs par type, mode clair et sombre.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -163,6 +164,7 @@ textarea.f{min-height:64px;resize:vertical}
 .st{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:2px 8px;margin-top:4px;background:var(--bg3);color:var(--mute)}
 .st.ok{background:light-dark(#dcf3e6,#123222);color:light-dark(#0b6b38,#7fe0a8)}
 .st.ko{background:light-dark(#fdecc8,#3a2a08);color:light-dark(#7a5300,#ffd27a)}
+.cx .acts .btn{white-space:nowrap}
 .cc .btn{min-height:40px;padding:0 14px;font-size:14px;border:1px solid var(--line)}
 .cx .go{width:100%;margin-top:10px}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;font-size:15px}
@@ -279,6 +281,11 @@ textarea.f{min-height:64px;resize:vertical}
     <div class="brand"><span class="lg"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></svg></span>Consigne</div>
     <h2 id="cxt">Connexion de vos services</h2>
     <p>Consigne utilise votre compte Google tel qu'il est relié à claude.ai. Aucun mot de passe n'est saisi ici. Touchez « Tester » pour autoriser chaque service.</p>
+    <div id="cxsa" hidden>
+      <label for="cxid">Identifiant client Google (OAuth)</label>
+      <input class="f" id="cxid" placeholder="123…apps.googleusercontent.com" autocomplete="off" spellcheck="false">
+      <div class="acts" style="justify-content:flex-start;flex-wrap:wrap;margin:10px 0 14px"><button class="btn p" id="cxin">Se connecter avec Google</button><button class="btn g" id="cxout">Se déconnecter</button><button class="btn g" id="cxnotif">Activer les notifications</button></div>
+    </div>
     <div id="cxl"></div>
     <p class="mute" id="cxh" style="margin:6px 2px 0">Pour relier un service manquant : claude.ai, Paramètres, Connecteurs, puis revenez ici et touchez « Tester ».</p>
     <button class="btn p go" id="cxgo">Ouvrir mon agenda</button>
@@ -364,7 +371,7 @@ async function load(){
     events=all.map(norm).filter(Boolean);
     $("sync").className="sync ok";$("sync").textContent=fh(new Date());
     render();
-  }catch(err){if(seq!==loadSeq)return;$("sync").className="sync off";$("sync").textContent="Hors ligne";events=[];render();toast("Impossible de lire Google Agenda : "+((err&&err.message)||"erreur"))}
+  }catch(err){if(seq!==loadSeq)return;$("sync").className="sync off";$("sync").textContent="Hors ligne";events=[];render();toast(SA&&err&&(err.code==="needs_reauth"||err.code==="server_not_connected")?"Connexion Google nécessaire : menu, puis Connexions.":"Impossible de lire Google Agenda : "+((err&&err.message)||"erreur"))}
 }
 $("refresh").onclick=()=>{closeAll();load();watch()};
 
@@ -382,7 +389,7 @@ const evOn=d=>{const a=day0(d),b=addD(a,1);return events.filter(e=>e.start<b&&e.
 const evBtn=(e,extra="",g)=>`<button class="ev${e.end<new Date()?" past":""}${g&&e.end-e.start<45*6e4?" sh":""}" style="${sty(e.ty)}${extra}" data-k="${events.indexOf(e)}"><b>${esc(e.ty!=="autre"&&!g?TYPES[e.ty][0]+" · "+e.title:e.title)}</b><small>${e.allDay?"Toute la journée":fh(e.start)+" – "+fh(e.end)}${e.loc?" · "+esc(e.loc):""}</small></button>`;
 function render(loading){
   setTitle();const M=$("main"),today=ymd(new Date());
-  let h=demo?`<p class="demo">Google Agenda n'est pas relié sur cet appareil : vous voyez des exemples. Ouvrez la page depuis claude.ai, connecté à votre compte, pour voir vos vrais événements.</p>`:"";
+  let h=demo?(SA?`<p class="demo">Pas encore connecté à Google : vous voyez des exemples. Menu, puis Connexions, puis « Se connecter avec Google ».</p>`:`<p class="demo">Google Agenda n'est pas relié sur cet appareil : vous voyez des exemples. Ouvrez la page depuis claude.ai, connecté à votre compte, pour voir vos vrais événements.</p>`):"";
   if(loading&&!events.length){M.innerHTML=h+'<p class="empty">Lecture de votre agenda…</p>';return}
   const [a,b]=range();
   if(view==="liste"){
@@ -648,9 +655,14 @@ const ST={};
 const errTxt=e=>{const c=e&&e.code;return c==="server_not_connected"?"Pas relié":c==="needs_reauth"?"Session expirée":c==="not_in_manifest"||c==="approval_required"?"Non autorisé":c==="blocked_by_policy"?"Indisponible":"Injoignable"};
 function renderCx(){$("cxl").innerHTML=SVC.map(([k,n,d])=>{const s=ST[k]||{c:"",t:"À vérifier"};return`<div class="cc"><span class="ic"><svg viewBox="0 0 24 24"><path d="${IC[k]}"/></svg></span><div><b>${n}</b><small>${d}</small><span class="st ${s.c}">${esc(s.t)}</span></div><button class="btn g" data-t="${k}">Tester</button></div>`}).join("")}
 async function initCx(){
+  if(SA){$("cxsa").hidden=false;$("cxid").value=clientId();$("cxout").hidden=!tok;$("cxin").textContent=signedIn()?"Reconnecter Google":"Se connecter avec Google";
+    $("cxnotif").hidden=!("Notification" in window)||Notification.permission==="granted";
+    $("cxt").nextElementSibling.textContent="Consigne se connecte directement à votre compte Google. La connexion se fait sur la page officielle de Google : aucun mot de passe n'est saisi ici. Une session dure une heure, touchez ensuite « Reconnecter Google ».";
+    $("cxh").textContent=clientId()?"":"Première fois : collez l'identifiant client créé dans Google Cloud (voir le guide MISE-EN-ROUTE.md du dépôt).";}
   ST.mic=dict?{c:"ok",t:"Disponible"}:{c:"ko",t:"Indisponible ici : micro du clavier"};
   ST.ia=sample?{c:"ok",t:"Disponible"}:{c:"ko",t:"Analyse simple sur l'appareil"};
   if(!mcp){ST.cal=ST.drv={c:"ko",t:"Ouvrez la page depuis claude.ai"}}
+  else if(SA&&!signedIn()){ST.cal=ST.drv={c:"ko",t:tok?"Session expirée : reconnectez":"Non connecté"}}
   else{try{const r=await mcp.listTools();for(const [k,n] of [["cal",SRV],["drv",DRV]]){const s=(r.servers||[]).find(x=>x.server===n);ST[k]=!s||!s.tools||!s.tools.length?{c:"ko",t:"Pas relié"}:s.authStatus==="needs_reauth"?{c:"ko",t:"Session expirée"}:s.authStatus==="connected"?{c:"ok",t:"Relié"}:{c:"",t:"À autoriser : touchez Tester"};if(k==="drv"&&ST.drv.c==="ko")drvState="ko"}}catch(e){}}
   renderCx();
 }
@@ -659,12 +671,16 @@ $("cxl").onclick=async e=>{
   if(k==="mic"){if(!dict){ST.mic={c:"ko",t:"Indisponible ici : utilisez le micro du clavier"};renderCx();return}
     dict.start().then(()=>{ST.mic={c:"ok",t:"Micro autorisé"};renderCx();setTimeout(()=>{userStop=true;dict.stop().catch(()=>{})},1500)}).catch(er=>{ST.mic={c:"ko",t:er&&er.code==="not_granted"?"Micro refusé":"Micro non démarré"};renderCx()});return}
   if(k==="ia"){renderCx();return}
-  if(!mcp)return;b.disabled=true;b.textContent="Test…";
+  if(!mcp)return;if(SA&&!signedIn()){signIn();return}b.disabled=true;b.textContent="Test…";
   try{if(k==="cal")await mcp.callTool(SRV,"list_calendars",{});else{await mcp.callTool(DRV,"search_files",{query:`title = '${FOLDER}' and trashed = false`,pageSize:1,excludeContentSnippets:true});drvState="ok"}
     ST[k]={c:"ok",t:"Relié et autorisé"}}
   catch(er){ST[k]={c:"ko",t:errTxt(er)};if(k==="drv")drvState="ko"}
   renderCx();
 };
+$("cxid").onchange=()=>{store.set("consigne-client-id",$("cxid").value.trim());tokenClient=null;gisInit().then(()=>initCx()).catch(e=>toast(e.message))};
+$("cxin").onclick=()=>{const v=$("cxid").value.trim();if(v&&v!==clientId()){store.set("consigne-client-id",v);tokenClient=null}signIn()};
+$("cxout").onclick=signOut;
+$("cxnotif").onclick=()=>Notification.requestPermission().then(p=>{toast(p==="granted"?"Notifications activées.":"Notifications refusées.");initCx()});
 $("cxgo").onclick=()=>{$("cx").hidden=true;store.set("consigne-cx","1")};
 $("opencx").onclick=()=>{closeAll();initCx();$("cx").hidden=false};
 if(!store.get("consigne-cx"))$("cx").hidden=false;
@@ -691,7 +707,7 @@ function ring(e,m){
   alEv=e;$("alarm").style.cssText=sty(e.ty);$("alk").textContent=TYPES[e.ty][0];$("alt").textContent=e.title;
   $("alw").textContent=(m?"Dans "+(m>=1440?"1 jour":m>=60?m/60+" h":m+" min"):"Maintenant")+" · "+fh(e.start)+(e.loc?" · "+e.loc:"");
   $("alarm").hidden=false;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}
-  document.title="Rappel : "+e.title;
+  document.title="Rappel : "+e.title;if(document.hidden)notify(e,m);
 }
 const dismiss=()=>{$("alarm").hidden=true;document.title="Consigne vocale";setTimeout(tick,300)};
 $("aok").onclick=dismiss;
@@ -709,12 +725,98 @@ function seed(){
   return DEMO.map(norm)
 }
 
+/* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
+const SA=!(window.claude&&window.claude.use);
+const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
+const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
+let tok=null,tokenClient=null;
+try{const t=JSON.parse(store.get("consigne-jeton")||"null");if(t&&t.exp>Date.now()+6e4)tok=t}catch(e){}
+const clientId=()=>store.get("consigne-client-id")||CLIENT_ID_DEFAUT;
+const signedIn=()=>!!(tok&&tok.exp>Date.now());
+function gisLoad(){return new Promise((ok,ko)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=()=>ok();s.onerror=()=>ko(new Error("Script Google non chargé"));document.head.append(s)})}
+async function gisInit(){
+  if(!clientId())return null;await gisLoad();
+  tokenClient=google.accounts.oauth2.initTokenClient({client_id:clientId(),scope:SCOPES,callback:r=>{
+    if(r&&r.access_token){tok={t:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1e3};store.set("consigne-jeton",JSON.stringify(tok));onSignedIn()}
+    else toast("Connexion Google refusée ou annulée.")},error_callback:e=>toast("Connexion Google interrompue : "+((e&&e.type)||"erreur"))});
+  return tokenClient;
+}
+function signIn(){if(!tokenClient){toast(clientId()?"Chargement de Google… réessayez dans 2 secondes.":"Collez d'abord l'identifiant client Google.");gisInit().catch(e=>toast(e.message));return}tokenClient.requestAccessToken({prompt:tok?"":"consent"})}
+function signOut(){if(tok&&window.google)try{google.accounts.oauth2.revoke(tok.t,()=>{})}catch(e){}tok=null;store.set("consigne-jeton","");demo=true;load();initCx()}
+const mkErr=(code,message)=>Object.assign(new Error(message),{code,message});
+async function gapi(method,url,body,headers){
+  if(!signedIn())throw mkErr(tok?"needs_reauth":"server_not_connected","Non connecté à Google");
+  const r=await fetch(url,{method,headers:{Authorization:"Bearer "+tok.t,...(body&&!headers?{"Content-Type":"application/json"}:{}),...(headers||{})},body:body&&!headers?JSON.stringify(body):body});
+  if(r.status===401){tok=null;store.set("consigne-jeton","");throw mkErr("needs_reauth","Session Google expirée")}
+  if(r.status===204)return{};
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw mkErr(r.status===403?"blocked_by_policy":r.status>=500?"server_unavailable":"tool_error",(j.error&&j.error.message)||("Erreur "+r.status));
+  return j;
+}
+const toRfc=s=>new Date(s).toISOString();
+const CAL="https://www.googleapis.com/calendar/v3",DRVAPI="https://www.googleapis.com/drive/v3";
+const SA_TOOLS={
+  "Google Calendar":{
+    async list_events(a){const q=new URLSearchParams({singleEvents:"true",orderBy:"startTime",maxResults:String(a.pageSize||250)});if(a.startTime)q.set("timeMin",toRfc(a.startTime));if(a.endTime)q.set("timeMax",toRfc(a.endTime));if(a.pageToken)q.set("pageToken",a.pageToken);
+      const j=await gapi("GET",`${CAL}/calendars/${encodeURIComponent(a.calendarId||"primary")}/events?${q}`);return{events:j.items||[],nextPageToken:j.nextPageToken}},
+    async create_event(a){const body={summary:a.summary,description:a.description,colorId:a.colorId,start:{dateTime:toRfc(a.startTime)},end:{dateTime:toRfc(a.endTime)},reminders:a.overrideReminders?{useDefault:false,overrides:a.overrideReminders}:{useDefault:a.useDefaultReminders!==false}};
+      return gapi("POST",`${CAL}/calendars/${encodeURIComponent(a.calendarId||"primary")}/events`,body)},
+    async delete_event(a){return gapi("DELETE",`${CAL}/calendars/${encodeURIComponent(a.calendarId||"primary")}/events/${encodeURIComponent(a.eventId)}?sendUpdates=none`)},
+    async list_calendars(){const j=await gapi("GET",`${CAL}/users/me/calendarList?minAccessRole=writer`);return{calendars:j.items||[]}}
+  },
+  "Google Drive":{
+    async search_files(a){const q=String(a.query||"").replace(/\btitle\b/g,"name");const j=await gapi("GET",`${DRVAPI}/files?${new URLSearchParams({q,pageSize:String(a.pageSize||10),fields:"files(id,name,webViewLink)"})}`);return{files:(j.files||[]).map(f=>({id:f.id,title:f.name,viewUrl:f.webViewLink}))}},
+    async create_file(a){
+      const meta={name:a.title,mimeType:a.contentMimeType||a.mimeType};if(a.parentId)meta.parents=[a.parentId];
+      let f;
+      if(!a.textContent&&!a.base64Content)f=await gapi("POST",`${DRVAPI}/files?fields=id,name,webViewLink`,meta);
+      else{const data=a.textContent!=null?new Blob([a.textContent],{type:a.contentMimeType}):new Blob([Uint8Array.from(atob(a.base64Content),c=>c.charCodeAt(0))],{type:a.contentMimeType});
+        const fd=new FormData();fd.append("metadata",new Blob([JSON.stringify(meta)],{type:"application/json"}));fd.append("file",data);
+        f=await gapi("POST","https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink",fd,{})}
+      return{id:f.id,title:f.name,viewUrl:f.webViewLink}}
+  }
+};
+const saMcp={
+  async callTool(server,tool,input){const fn=SA_TOOLS[server]&&SA_TOOLS[server][tool];if(!fn)throw mkErr("not_in_manifest","Outil indisponible");return{payload:await fn(input||{})}},
+  async listTools(){return{servers:Object.keys(SA_TOOLS).map(s=>({server:s,authStatus:signedIn()?"connected":tok?"needs_reauth":"unknown",tools:signedIn()?Object.keys(SA_TOOLS[s]).map(name=>({name})):[]}))}}
+};
+function saDictation(){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;
+  let rec=null,cb={},stopping=false,hidden=false;
+  const mk=()=>{const r=new R();r.lang="fr-FR";r.continuous=true;r.interimResults=true;
+    r.onresult=e=>{let part="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)cb.f&&cb.f({text:x[0].transcript.trim()});else part+=x[0].transcript}cb.p&&cb.p({text:part})};
+    r.onend=()=>{rec=null;cb.s&&cb.s({state:"idle",reason:hidden?"hidden":stopping?"stopped":"ended"});stopping=false;hidden=false};
+    return r};
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&rec){hidden=true;try{rec.stop()}catch(e){}}});
+  return{
+    start:()=>new Promise((ok,ko)=>{if(rec)return ok();const r=mk();rec=r;
+      r.onstart=()=>{cb.s&&cb.s({state:"listening"});ok()};
+      r.onerror=e=>{const c=e.error==="not-allowed"||e.error==="service-not-allowed"?"not_granted":e.error;if(c==="not_granted")ko(mkErr(c,"Micro refusé"));else if(c!=="no-speech"&&c!=="aborted")toast("Dictée : "+c)};
+      try{r.start()}catch(e){rec=null;ko(e)}}),
+    stop:async()=>{stopping=true;if(rec)try{rec.stop()}catch(e){}},
+    onPartial:f=>cb.p=f,onFinal:f=>cb.f=f,onState:f=>cb.s=f
+  };
+}
+function onSignedIn(){demo=false;$("sync").textContent="";load();watch();initCx();loadCals();toast("Connecté à Google.")}
+async function loadCals(){
+  if(!mcp||demo)return;try{const p=payload(await mcp.callTool(SRV,"list_calendars",{}));const sel=$("f-cal");while(sel.options.length>1)sel.remove(1);
+    for(const c of (p&&(p.calendars||p.items))||[]){if(!c.id||/holiday|#/.test(c.id)||c.primary||c.id.includes("@gmail.com"))continue;const o=document.createElement("option");o.value=c.id;o.textContent=c.summary||c.id;sel.append(o)}}catch(e){}
+}
+/* notifications du système (version installée) */
+async function notify(e,m){
+  if(!SA||!("Notification" in window)||Notification.permission!=="granted")return;
+  const body=(m?"Dans "+(m>=60?m/60+" h":m+" min"):"Maintenant")+" · "+fh(e.start)+(e.loc?" · "+e.loc:"");
+  try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)reg.showNotification(TYPES[e.ty][0]+" : "+e.title,{body,tag:e.id+m,icon:"icon-192.png",vibrate:[200,100,200]});else new Notification(TYPES[e.ty][0]+" : "+e.title,{body})}catch(x){}
+}
+if(SA&&"serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+
 /* ---------- démarrage ---------- */
 (async()=>{
   const h=location.hash.slice(1);view=VIEWS.some(x=>x[0]===h)?h:(store.get("consigne-vue")||"liste");
   let m=null,s=null,d=null;
-  try{if(window.claude&&claude.use)[m,s,d]=await Promise.all([claude.use("mcp"),claude.use("sample"),claude.use("dictation")])}catch(e){}
-  mcp=m;sample=s;dict=d;demo=!mcp;
+  if(SA){m=saMcp;d=saDictation();gisInit().catch(()=>{})}
+  else try{[m,s,d]=await Promise.all([claude.use("mcp"),claude.use("sample"),claude.use("dictation")])}catch(e){}
+  mcp=m;sample=s;dict=d;demo=!mcp||(SA&&!signedIn());
   if(dict){
     dict.onPartial(({text})=>{$("rtxt").value=base+text});
     dict.onFinal(({text})=>{base+=text+" ";$("rtxt").value=base});
@@ -723,8 +825,7 @@ function seed(){
   initCx();showDrive(null);
   $("sync").textContent=demo?"Exemples":"";$("sync").className="sync"+(demo?" off":"");
   await load();await watch();setInterval(tick,20e3);setInterval(watch,5*6e4);setTimeout(tick,1500);
-  if(mcp){try{const p=payload(await mcp.callTool(SRV,"list_calendars",{}));
-    for(const c of (p&&(p.calendars||p.items))||[]){if(!c.id||/holiday|#/.test(c.id)||c.primary||c.id.includes("@gmail.com"))continue;const o=document.createElement("option");o.value=c.id;o.textContent=c.summary||c.id;$("f-cal").append(o)}}catch(e){}}
+  loadCals();
 })();
 }
 </script>

@@ -7,10 +7,10 @@ Bouton Aujourd'hui + navigation,vues,must,yes,yes,
 Glisser pour changer de période,vues,should,yes,yes,
 Menu latéral,navigation,should,yes,yes,
 Bouton flottant +,création,must,yes,yes,
-Commande vocale (dicter),création,must,partial,yes,exigence YORO
-Saisie rapide en langage naturel,création,must,partial,yes,exigence YORO
-Fiche à valider avant inscription,création,must,yes,yes,règle YORO
-Types Appel 9 / Tâche 5 / RDV 10,création,must,no,yes,exigence YORO
+Commande vocale (dicter),création,must,partial,yes,exigence utilisateur
+Saisie rapide en langage naturel,création,must,partial,yes,exigence utilisateur
+Fiche à valider avant inscription,création,must,yes,yes,règle utilisateur
+Types Appel 9 / Tâche 5 / RDV 10,création,must,no,yes,exigence utilisateur
 Rappels pop-up,rappels,must,yes,yes,dans la page + rappel natif
 Détail + suppression,événement,must,yes,yes,
 Synchro Google Agenda réel,données,must,yes,yes,MCP
