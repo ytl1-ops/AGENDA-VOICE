@@ -220,6 +220,7 @@ details.adv .cc{border-style:dashed}
 .drtools .btn{min-height:40px;padding:0 12px;font-size:14px;border:1px solid var(--line)}
 .drtools .btn[aria-pressed=true]{background:var(--acc-soft);border-color:var(--acc);color:var(--acc)}
 .sheet .acts.stick{z-index:2}
+.doc li.l1{margin-left:18px}.chips .addm{border-style:dashed}
 [hidden]{display:none!important}
 @media(max-width:460px){.sync{display:none}}
 @media(min-width:900px){.dock{max-width:760px;margin:0 auto}}
@@ -309,10 +310,11 @@ details.adv .cc{border-style:dashed}
     <h3>Synthèse</h3>
     <div class="chips" id="tpl" role="group" aria-label="Type de synthèse"></div>
     <p class="mute" id="tpldesc" style="margin:6px 2px 0"></p>
+    <p class="mute" id="aist" role="status" style="margin:2px 2px 0"></p>
     <div class="doc" id="rdoc"></div>
     <textarea class="f" id="redit" hidden spellcheck="true" aria-label="Texte de la synthèse" style="min-height:280px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace"></textarea>
     <div class="chips" id="ins" hidden style="margin-top:8px"><button type="button" data-k="carte">+ Carte mentale</button><button type="button" data-k="processus">+ Processus</button><button type="button" data-k="plan">+ Plan d'actions</button></div>
-    <div class="gacts" style="justify-content:flex-start"><button class="btn g" id="sh-edit">Modifier le texte</button><button class="btn g" id="sh-reset" hidden>Rétablir le modèle</button></div>
+    <div class="gacts" style="justify-content:flex-start"><button class="btn g" id="sh-edit">Modifier le texte</button><button class="btn g" id="sh-reset" hidden>Rétablir le modèle</button><button class="btn g" id="sh-ai" hidden>Rédiger avec l'IA</button><button class="btn g" id="sh-copyai" hidden>Copier la consigne pour une IA</button><button class="btn g" id="sh-paste" hidden>Coller la synthèse</button><button class="btn g" id="sh-cmedit" hidden>Modifier mon modèle</button></div>
     <h3>Ajouter une image</h3>
     <div class="share" id="addimg">
       <button class="btn" id="sh-photo"><svg viewBox="0 0 24 24"><path d="M4 6h3l2-2h6l2 2h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg><span>Photo</span></button>
@@ -361,6 +363,13 @@ details.adv .cc{border-style:dashed}
   <img id="genimg" alt="Aperçu du visuel généré" hidden style="width:100%;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:#fff">
   <p class="mute" id="genst" role="status" style="margin:6px 2px 0"></p>
   <div class="acts stick"><button class="btn g" id="gen-close">Fermer</button><button class="btn g" id="gen-go">Générer</button><button class="btn p" id="gen-ins" hidden>Insérer</button></div>
+</section>
+<section class="sheet" id="cm" hidden role="dialog" aria-modal="true" aria-labelledby="cmt" style="z-index:33">
+  <h2 id="cmt">Mon modèle de synthèse</h2>
+  <p class="mute" style="margin:0">Décrivez la forme voulue : sections, ton, longueur. Exemple : « Un rapport de ronde : heure, lieu, constat, niveau de risque, action immédiate. »</p>
+  <label for="cmnom">Nom</label><input class="f" id="cmnom" maxlength="30">
+  <label for="cmcons">Consigne</label><textarea class="f" id="cmcons" style="min-height:130px"></textarea>
+  <div class="acts stick"><button class="btn g" id="cm-del" hidden>Supprimer</button><button class="btn g" id="cm-close">Fermer</button><button class="btn p" id="cm-save">Enregistrer</button></div>
 </section>
 <section class="dr" id="dr" hidden role="dialog" aria-modal="true" aria-label="Dessin à main levée">
   <div class="drtop"><button class="btn g" id="dr-cancel">Annuler</button><b>Dessin</b><button class="btn p" id="dr-ok">Terminé</button></div>
@@ -434,7 +443,7 @@ const narrow=()=>innerWidth<700;
 let tt;const toast=t=>{const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,4200)};
 let lastFocus=null;
 const open=id=>{const el=$(id);if(!el.hidden&&!$("scrim").hidden)return;lastFocus=document.activeElement;$("scrim").hidden=false;el.hidden=false;el.setAttribute("tabindex","-1");try{el.focus({preventScroll:true})}catch(e){}};
-const closeAll=()=>{for(const id of["scrim","drawer","card","det","rec","gadd","gen"])$(id).hidden=true};
+const closeAll=()=>{for(const id of["scrim","drawer","card","det","rec","gadd","gen","cm"])$(id).hidden=true};
 const stopRec=()=>{if(listening&&dict){userStop=true;dict.stop().catch(()=>{})}};
 $("scrim").onclick=()=>{if(!$("rec").hidden)stopRec();closeAll()};$("menu").onclick=()=>open("drawer");
 addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("rec").hidden)stopRec();closeAll()}});
@@ -758,6 +767,9 @@ const TPLS=[
  ["exec","Synthèse exécutive","Une page pour la direction : en bref, à retenir, décisions, prochaines étapes."],
  ["pv","Procès-verbal","Informations, points abordés, décisions numérotées, actions, validation."],
  ["reunion","Notes de réunion","Confirmé, à vérifier, suivi personnel, à transmettre, mots-clés."],
+ ["appel","Compte rendu d'appel","Interlocuteur, motif, engagements, à faire, à rappeler."],
+ ["entretien","Entretien","Profil, synthèse de l'échange, points forts, points de vigilance, suites."],
+ ["cours","Cours / formation","Notions clés, à retenir, questions de révision."],
  ["carte","Carte mentale","Schéma des idées : points clés, décisions, actions, risques, questions."],
  ["processus","Processus","Schéma en étapes : les actions dans l'ordre, reliées par des flèches."],
  ["plan","Plan d'actions","Tableau par jour des actions, avec le détail en tableau."],
@@ -766,6 +778,10 @@ const TPLS=[
  ["croquis","Croquis","Votre dessin à main levée, avec des notes."]
 ];
 const COL={appel:"#3f51b5",tache:"#f6bf26",rdv:"#0b8043",autre:"#2f5bd3"};
+const plain=s=>String(s).replace(/\*\*(.+?)\*\*/g,"$1").replace(/__(.+?)__/g,"$1").replace(/`([^`]*)`/g,"$1").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").replace(/<[^>]+>/g,"").replace(/(?<![*\w])\*([^*\n]+)\*(?![*\w])/g,"$1");
+const clean1=s=>String(s).replace(/`([^`]*)`/g,"$1").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").replace(/<[^>]+>/g,"").replace(/__(.+?)__/g,"**$1**").replace(/(?<![*\w])\*([^*\n]+)\*(?![*\w])/g,"$1");
+const segs=s=>{const o=[];let b=false;String(s).split("**").forEach((t,i)=>{if(i)b=!b;if(t)o.push({t,b})});return o.length?o:[{t:"",b:false}]};
+const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
 const dmy=a=>String(a.date||"").split("-").reverse().join("/");
 const tmS=a=>{const [H,M]=String(a.time||"").split(":");return(+H||0)+" h"+(+M?" "+M:"")};
 const own=a=>a.owner||"Moi";
@@ -785,7 +801,15 @@ function genMd(h,p){
   const head=["N°","Action","Responsable","Échéance","Statut"];
   const rows=l=>l.map((a,i)=>[i+1,a.summary,own(a),dmy(a)+" "+tmS(a),a.done?"Fait":"À faire"]);
   const sorted=byDate(acts);
+  if(String(p).startsWith("m:"))p="complet";
   switch(p){
+  case"appel":L.push("# Appel — "+title,meta);S("Interlocuteur",ulS([h.who||"À compléter"]));S("Motif et échanges",[h.resume||"-"]);
+    S("Demandes et engagements",ulS(dec.length?dec:pts.slice(0,4)),"- À compléter");S("À faire après l'appel",acts.map(chk),"- Aucune action.");
+    S("À rappeler",acts.filter(a=>a.type==="appel").map(a=>`- ${a.summary} — ${dmy(a)} ${tmS(a)}`));break;
+  case"entretien":L.push("# Entretien — "+title,meta);S("Profil et contexte",ulS(["Personne : "+(h.who||"À compléter"),"Objet : "+title]));S("Synthèse de l'échange",[h.resume||"-"]);
+    S("Points forts",ulS(pts.slice(0,4)),"- À compléter");S("Points de vigilance",ulS([...risk,...qs.map(q=>q.q)]),"- À compléter");S("Appréciation générale",["À compléter"]);S("Suites à donner",acts.map(chk),"- À compléter");break;
+  case"cours":L.push("# Cours — "+title,meta);S("Notions clés",ulS(pts),"- À compléter");S("Résumé",[h.resume||"-"]);S("À retenir",ulS(dec));
+    S("Questions de révision",ulS(qs.length?qs.map(q=>q.q):pts.slice(0,3).map(x=>"Expliquer : "+x)));S("À faire",acts.map(chk));break;
   case"court":L.push("# "+title,meta);S("Résumé",[h.resume||"-"]);S("Décisions",ulS(dec));S("Actions",acts.map(chk));break;
   case"actions":L.push("# Actions — "+title,meta);S("Actions",acts.map(chk),"Aucune action repérée.");break;
   case"exec":L.push("# "+title,"Synthèse exécutive · "+meta);S("En bref",[h.resume||"-"]);S("À retenir",ulS(pts.slice(0,5)));S("Décisions",ulS(dec));S("Risques et points d'attention",ulS(risk));
@@ -823,27 +847,34 @@ function genMd(h,p){
 }
 const docMd=(h,p)=>h&&h.docs&&h.docs[p]!=null?h.docs[p]:genMd(h,p);
 const docText=(h,p)=>docMd(h,p).replace(/^\{\{\w+\}\}\s*$/gm,"").replace(/\n{3,}/g,"\n\n").trim()+"\n\nCompte rendu généré avec Consigne";
+const docWa=(h,p)=>docText(h,p).replace(/^#{1,6}\s+(.*)$/gm,"*$1*").replace(/\*\*(.+?)\*\*/g,"*$1*");
+const docPlain=(h,p)=>docText(h,p).replace(/^#{1,6}\s+/gm,"").replace(/\*\*(.+?)\*\*/g,"$1");
 const IMGK="carte|plan|processus|dessin|visuel\\d+";
 function parseMd(md){
   const B=[];let ul=null,tb=null;
   for(const raw of String(md).split(/\r?\n/)){
     const l=raw.trimEnd();let m;
     if(!l.trim()){ul=null;tb=null;continue}
-    if(m=l.match(/^(#{1,3})\s+(.*)$/)){ul=null;tb=null;B.push({t:"h"+m[1].length,x:m[2]});continue}
+    if(/^\s*([-*_]\s*){3,}$/.test(l))continue;
+    if(m=l.match(/^(#{1,6})\s+(.*)$/)){ul=null;tb=null;B.push({t:"h"+Math.min(3,m[1].length),x:plain(m[2])});continue}
     if(m=l.match(new RegExp("^\\{\\{("+IMGK+")\\}\\}$"))){ul=null;tb=null;B.push({t:"img",k:m[1]});continue}
-    if(/^\|.*\|$/.test(l.trim())){const cells=l.trim().slice(1,-1).split("|").map(c=>c.trim());
+    if(/^\|.*\|$/.test(l.trim())){const cells=l.trim().slice(1,-1).split(/(?<!\\)\|/).map(c=>clean1(c.trim().replace(/\\\|/g,"/")));
       if(cells.every(c=>/^:?-{2,}:?$/.test(c)))continue;
       if(!tb){tb={t:"table",head:cells,rows:[]};B.push(tb)}else tb.rows.push(cells);ul=null;continue}
-    if(m=l.match(/^[-*]\s+(?:\[( |x|X)\]\s+)?(.*)$/)){tb=null;if(!ul){ul={t:"ul",items:[]};B.push(ul)}ul.items.push({x:m[2],c:m[1]==null?null:m[1]!==" "});continue}
-    ul=null;tb=null;B.push({t:"p",x:l});
+    if(m=l.match(/^(\s*)(?:[-*+•]|(\d+)[.)])\s+(?:\[( |x|X)\]\s+)?(.*)$/)){tb=null;if(!ul){ul={t:"ul",items:[]};B.push(ul)}ul.items.push({x:clean1(m[4]),c:m[3]==null?null:m[3]!==" ",o:m[2]||"",l:m[1].length>=2?1:0});continue}
+    ul=null;tb=null;B.push({t:"p",x:clean1(l.replace(/^>\s?/,""))});
   }
   return B;
 }
+/* modèles personnalisés (consigne libre, comme les modèles sur mesure de Plaud) */
+let CM=[];try{CM=JSON.parse(store.get("consigne-modeles")||"[]").filter(m=>m&&m.id&&m.nom)}catch(e){CM=[]}
+const saveCM=()=>store.set("consigne-modeles",JSON.stringify(CM));
+const allTpls=()=>TPLS.concat(CM.map(m=>["m:"+m.id,m.nom,"Modèle personnalisé : "+String(m.consigne||"").slice(0,90)]));
 
 /* ---- schémas dessinés sur canvas (aperçu + exports) ---- */
 const FONT='Figtree,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
 function mkC(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.textBaseline="top";return[c,x]}
-function wrapL(x,t,mw,ml){const L=[];let cur="";
+function wrapL(x,t,mw,ml){t=plain(t);const L=[];let cur="";
   for(let w of String(t).split(/\s+/).filter(Boolean)){
     while(x.measureText(w).width>mw){let i=w.length-1;while(i>1&&x.measureText(w.slice(0,i)).width>mw)i--;if(cur){L.push(cur);cur=""}L.push(w.slice(0,i));w=w.slice(i)}
     const n=cur?cur+" "+w:w;if(x.measureText(n).width<=mw)cur=n;else{L.push(cur);cur=w}}
@@ -941,9 +972,9 @@ function mdHtml(md,h){
   let o="";for(const b of parseMd(md)){switch(b.t){
     case"h1":o+=`<h4 class="t">${esc(b.x)}</h4>`;break;
     case"h2":case"h3":o+=`<h5>${esc(b.x)}</h5>`;break;
-    case"p":o+=`<p>${esc(b.x)}</p>`;break;
-    case"ul":o+="<ul>"+b.items.map(i=>`<li${i.c!=null?' class="ck"':""}>${i.c!=null?(i.c?"☑ ":"☐ "):""}${esc(i.x)}</li>`).join("")+"</ul>";break;
-    case"table":o+=`<div class="tw"><table><thead><tr>${b.head.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r=>`<tr>${b.head.map((_,i)=>`<td>${esc(r[i]??"")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;break;
+    case"p":o+=`<p>${inl(b.x)}</p>`;break;
+    case"ul":o+="<ul>"+b.items.map(i=>`<li class="${i.c!=null||i.o?"ck":""}${i.l?" l1":""}">${i.c!=null?(i.c?"☑ ":"☐ "):i.o?i.o+". ":""}${inl(i.x)}</li>`).join("")+"</ul>";break;
+    case"table":o+=`<div class="tw"><table><thead><tr>${b.head.map(c=>`<th>${inl(c)}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r=>`<tr>${b.head.map((_,i)=>`<td>${inl(r[i]??"")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;break;
     case"img":{const d=diag(b.k,h);o+=d?`<img alt="${esc(imgName(b.k,h))}" src="${d.url}">`:`<p class="mute">${b.k==="dessin"?"Aucun dessin pour l'instant : touchez « Dessiner ».":b.k.startsWith("visuel")?"Image introuvable ou en cours de chargement.":"Rien à représenter dans ce schéma pour l'instant."}</p>`}}}
   return o;
 }
@@ -973,16 +1004,17 @@ function makeDocx(h,p){
   const dg=B.filter(b=>b.t==="img").map(b=>diag(b.k,h));const wide=dg.some(d=>d&&d.w/d.h>1.25);
   const PW=wide?16838:11906,PH=wide?11906:16838,M=1134,TW=PW-2*M;
   const run=(t,o={})=>`<w:r><w:rPr>${o.b?"<w:b/>":""}${o.c?`<w:color w:val="${o.c}"/>`:""}${o.sz?`<w:sz w:val="${o.sz}"/>`:""}</w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;
+  const runs=(t,o={})=>segs(t).map(s=>run(s.t,{...o,b:o.b||s.b})).join("");
   const para=(inner,st,ppr="")=>`<w:p><w:pPr>${st?`<w:pStyle w:val="${st}"/>`:""}${ppr}</w:pPr>${inner}</w:p>`;
   let o="",afterTitle=false;
   for(const b of B){
     if(b.t==="h1"){o+=para(run(b.x),"Title");afterTitle=true;continue}
-    if(b.t==="p"){o+=para(run(b.x),afterTitle?"Subtitle":"");afterTitle=false;continue}
+    if(b.t==="p"){o+=para(runs(b.x),afterTitle?"Subtitle":"");afterTitle=false;continue}
     afterTitle=false;
     if(b.t==="h2"||b.t==="h3")o+=para(run(b.x),b.t==="h2"?"Heading1":"Heading2");
-    else if(b.t==="ul")for(const i of b.items)o+=para(`<w:r><w:t>${i.c==null?"•":i.c?"☑":"☐"}</w:t></w:r><w:r><w:tab/></w:r>${run(i.x)}`,"",'<w:spacing w:after="50"/><w:ind w:left="400" w:hanging="400"/>');
+    else if(b.t==="ul")for(const i of b.items)o+=para(`<w:r><w:t>${i.c==null?(i.o?i.o+".":"•"):i.c?"☑":"☐"}</w:t></w:r><w:r><w:tab/></w:r>${runs(i.x)}`,"",`<w:spacing w:after="50"/><w:ind w:left="${400+(i.l||0)*360}" w:hanging="400"/>`);
     else if(b.t==="table"){const cw=colW(b.head,b.rows,TW);
-      const cell=(t,i,hd)=>`<w:tc><w:tcPr><w:tcW w:w="${cw[i]}" w:type="dxa"/>${hd?'<w:shd w:val="clear" w:color="auto" w:fill="E3EBFF"/>':""}</w:tcPr><w:p><w:pPr><w:spacing w:after="0"/></w:pPr>${run(t,{b:hd,sz:20})}</w:p></w:tc>`;
+      const cell=(t,i,hd)=>`<w:tc><w:tcPr><w:tcW w:w="${cw[i]}" w:type="dxa"/>${hd?'<w:shd w:val="clear" w:color="auto" w:fill="E3EBFF"/>':""}</w:tcPr><w:p><w:pPr><w:spacing w:after="0"/></w:pPr>${runs(t,{b:hd,sz:20})}</w:p></w:tc>`;
       o+=`<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/><w:tblBorders>${["top","left","bottom","right","insideH","insideV"].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="C9CED8"/>`).join("")}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cw.map(w=>`<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>`
         +`<w:tr><w:trPr><w:tblHeader/></w:trPr>${b.head.map((t,i)=>cell(t,i,1)).join("")}</w:tr>`+b.rows.map(r=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${b.head.map((_,i)=>cell(r[i]??"",i,0)).join("")}</w:tr>`).join("")+"</w:tbl>"+para("","",'<w:spacing w:after="80"/>')}
     else if(b.t==="img"){const d=diag(b.k,h);if(!d){o+=para(run(b.k==="dessin"?"(Aucun dessin)":"(Schéma vide)",{c:"5D6270"}));continue}
@@ -1013,7 +1045,8 @@ function makePptx(h,p){
     if(!cur){cur={title:deck,blocks:[]};secs.push(cur)}cur.blocks.push(b)}
   const E=n=>Math.round(n*914400),SW=12192000,SH=6858000,slides=[];
   const rp=o=>`<a:rPr lang="fr-FR" sz="${Math.round(o.sz*100)}"${o.b?' b="1"':""} dirty="0"><a:solidFill><a:srgbClr val="${o.c||"1D1F23"}"/></a:solidFill><a:latin typeface="Calibri"/><a:cs typeface="Calibri"/></a:rPr>`;
-  const tp=(t,o)=>`<a:p><a:pPr${o.bul?' marL="342900" indent="-342900"':""}${o.al?` algn="${o.al}"`:""}>${o.sp?`<a:spcBef><a:spcPts val="${o.sp*100}"/></a:spcBef>`:""}${o.bul?`<a:buFont typeface="Arial"/><a:buChar char="${o.bul}"/>`:"<a:buNone/>"}</a:pPr><a:r>${rp(o)}<a:t>${X(t)}</a:t></a:r></a:p>`;
+  const tr=(t,o)=>segs(t).map(s=>`<a:r>${rp({...o,b:o.b||s.b})}<a:t>${X(s.t)}</a:t></a:r>`).join("");
+  const tp=(t,o)=>`<a:p><a:pPr${o.bul?' marL="342900" indent="-342900"':""}${o.al?` algn="${o.al}"`:""}>${o.sp?`<a:spcBef><a:spcPts val="${o.sp*100}"/></a:spcBef>`:""}${o.bul?`<a:buFont typeface="Arial"/><a:buChar char="${o.bul}"/>`:"<a:buNone/>"}</a:pPr>${tr(t,o)}</a:p>`;
   const xf=(x,y,w,hh)=>`<a:xfrm><a:off x="${Math.round(x)}" y="${Math.round(y)}"/><a:ext cx="${Math.round(w)}" cy="${Math.round(hh)}"/></a:xfrm>`;
   const tbx=(id,x,y,w,hh,paras,anchor)=>`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Texte ${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr>${xf(x,y,w,hh)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="91440" tIns="45720" rIns="91440" bIns="45720" rtlCol="0" anchor="${anchor||"t"}"><a:normAutofit/></a:bodyPr><a:lstStyle/>${paras}</p:txBody></p:sp>`;
   const rct=(id,x,y,w,hh,fill)=>`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Forme ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>${xf(x,y,w,hh)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${fill}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/><a:p><a:endParaRPr lang="fr-FR"/></a:p></p:txBody></p:sp>`;
@@ -1023,14 +1056,14 @@ function makePptx(h,p){
   for(const s of secs){
     let acc=[],cnt=0,part=0;
     const flush=()=>{if(!acc.length)return;const items=acc,sz=items.reduce((a,i)=>a+lines(i.x),0)>9?18:20,t=s.title+(part++?" (suite)":"");acc=[];cnt=0;
-      slides.push((n,N)=>({sp:head(t,n,N)+tbx(10,E(.6),E(1.6),E(12.1),E(5.3),items.map(i=>tp((i.c==null?"":i.c?"☑ ":"☐ ")+i.x,{sz,bul:i.bul===false||i.c!=null?null:"•",sp:8})).join(""),"t"),imgs:[]}))};
+      slides.push((n,N)=>({sp:head(t,n,N)+tbx(10,E(.6),E(1.6),E(12.1),E(5.3),items.map(i=>tp((i.c==null?(i.o?i.o+". ":""):i.c?"☑ ":"☐ ")+i.x,{sz,bul:i.bul===false||i.c!=null||i.o?null:"•",sp:8})).join(""),"t"),imgs:[]}))};
     for(const b of s.blocks){
       if(b.t==="p"){const l=lines(b.x);if(cnt+l>9)flush();acc.push({x:b.x,bul:false});cnt+=l}
       else if(b.t==="ul")for(const i of b.items){const l=lines(i.x);if(cnt+l>9)flush();acc.push(i);cnt+=l}
       else if(b.t==="table"){flush();
         for(let r=0;r<Math.max(1,b.rows.length);r+=7){const rows=b.rows.slice(r,r+7),t=s.title+(r?" (suite)":"");
           slides.push((n,N)=>{const tw=E(12.1),cw=colW(b.head,b.rows,tw),rh=E(.55),ln=(c,x2)=>`<a:${c} w="9525"><a:solidFill><a:srgbClr val="C9CED8"/></a:solidFill></a:${c}>`;
-            const tc=(t2,i,hd)=>`<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r>${rp({sz:hd?15:14,b:hd})}<a:t>${X(t2)}</a:t></a:r></a:p></a:txBody><a:tcPr marL="91440" marR="91440" marT="45720" marB="45720" anchor="ctr">${["lnL","lnR","lnT","lnB"].map(c=>ln(c)).join("")}<a:solidFill><a:srgbClr val="${hd?"E3EBFF":"FFFFFF"}"/></a:solidFill></a:tcPr></a:tc>`;
+            const tc=(t2,i,hd)=>`<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p>${tr(t2,{sz:hd?15:14,b:hd})}</a:p></a:txBody><a:tcPr marL="91440" marR="91440" marT="45720" marB="45720" anchor="ctr">${["lnL","lnR","lnT","lnB"].map(c=>ln(c)).join("")}<a:solidFill><a:srgbClr val="${hd?"E3EBFF":"FFFFFF"}"/></a:solidFill></a:tcPr></a:tc>`;
             const tbl=`<a:tbl><a:tblPr firstRow="1"/><a:tblGrid>${cw.map(w=>`<a:gridCol w="${w}"/>`).join("")}</a:tblGrid><a:tr h="${rh}">${b.head.map((t2,i)=>tc(t2,i,1)).join("")}</a:tr>${rows.map(rw=>`<a:tr h="${rh}">${b.head.map((_,i)=>tc(rw[i]??"",i,0)).join("")}</a:tr>`).join("")}</a:tbl>`;
             return{sp:head(t,n,N)+`<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="10" name="Tableau"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${E(.6)}" y="${E(1.65)}"/><a:ext cx="${tw}" cy="${rh*(rows.length+1)}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table">${tbl}</a:graphicData></a:graphic></p:graphicFrame>`,imgs:[]}})}}
       else if(b.t==="img"){flush();const d=diag(b.k,h);if(!d)continue;
@@ -1077,21 +1110,28 @@ function makePdf(h,p){
     while(tw(w,z,b)>mw){let i=w.length-1;while(i>1&&tw(w.slice(0,i),z,b)>mw)i--;if(cur){out.push(cur);cur=""}out.push(w.slice(0,i));w=w.slice(i)}
     const n=cur?cur+" "+w:w;if(tw(n,z,b)<=mw)cur=n;else{out.push(cur);cur=w}}
     if(cur)out.push(cur);return out.length?out:[""]};
+  const sp=tw(" ",10,0)/10;
+  const wrapS=(s,z,bb,mw)=>{const toks=[];for(const sg of segs(s))for(const w of sg.t.split(/\s+/).filter(Boolean))toks.push({w,b:!!(bb||sg.b)});
+    const lines=[];let cur=[],cw=0;
+    for(let k of toks){while(tw(k.w,z,k.b)>mw){let i=k.w.length-1;while(i>1&&tw(k.w.slice(0,i),z,k.b)>mw)i--;if(cur.length){lines.push(cur);cur=[];cw=0}lines.push([{w:k.w.slice(0,i),b:k.b}]);k={w:k.w.slice(i),b:k.b}}
+      const ww=tw(k.w,z,k.b),add=(cur.length?sp*z:0)+ww;if(!cur.length||cw+add<=mw){cur.push(k);cw+=add}else{lines.push(cur);cur=[k];cw=ww}}
+    if(cur.length)lines.push(cur);return lines.length?lines:[[]]};
+  const DL=(x,yy,line,z,bb,c)=>{let xx=x;line.forEach((k,i)=>{if(i)xx+=sp*z;T(xx,yy,k.w,z,k.b||bb,c);xx+=tw(k.w,z,k.b||bb)})};
   const ensure=hh=>{if(y-hh<M+14)newPage()};
   let afterTitle=false;
   for(const b of B){
     if(b.t==="h1"){const L=wrap(b.x,21,1,CW);ensure(L.length*26+10);for(const l of L){y-=24;T(M,y,l,21,1);y-=3}afterTitle=true;continue}
-    if(b.t==="p"&&afterTitle){afterTitle=false;for(const l of wrap(b.x,10,0,CW)){y-=13;T(M,y,l,10,0,"5D6270")}y-=8;Ln(M,y,M+CW,y,"2F5BD3");y-=6;continue}
+    if(b.t==="p"&&afterTitle){afterTitle=false;for(const l of wrapS(b.x,10,0,CW)){y-=13;DL(M,y,l,10,0,"5D6270")}y-=8;Ln(M,y,M+CW,y,"2F5BD3");y-=6;continue}
     afterTitle=false;
     if(b.t==="h2"||b.t==="h3"){ensure(46);y-=12;R(M,y-15,3.5,18,"2F5BD3");T(M+10,y-11,b.x,b.t==="h2"?13.5:12,1);y-=24}
-    else if(b.t==="p"){for(const l of wrap(b.x,10.5,0,CW)){ensure(16);y-=14.5;T(M,y,l,10.5,0)}y-=4}
-    else if(b.t==="ul"){for(const i of b.items){const L=wrap(i.x,10.5,0,CW-22);ensure(16);
-      L.forEach((l,k)=>{if(k)ensure(16);y-=14.5;if(!k)T(M+4,y,i.c==null?"•":i.c?"[x]":"[ ]",10.5,0,"2F5BD3");T(M+22,y,l,10.5,0)});y-=3}y-=3}
+    else if(b.t==="p"){for(const l of wrapS(b.x,10.5,0,CW)){ensure(16);y-=14.5;DL(M,y,l,10.5,0)}y-=4}
+    else if(b.t==="ul"){for(const i of b.items){const ind=(i.l||0)*14,L=wrapS(i.x,10.5,0,CW-22-ind);ensure(16);
+      L.forEach((l,k)=>{if(k)ensure(16);y-=14.5;if(!k)T(M+4+ind,y,i.c==null?(i.o?i.o+".":"•"):i.c?"[x]":"[ ]",10.5,0,"2F5BD3");DL(M+22+ind,y,l,10.5,0)});y-=3}y-=3}
     else if(b.t==="table"){const cw=colW(b.head,b.rows,CW),Z=9.5,LH=12.5;
-      const row=(cells,hd)=>{const cl=cells.map((t,i)=>wrap(t,Z,hd,cw[i]-10)),n=Math.max(...cl.map(a=>a.length)),rh=n*LH+8;
+      const row=(cells,hd)=>{const cl=cells.map((t,i)=>wrapS(t,Z,hd,cw[i]-10)),n=Math.max(...cl.map(a=>a.length)),rh=n*LH+8;
         if(y-rh<M+14){newPage();if(!hd)row(b.head,1)}
         R(M,y-rh,CW,rh,hd?"E3EBFF":"FFFFFF");if(hd)R(M,y-rh,CW,rh,"E3EBFF");
-        let xx=M;cl.forEach((a,i)=>{a.forEach((l,k)=>T(xx+5,y-4-LH*(k+1)+3.2,l,Z,hd));Ln(xx,y,xx,y-rh,"C9CED8");xx+=cw[i]});Ln(M+CW,y,M+CW,y-rh,"C9CED8");Ln(M,y,M+CW,y,"C9CED8");Ln(M,y-rh,M+CW,y-rh,"C9CED8");y-=rh};
+        let xx=M;cl.forEach((a,i)=>{a.forEach((l,k)=>DL(xx+5,y-4-LH*(k+1)+3.2,l,Z,hd));Ln(xx,y,xx,y-rh,"C9CED8");xx+=cw[i]});Ln(M+CW,y,M+CW,y-rh,"C9CED8");Ln(M,y,M+CW,y,"C9CED8");Ln(M,y-rh,M+CW,y-rh,"C9CED8");y-=rh};
       ensure(60);row(b.head,1);for(const r of b.rows)row(b.head.map((_,i)=>String(r[i]??"")),0);y-=10}
     else if(b.t==="img"){const d=diag(b.k,h);if(!d){ensure(20);y-=14;T(M,y,b.k==="dessin"?"(Aucun dessin)":"(Schéma vide)",10,0,"5D6270");continue}
       const sc=Math.min(CW/d.w,(PHt-2*M-24)/d.h),w=d.w*sc,hh=d.h*sc;ensure(hh+8);let ix=used.indexOf(d);if(ix<0)ix=used.push(d)-1;y-=hh;ops.push(`q ${f2(w)} 0 0 ${f2(hh)} ${f2(M+(CW-w)/2)} ${f2(y)} cm /Im${ix+1} Do Q`);y-=10}
@@ -1114,20 +1154,20 @@ function makePdf(h,p){
 
 /* ---- interface : modèles, aperçu, modification, dessin, images, génération, partage ---- */
 async function copyTxt(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||"Copié.")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}a.remove();toast(ok?(msg||"Copié."):"Copie refusée : sélectionnez le texte à la main.")}}
-let tpl=store.get("consigne-tpl")||"complet";if(!TPLS.some(t=>t[0]===tpl))tpl="complet";
+let tpl=store.get("consigne-tpl")||"complet";if(!allTpls().some(t=>t[0]===tpl))tpl="complet";
 let fmt=store.get("consigne-fmt")||"pdf";if(!["pdf","docx","pptx","md"].includes(fmt))fmt="pdf";
 let editing=false,svt;
-$("tpl").innerHTML=TPLS.map(([k,n])=>`<button type="button" data-p="${k}" aria-pressed="${k===tpl}">${n}</button>`).join("");
+renderTplChips();
 $("fmt").innerHTML=[["pdf","PDF"],["docx","Word"],["pptx","PowerPoint"],["md","Texte"]].map(([k,n])=>`<button type="button" data-f="${k}" aria-pressed="${k===fmt}">${n}</button>`).join("");
 const MIMES={pdf:"application/pdf",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",pptx:"application/vnd.openxmlformats-officedocument.presentationml.presentation",md:"text/markdown"};
 function renderDoc(){
   if(!curH)return;
   const md=docMd(curH,tpl);
   if(!editing){try{$("rdoc").innerHTML=mdHtml(md,curH)}catch(e){$("rdoc").textContent=md}}
-  const d=TPLS.find(t=>t[0]===tpl);$("tpldesc").textContent=d?d[2]:"";
-  const t=docText(curH,tpl);
-  $("sh-wa").href="https://wa.me/?text="+encodeURIComponent(t.slice(0,3500));
-  $("sh-mail").href="mailto:?subject="+encodeURIComponent(docTitle(curH))+"&body="+encodeURIComponent(t.slice(0,1500));
+  const d=allTpls().find(t=>t[0]===tpl);$("tpldesc").textContent=d?d[2]:"";
+  $("sh-wa").href="https://wa.me/?text="+encodeURIComponent(docWa(curH,tpl).slice(0,3500));
+  $("sh-mail").href="mailto:?subject="+encodeURIComponent(docTitle(curH))+"&body="+encodeURIComponent(docPlain(curH,tpl).slice(0,1500));
+  uiExtra();
   $("sh-native").hidden=!navigator.share;
   const u=curH.drive&&/^https:\/\//.test(curH.drive.url||"")?curH.drive.url:"";$("sh-link").hidden=!u;$("sh-link").dataset.u=u;
   $("sh-reset").hidden=!(curH.docs&&curH.docs[tpl]!=null);
@@ -1135,7 +1175,6 @@ function renderDoc(){
 }
 async function loadVisuels(h){let any=false;for(const v of h.visuels||[]){const k=vkey(h,v.id);if(!IMGS[k]){try{const u=await idb("get","v:"+k);if(u){IMGS[k]=u;any=true}}catch(e){}}}if(any&&curH===h)renderDoc()}
 function endEdit(){editing=false;$("redit").hidden=true;$("ins").hidden=true;$("rdoc").hidden=false;$("sh-edit").textContent="Modifier le texte";renderDoc()}
-$("tpl").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(editing)endEdit();tpl=b.dataset.p;store.set("consigne-tpl",tpl);for(const x of $("tpl").children)x.setAttribute("aria-pressed",x===b);renderDoc()};
 $("fmt").onclick=e=>{const b=e.target.closest("button");if(!b)return;fmt=b.dataset.f;store.set("consigne-fmt",fmt);for(const x of $("fmt").children)x.setAttribute("aria-pressed",x===b)};
 $("sh-edit").onclick=()=>{if(!curH)return;if(editing){endEdit();return}editing=true;$("redit").value=docMd(curH,tpl);$("redit").hidden=false;$("ins").hidden=false;$("rdoc").hidden=true;$("sh-edit").textContent="Terminer la modification";$("redit").focus()};
 $("redit").oninput=()=>{curH.docs=curH.docs||{};curH.docs[tpl]=$("redit").value;$("sh-reset").hidden=false;clearTimeout(svt);svt=setTimeout(()=>saveHist(curH),700)};
@@ -1143,7 +1182,7 @@ $("sh-reset").onclick=()=>{if(curH&&curH.docs){delete curH.docs[tpl];saveHist(cu
 function addBlock(tok){if(!curH)return;const md=docMd(curH,tpl);curH.docs=curH.docs||{};curH.docs[tpl]=md.replace(/\s+$/,"")+"\n\n"+tok+"\n";saveHist(curH);if(editing)$("redit").value=curH.docs[tpl];renderDoc()}
 $("ins").onclick=e=>{const b=e.target.closest("[data-k]");if(b){addBlock("{{"+b.dataset.k+"}}");toast("Schéma ajouté en bas du document.")}};
 /* ----- fichiers ----- */
-const outName=ext=>{const n=(TPLS.find(t=>t[0]===tpl)||[])[1]||"Synthèse";return fname(docTitle(curH).slice(0,50)+" - "+n+" "+ymd(new Date(curH.t))).slice(0,90)+"."+ext};
+const outName=ext=>{const n=(allTpls().find(t=>t[0]===tpl)||[])[1]||"Synthèse";return fname(docTitle(curH).slice(0,50)+" - "+n+" "+ymd(new Date(curH.t))).slice(0,90)+"."+ext};
 async function buildFile(){
   await loadVisuels(curH);
   if(fmt==="md")return new Blob([docText(curH,tpl)],{type:"text/markdown"});
@@ -1158,10 +1197,10 @@ async function busy(b,fn){const sp=b.querySelector("span"),t=sp.textContent;b.di
 $("sh-dl").onclick=()=>busy($("sh-dl"),async()=>saveBlob(await buildFile(),outName(fmt)));
 $("sh-native").onclick=()=>busy($("sh-native"),async()=>{const blob=await buildFile(),f=new File([blob],outName(fmt),{type:MIMES[fmt]});
   if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:docTitle(curH)}).catch(e=>{if(e.name!=="AbortError")throw e});
-  else await navigator.share({title:docTitle(curH),text:docText(curH,tpl).slice(0,3500)}).catch(()=>{})});
-$("sh-copy").onclick=()=>copyTxt(docText(curH,tpl),"Texte copié.");
+  else await navigator.share({title:docTitle(curH),text:docPlain(curH,tpl).slice(0,3500)}).catch(()=>{})});
+$("sh-copy").onclick=()=>copyTxt(docPlain(curH,tpl),"Texte copié.");
 $("sh-link").onclick=()=>copyTxt($("sh-link").dataset.u,"Lien Drive copié.");
-$("sh-print").onclick=()=>{try{window.print()}catch(e){}if(!SA)copyTxt(docText(curH,tpl),"Impression bloquée ici : texte copié.")};
+$("sh-print").onclick=()=>{try{window.print()}catch(e){}if(!SA)copyTxt(docPlain(curH,tpl),"Impression bloquée ici : texte copié.")};
 /* ----- dessin à main levée ----- */
 const DR={strokes:[],cur:null,col:"#1d1f23",wd:9,er:false};
 const drRedraw=()=>{const c=$("drc"),x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,1200,800);paintStrokes(x,DR.cur?DR.strokes.concat([DR.cur]):DR.strokes)};
@@ -1261,6 +1300,94 @@ $("gen-go").onclick=async()=>{const t=$("geninst").value.trim();if(!t){toast("D�
   finally{b.disabled=false}};
 $("gen-ins").onclick=async()=>{if(!genRes)return;if(await addVisuel(genRes.url,genRes.w,genRes.h,$("geninst").value.trim().slice(0,60))){$("gen").hidden=true;toast("Image ajoutée à la synthèse.")}};
 
+/* ---- rédaction experte (méthode) + modèles personnalisés ---- */
+const CHARTE=`Tu rédiges la synthèse d'un enregistrement (réunion, appel, cours, note vocale) comme un relecteur expert. Règles :
+- Fidélité : n'utilise que ce qui est dit. N'invente rien. Si une information manque, écris « À confirmer ».
+- Garde exactement les noms, chiffres, dates et lieux.
+- Sépare les faits, les décisions, les avis, les questions ouvertes et les actions.
+- Explique le pourquoi, pas seulement le quoi. Classe par importance.
+- Risques : niveau Élevé, Moyen ou Faible avec une phrase de justification.
+- Actions : tableau ou liste avec responsable, échéance et priorité (Haute, Normale, Basse).
+- Français clair, phrases courtes, termes clés en **gras**.
+- Format : Markdown. Commence par un titre « # ». Sections « ## ». Listes « - », tableaux avec « | ». Pas de bloc de code.`;
+const SPEC={
+complet:"Structure : # titre ; ligne contexte ; ## Résumé (6 à 10 phrases : contexte, enjeux, déroulé) ; ## Points clés ; ## Décisions ; ## Risques (tableau Risque | Niveau | Pourquoi) ; ## Questions ouvertes ; ## Actions (tableau N° | Action | Responsable | Échéance | Priorité).",
+court:"Structure : # titre ; ## L'essentiel (3 à 5 phrases) ; ## Décisions ; ## Actions. Maximum une page.",
+actions:"Structure : # titre ; ## Actions à faire en liste à cocher « - [ ] action (responsable) — échéance », classées par priorité ; ## À vérifier.",
+exec:"Structure pour la direction : # titre ; ## En bref (3 phrases) ; ## À retenir (3 à 5 puces) ; ## Décisions à prendre ou prises ; ## Risques majeurs ; ## Prochaines étapes. Une page.",
+pv:"Procès-verbal : # titre ; ## Informations (date, durée, participants) ; ## Points abordés (numérotés) ; ## Décisions (numérotées) ; ## Actions (tableau) ; ## Validation.",
+reunion:"Notes de réunion : # titre ; ## Contexte ; ## Confirmé ; ## À vérifier ; ## Décisions ; ## Actions par personne ; ## À transmettre (qui doit être informé de quoi) ; ## Mots-clés.",
+appel:"Compte rendu d'appel : # titre ; ## Interlocuteur ; ## Motif ; ## Échanges ; ## Engagements pris ; ## À faire ; ## À rappeler.",
+entretien:"Entretien : # titre ; ## Profil ; ## Synthèse de l'échange ; ## Points forts ; ## Points de vigilance ; ## Suites à donner.",
+cours:"Cours : # titre ; ## Notions clés (terme en gras : définition) ; ## À retenir ; ## Exemples ; ## Questions de révision.",
+qr:"Questions-réponses : # titre ; pour chaque question « ## Question » puis la réponse donnée, ou « Sans réponse ».",
+incident:"Rapport d'incident : # titre ; ## Faits ; ## Chronologie (tableau Heure | Événement) ; ## Impact ; ## Risques (niveau) ; ## Mesures prises ; ## Actions correctives (tableau) ; ## Suivi."
+};
+const AIT=k=>!["carte","processus","plan","croquis"].includes(k);
+function specOf(k){if(k.startsWith("m:")){const m=CM.find(x=>"m:"+x.id===k);return"Respecte à la lettre cette consigne de l'utilisateur pour la forme et le contenu : "+(m?m.consigne:"")}return SPEC[k]||SPEC.complet}
+function aiPrompt(h,k){
+  const d=allTpls().find(t=>t[0]===k)||[];
+  const det=[["Décisions",h.decisions],["Points",h.points],["Risques",h.risques],["Actions",(h.actions||[]).map(a=>a.summary)]].filter(x=>x[1]&&x[1].length).map(x=>x[0]+" repérés : "+x[1].join(" ; ")).join("\n");
+  return CHARTE+"\n\nModèle demandé : "+(d[1]||"Complet")+"\n"+specOf(k)+"\n\nTitre : "+docTitle(h)+"\nDate : "+fdate(h.t)+(h.dur?" · "+h.dur+" min":"")+(h.who?"\nParticipants : "+h.who:"")+(det?"\n\n"+det:"")+"\n\nTranscription :\n"+String(h.text||"").slice(0,24000)+"\n\nRéponds uniquement par un JSON : {\"markdown\":\"...\"}";
+}
+let aiSeq=0;
+function setAi(t){const e=$("aist");if(e)e.textContent=t||"";const b=$("sh-ai");if(b)b.disabled=!!t&&/en cours/.test(t)}
+function cleanMd(md){md=String(md||"").trim().replace(/^```(?:markdown|md)?\s*/i,"").replace(/```\s*$/,"").trim();const i=md.search(/^#\s/m);if(i>0)md=md.slice(i);return md}
+async function aiRewrite(force){
+  if(!sample||!curH||!AIT(tpl)||editing)return;
+  const h=curH,p=tpl;
+  if(!force&&((h.docs&&h.docs[p]!=null)||(h.aiko&&h.aiko[p])))return;
+  if(String(h.text||"").trim().length<40)return;
+  const my=++aiSeq;setAi("Rédaction en cours…");
+  try{
+    const r=await sample.json(aiPrompt(h,p),{modelTier:"standard"});
+    const md=cleanMd(r&&r.markdown);
+    if(md.length<80||!/^#\s/.test(md))throw new Error("court");
+    if(!force&&h.docs&&h.docs[p]!=null)return;
+    h.docs=h.docs||{};h.docs[p]=md;h.ai=h.ai||{};h.ai[p]=1;saveHist(h);
+    if(curH===h&&tpl===p&&!editing)renderDoc();
+    if(my===aiSeq)setAi("Rédigé par l'IA d'après la transcription. Relisez et modifiez si besoin.");
+  }catch(e){
+    if(e&&e.code==="not_granted")sample=null;
+    h.aiko=h.aiko||{};h.aiko[p]=1;
+    if(my===aiSeq)setAi("IA indisponible : version construite sur l'appareil.");
+  }finally{uiExtra()}
+}
+function uiExtra(){
+  const ai=AIT(tpl);
+  $("sh-ai").hidden=!(sample&&ai);
+  $("sh-copyai").hidden=!!sample||!ai;
+  $("sh-paste").hidden=!!sample||!ai;
+  $("sh-cmedit").hidden=!tpl.startsWith("m:");
+  const aiu=curH&&curH.ai&&curH.ai[tpl];
+  if(!sample&&!$("aist").textContent)$("aist").textContent=ai?"Pour une rédaction plus riche, copiez la consigne dans une IA puis collez sa réponse.":"";
+}
+function renderTplChips(){
+  $("tpl").innerHTML=allTpls().map(([k,n])=>`<button type="button" data-p="${esc(k)}" aria-pressed="${k===tpl}">${esc(n)}</button>`).join("")+`<button type="button" data-p="+" class="addm">+ Mon modèle</button>`;
+}
+$("tpl").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.p==="+"){openCm(null);return}
+  if(editing)endEdit();tpl=b.dataset.p;store.set("consigne-tpl",tpl);
+  for(const x of $("tpl").children)x.setAttribute("aria-pressed",x===b);
+  $("aist").textContent="";renderDoc();aiRewrite(false)};
+$("sh-ai").onclick=()=>{if(!curH)return;aiRewrite(true)};
+$("sh-copyai").onclick=()=>{if(!curH)return;copyTxt(aiPrompt(curH,tpl).replace(/\n\nRéponds uniquement par un JSON.*$/,"\n\nRéponds uniquement par le document en Markdown."),"Consigne copiée : collez-la dans votre IA, puis revenez ici « Coller la synthèse ».")};
+$("sh-paste").onclick=async()=>{if(!curH)return;let t="";try{t=await navigator.clipboard.readText()}catch(e){}
+  t=cleanMd(t);
+  if(t.length<30||!/^#\s/.test(t)){if(!editing)$("sh-edit").click();$("redit").value="";$("redit").focus();toast("Collez la synthèse dans la zone de texte.");return}
+  curH.docs=curH.docs||{};curH.docs[tpl]=t;saveHist(curH);if(editing)endEdit();else renderDoc();toast("Synthèse collée.")};
+/* feuille « mon modèle » */
+let cmId=null;
+function openCm(id){cmId=id;const m=CM.find(x=>x.id===id);$("cmnom").value=m?m.nom:"";$("cmcons").value=m?m.consigne:"";$("cm-del").hidden=!m;$("cm").hidden=false;$("cmnom").focus()}
+function closeCm(){$("cm").hidden=true}
+$("cm-close").onclick=closeCm;
+$("cm-save").onclick=()=>{const nom=$("cmnom").value.trim().slice(0,30),cons=$("cmcons").value.trim().slice(0,1500);
+  if(!nom||cons.length<10){toast("Donnez un nom et une consigne d'au moins une phrase.");return}
+  let m=CM.find(x=>x.id===cmId);if(m){m.nom=nom;m.consigne=cons}else{m={id:Date.now().toString(36),nom,consigne:cons};CM.push(m)}
+  saveCM();tpl="m:"+m.id;store.set("consigne-tpl",tpl);closeCm();renderTplChips();renderDoc();aiRewrite(true);toast("Modèle enregistré.")};
+$("cm-del").onclick=()=>{CM=CM.filter(x=>x.id!==cmId);saveCM();if(tpl==="m:"+cmId){tpl="complet";store.set("consigne-tpl",tpl)}closeCm();renderTplChips();renderDoc();toast("Modèle supprimé.")};
+$("sh-cmedit").onclick=()=>openCm(tpl.slice(2));
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
   recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);
@@ -1272,7 +1399,7 @@ async function analyse(t){
   try{const r=await extract(t,meta);recText=t;
     const acts=(r.actions||[]).filter(a=>a&&a.summary&&a.date&&a.time).map(a=>({...a,type:TYPES[a.type]?a.type:"tache",on:!a.owner}));
     curH={t:Date.now(),...meta,titre:r.titre||"",points:(r.points||[]).map(String),dur:Math.round(elapsed()/6e4),text:t,resume:r.resume||"",decisions:(r.decisions||[]).map(String),risques:(r.risques||[]).map(String),questions:(r.questions||[]).map(q=>typeof q==="string"?{q,r:""}:{q:String(q.q||""),r:String(q.r||"")}).filter(q=>q.q),chrono:(r.chrono||[]).map(String),actions:acts};
-    showRes(curH);$("rstate").textContent="Vérifiez puis inscrivez ce qui vous convient.";saveHist(curH);
+    showRes(curH);aiRewrite(false);$("rstate").textContent="Vérifiez puis inscrivez ce qui vous convient.";saveHist(curH);
     $("rres").scrollIntoView({behavior:"smooth",block:"start"});
     if(store.get("consigne-auto")!=="0"&&driveOK())saveDrive(curH);
     if(typeof pcDir!=="undefined"&&pcDir)savePC(curH,true)}
@@ -1524,7 +1651,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="12";
+const VERSION="13";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
