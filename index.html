@@ -1776,27 +1776,45 @@ function llmShim(c){
     }catch(e){clearTimeout(to);throw new Error("réseau")}clearTimeout(to);
     if(r.status===400&&c.prov==="gemini"){const e=new Error("clé ou requête refusée");e.code="not_granted";throw e}
     if(r.status===401||r.status===403){const e=new Error("clé refusée");e.code="not_granted";throw e}
-    if(!r.ok)throw new Error("erreur "+r.status);
+    if(!r.ok){let bd="";try{bd=await r.text()}catch(e){}const e=new Error("erreur "+r.status);e.status=r.status;e.body=bd;throw e}
     const j=await r.json();t=c.prov==="anthropic"?(j.content&&j.content[0]&&j.content[0].text):c.prov==="gemini"?(j.candidates&&j.candidates[0]&&j.candidates[0].content&&(j.candidates[0].content.parts||[]).map(x=>x.text||"").join("")):(j.choices&&j.choices[0]&&j.choices[0].message.content);
     t=String(t||"");const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("réponse illisible");
     return JSON.parse(t.slice(a,b+1));
   }}
 }
 function llmApply(){if(window.claude)return;const c=LLM.get();sample=c?llmShim(c):null}
-async function llmFindModel(key){try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=100",{headers:{"x-goog-api-key":key}});if(!r.ok)return null;const j=await r.json();const ms=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")&&/flash/i.test(m.name)&&!/lite|image|tts|live|audio|thinking|exp/i.test(m.name)).map(m=>m.name.replace(/^models\//,""));ms.sort().reverse();return ms[0]||null}catch(e){return null}}
+async function llmModels(key){try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",{headers:{"x-goog-api-key":key}});if(!r.ok)return[];const j=await r.json();const ms=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")&&/flash/i.test(m.name)&&!/image|tts|live|audio|thinking|exp|embed|robotics|computer|preview/i.test(m.name)).map(m=>m.name.replace(/^models\//,""));
+  const rank=n=>(/lite/i.test(n)?1:0)+(/latest/i.test(n)?-0.5:0);return ms.sort((a,b)=>rank(a)-rank(b)||b.localeCompare(a))}catch(e){return[]}}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function quotaKind(e){const b=String(e.body||"");return /limit:\s*0\b/.test(b)||/free_tier[^"]*"?\s*,?[^]{0,200}limit:\s*0/i.test(b)?"zero":"rate"}
 function guideSet(){for(const k of["gemini","anthropic","openai"])$("gd-"+k).hidden=$("llmprov").value!==k}
 function llmOpen(){const c=LLM.get()||{};$("llmprov").value=c.prov||"gemini";$("llmkey").value=c.key||"";$("llmmodel").value=c.model||"";$("llmmodel").placeholder=LLMDEF[$("llmprov").value].model;$("llm-del").hidden=!c.key;$("llmst").textContent=c.key?"IA activée sur cet appareil.":"";guideSet();$("llmguide").open=!c.key;$("llm").hidden=false}
 $("sh-llm").onclick=llmOpen;
 $("llmprov").onchange=()=>{$("llmmodel").placeholder=LLMDEF[$("llmprov").value].model;guideSet()};
 $("llm-close").onclick=()=>{$("llm").hidden=true};
 $("llm-save").onclick=async()=>{const key=$("llmkey").value.trim(),st=$("llmst"),b=$("llm-save");if(key.length<12){st.textContent="Collez d'abord une clé valide.";return}
-  const c={prov:$("llmprov").value,key,model:$("llmmodel").value.trim()};b.disabled=true;st.textContent="Test de la clé…";
-  const tryIt=async()=>{const s=llmShim(c);const r=await s.json('Réponds uniquement avec le JSON {"ok":true}.');if(!r||r.ok!==true&&r.ok!=="true")throw new Error("réponse inattendue")};
+  const c={prov:$("llmprov").value,key,model:$("llmmodel").value.trim()};b.disabled=true;
+  const tryIt=async m=>{const s=llmShim({...c,model:m});const r=await s.json('Réponds uniquement avec le JSON {"ok":true}.');if(!r||(r.ok!==true&&r.ok!=="true"))throw new Error("réponse inattendue")};
+  const done=m=>{c.model=m||c.model;LLM.set(c);llmApply();st.textContent="Clé valide"+(m&&c.prov==="gemini"?" (modèle "+m+")":"")+". IA activée.";toast("IA activée sur cet appareil.");$("llm").hidden=true;if(curH)renderDoc()};
   try{
-    try{await tryIt()}catch(e){
-      if(c.prov==="gemini"&&!c.model&&e.message!=="réseau"){const m=await llmFindModel(key);if(m){c.model=m;await tryIt()}else throw e}else throw e}
-    LLM.set(c);llmApply();st.textContent="Clé valide. IA activée.";toast("IA activée sur cet appareil.");$("llm").hidden=true;if(curH)renderDoc();
-  }catch(e){st.textContent=e.code==="not_granted"?"Clé refusée par le fournisseur. Vérifiez qu'elle est complète.":e.message==="réseau"?"Pas de réseau, ou le fournisseur bloque cet appel depuis le navigateur.":"Échec du test : "+e.message+"."}
+    if(c.prov!=="gemini"){st.textContent="Test de la clé…";await tryIt(c.model||undefined);done();return}
+    st.textContent="Test de la clé…";
+    let cand=c.model?[c.model]:[LLMDEF.gemini.model];const notes=[];let tried=new Set(),listed=false,first=true;
+    for(let n=0;n<cand.length&&n<8;n++){const m=cand[n];if(tried.has(m))continue;tried.add(m);
+      if(!first)await sleep(1200);first=false;
+      st.textContent="Test du modèle "+m+"…";
+      try{await tryIt(m);done(m);return}
+      catch(e){
+        if(e.code==="not_granted")throw e;
+        if(e.status===429)notes.push(m+" : "+(quotaKind(e)==="zero"?"pas de quota gratuit":"limite atteinte, réessayez dans une minute"));
+        else if(e.status===404)notes.push(m+" : indisponible");
+        else if(e.message==="réseau")throw e;
+        else notes.push(m+" : erreur "+(e.status||e.message));
+        if(!listed){listed=true;const l=await llmModels(key);if(l.length)cand=[...cand.slice(0,n+1),...l.filter(x=>x!==m)]}
+        st.textContent=notes[notes.length-1]+(n+1<cand.length?". J'essaie le suivant…":".")}}
+    throw Object.assign(new Error("aucun modèle"),{notes})
+  }catch(e){
+    st.textContent=e.code==="not_granted"?"Clé refusée par le fournisseur. Vérifiez qu'elle est complète.":e.message==="réseau"?"Pas de réseau, ou le fournisseur bloque cet appel depuis le navigateur.":e.notes?"Aucun modèle gratuit disponible pour cette clé pour le moment. "+e.notes.join(" ; ")+". Attendez une minute puis réessayez ; sinon créez une nouvelle clé dans un nouveau projet AI Studio.":"Échec du test : "+e.message+"."}
   finally{b.disabled=false}};
 $("llm-del").onclick=()=>{LLM.del();llmApply();$("llm").hidden=true;toast("Clé supprimée : retour à l'agent local.");if(curH)renderDoc()};
 
@@ -2154,7 +2172,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="24";
+const VERSION="25";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
