@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#2f5bd3"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#12232e"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <title>Consigne vocale</title>
 <meta name="claude:search" content="Consigne, agenda mobile en français relié à Google Agenda, à l'ergonomie familière d'un agenda classique : vues planning, jour, 3 jours, semaine et mois, bouton Aujourd'hui, menu latéral. On dicte ou tape un appel, une tâche ou un rendez-vous, la page prépare une fiche à vérifier puis l'inscrit. Enregistreur de notes et de réunions avec transcription, résumé, décisions et actions, rangé en texte compact sur Google Drive. Écran de connexion des services. Rappels en fenêtre pop-up, couleurs par type, mode clair et sombre.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE familier, net, rassurant : l'agenda qu'on ouvre vingt fois par jour, sans surprise
    IDEA l'agenda de poche d'un chef de poste : la grille du jour, un bouton pour dicter la consigne
    PICTURE la grille horaire elle-même, pastilles colorées par type, ligne rouge de l'heure actuelle
    COLOUR blanc / nuit #131417, accent bleu acier #2f5bd3 ; Appel myrtille, Tâche jaune, RDV basilic
-   TYPE Figtree 400-700, quatre tailles ; LAYOUT barre haute, vue plein écran, dock bas (saisie + micro) */
+   TYPE Atkinson Hyperlegible 400-700, quatre tailles ; LAYOUT barre haute, vue plein écran, dock bas (saisie + micro) */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#131417);--bg2:light-dark(#f3f5f9,#1c1e23);--bg3:light-dark(#e8ecf4,#262930);
 --ink:light-dark(#1d1f23,#e7e8ec);--mute:light-dark(#5d6270,#9aa0ad);--line:light-dark(#e2e5ec,#2c2f36);
@@ -26,7 +26,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Atkinson Hyperlegible,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;border-radius:10px;min-height:44px;min-width:44px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -199,12 +199,12 @@ details.adv .cc{border-style:dashed}
 .cc.loc{display:block;border-color:var(--acc);background:var(--acc-soft)}
 .cc.loc .btn{margin-top:10px;background:var(--bg)}
 .resume h4{font-size:14px;margin:10px 0 2px}.resume h4:first-child{margin-top:0}.resume ul{margin:0;padding-left:18px}
-.doc{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 Figtree,system-ui,sans-serif;background:var(--bg2);border-radius:12px;padding:12px 14px;margin:10px 0 0;max-height:320px;overflow:auto}
+.doc{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 Atkinson Hyperlegible,system-ui,sans-serif;background:var(--bg2);border-radius:12px;padding:12px 14px;margin:10px 0 0;max-height:320px;overflow:auto}
 .share{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
 .share .btn,.share a.btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 8px;font-size:14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);background:none}
 .share svg{width:18px;height:18px}
 @media print{body{overflow:visible;height:auto;display:block}body *{visibility:hidden}#rdoc,#rdoc *{visibility:visible}#rdoc{position:absolute;left:0;top:0;width:100%;max-height:none;background:none;font-size:12pt}}
-.doc{white-space:normal;font:14px/1.5 Figtree,system-ui,sans-serif;max-height:none;overflow:visible}
+.doc{white-space:normal;font:14px/1.5 Atkinson Hyperlegible,system-ui,sans-serif;max-height:none;overflow:visible}
 .doc h4.t{font-size:19px;line-height:1.25;margin:0 0 2px}.doc h4.t+p{color:var(--mute);font-size:13px;margin:0 0 6px;padding-bottom:8px;border-bottom:2px solid var(--acc)}
 .doc h5{font-size:15px;margin:16px 0 4px;padding-left:9px;border-left:4px solid var(--acc)}
 .doc p{margin:4px 0}.doc ul{margin:2px 0;padding-left:20px}.doc li{margin:2px 0}.doc li.ck{list-style:none;margin-left:-18px}
@@ -222,11 +222,11 @@ details.adv .cc{border-style:dashed}
 .sheet .acts.stick{z-index:2}
 .doc li.l1{margin-left:18px}
 .tabs{display:flex;border-bottom:1px solid var(--line);margin:2px 0 6px;position:sticky;top:0;background:var(--bg);z-index:3}
-.tabs button{flex:1;min-height:46px;background:none;border:0;border-bottom:3px solid transparent;font:600 14px Figtree,system-ui,sans-serif;color:var(--mute)}
+.tabs button{flex:1;min-height:46px;background:none;border:0;border-bottom:3px solid transparent;font:600 14px Atkinson Hyperlegible,system-ui,sans-serif;color:var(--mute)}
 .tabs button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
-.tpbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0 14px;margin:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--acc-soft);color:inherit;font:14px Figtree,system-ui,sans-serif;text-align:left}
+.tpbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0 14px;margin:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--acc-soft);color:inherit;font:14px Atkinson Hyperlegible,system-ui,sans-serif;text-align:left}
 .tpbtn span{color:var(--mute)}.tpbtn b{flex:1}.tpbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
-.tplist button{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;background:none;color:inherit;font:14px Figtree,system-ui,sans-serif}
+.tplist button{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;background:none;color:inherit;font:14px Atkinson Hyperlegible,system-ui,sans-serif}
 .tplist button b{display:block}.tplist button span{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 .tplist button[aria-pressed=true]{border-color:var(--acc);background:var(--acc-soft)}.tplist .addm{border-style:dashed}
 .sn{padding:7px 10px;margin:4px 0;border-left:4px solid var(--line);border-radius:6px;font-size:14px;line-height:1.4}
@@ -240,17 +240,55 @@ details.adv .cc{border-style:dashed}
 .nai{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.nai small{display:block;color:var(--mute)}
 .dock{flex-direction:column;align-items:stretch;gap:8px}
 .tabbar{display:flex;align-items:flex-end;justify-content:space-between;background:var(--bg2);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:6px 8px 4px}
-.tb{flex:1;position:relative;min-height:54px;display:grid;justify-items:center;align-content:center;gap:2px;background:none;border:0;color:var(--mute);font:600 11px Figtree,system-ui,sans-serif;padding:0}
+.tb{flex:1;position:relative;min-height:54px;display:grid;justify-items:center;align-content:center;gap:2px;background:none;border:0;color:var(--mute);font:600 11px Atkinson Hyperlegible,system-ui,sans-serif;padding:0}
 .tb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tb[aria-current=page]{color:var(--acc)}.tb[aria-current=page] svg{stroke-width:2.4}
 .tabbar .mic{width:62px;height:62px;border-radius:50%;margin:-30px 4px 0;border:5px solid var(--bg)}
-.bdg{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--now);color:#fff;font:700 11px/18px Figtree,system-ui,sans-serif;text-align:center;padding:0 4px;font-style:normal}
+.bdg{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--now);color:#fff;font:700 11px/18px Atkinson Hyperlegible,system-ui,sans-serif;text-align:center;padding:0 4px;font-style:normal}
 .qk{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;border-bottom:1px solid var(--line);scrollbar-width:none}.qk::-webkit-scrollbar{display:none}
-.qk button{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:var(--bg2);color:inherit;font:600 13px Figtree,system-ui,sans-serif}
+.qk button{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:var(--bg2);color:inherit;font:600 13px Atkinson Hyperlegible,system-ui,sans-serif}
 .qk svg{width:18px;height:18px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.nsi{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.nso{flex:1;text-align:left;background:none;border:0;color:inherit;padding:8px 0;font:14px Figtree,system-ui,sans-serif}.nso b{display:block}.nso small{display:block;color:var(--mute);margin-top:2px}
+.nsi{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.nso{flex:1;text-align:left;background:none;border:0;color:inherit;padding:8px 0;font:14px Atkinson Hyperlegible,system-ui,sans-serif}.nso b{display:block}.nso small{display:block;color:var(--mute);margin-top:2px}
 main{padding-bottom:170px}.live{bottom:calc(150px + env(safe-area-inset-bottom))}
-.snm{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}.snm button{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;background:none;color:inherit;font:13px Figtree,system-ui,sans-serif}
+.snm{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}.snm button{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;background:none;color:inherit;font:13px Atkinson Hyperlegible,system-ui,sans-serif}
+
+/* v21 identité « main courante » */
+:root{--bg:light-dark(#eef1f2,#0e1a22);--bg2:light-dark(#ffffff,#16262f);--bg3:light-dark(#dfe5e6,#223540);
+--ink:light-dark(#12232e,#e6eeee);--mute:light-dark(#4d6068,#9fb2b6);--line:light-dark(#cdd7d8,#29404b);
+--acc:light-dark(#0b6e6d,#46c7c3);--acc-ink:light-dark(#ffffff,#06201f);--acc-soft:light-dark(#d5ecea,#16393b);
+--amb:#ffb400;--amb-i:#1a1200;--now:#d6402f;--danger:light-dark(#b8311f,#ff8d80);--autre:light-dark(#0b6e6d,#46c7c3);--autre-i:light-dark(#fff,#06201f);
+--appel:#2f6fb0;--rdv:#1d8a57;--r:10px;--shadow:0 2px 0 light-dark(#12232e14,#00000060),0 10px 28px light-dark(#12232e24,#00000080)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{font-family:'Atkinson Hyperlegible',system-ui,sans-serif;letter-spacing:.005em}
+.top{background:var(--bg2);border-bottom:2px solid var(--ink)}
+.top h1,.sheet h2,h2,h3{font-family:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;font-weight:600;letter-spacing:.01em}
+.top h1{font-size:26px;line-height:1}
+.sheet h2{font-size:24px}
+.day>:first-child{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.ev{background:var(--bg2);color:var(--ink);border-radius:6px;border:1px solid var(--line);border-left:6px solid var(--c);box-shadow:0 1px 0 var(--line)}
+.ev small{color:var(--mute);opacity:1}
+.qk{background:var(--bg);border-bottom:1px solid var(--line)}
+.qk button{border-radius:8px;border:1px solid var(--ink);background:var(--bg2);font-family:inherit;font-weight:700}
+.qk svg{stroke:var(--acc)}
+.chips button,.snm button{border-radius:8px;font-family:inherit}
+.btn{border-radius:10px;font-family:inherit;font-weight:700}
+.btn.p{background:var(--ink);color:var(--bg)}
+.dock{background:linear-gradient(to top,var(--bg) 70%,transparent);padding:10px 0 0}
+.dock>*:not(.tabbar){margin:0 12px}
+.tabbar{border-radius:0;border:0;border-top:2px solid var(--ink);background:var(--bg2);box-shadow:none;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tb{font:700 12px 'Atkinson Hyperlegible',system-ui,sans-serif;color:var(--mute)}
+.tb[aria-current=page]{color:var(--ink)}
+.tb[aria-current=page]::before{content:"";position:absolute;top:-8px;left:22%;right:22%;height:4px;background:var(--amb);border-radius:0 0 3px 3px}
+.tabbar .mic{width:68px;height:68px;border-radius:22px;margin:-34px 4px 0;border:4px solid var(--bg2);background:var(--amb);color:var(--amb-i);box-shadow:0 6px 0 #1a120022,0 10px 22px #ffb40055}
+.tabbar .mic:active{transform:translateY(2px)}
+.mic.on{background:var(--now);color:#fff}
+.bdg{background:var(--now);border-radius:6px;font-family:inherit}
+.sheet{border-radius:18px 18px 0 0;border-top:2px solid var(--ink)}
+.sheet::before{background:var(--ink);opacity:.25}
+.nsi,.nai,.it{border-bottom-color:var(--line)}
+:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.doc{font-family:'Atkinson Hyperlegible',system-ui,sans-serif;border-radius:6px;border-left:4px solid var(--acc)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
 @media(max-width:460px){.sync{display:none}}
 @media(min-width:900px){.dock{max-width:760px;margin:0 auto}}
@@ -907,7 +945,7 @@ const saveCM=()=>store.set("consigne-modeles",JSON.stringify(CM));
 const allTpls=()=>TPLS.concat(CM.map(m=>["m:"+m.id,m.nom,"Modèle personnalisé : "+String(m.consigne||"").slice(0,90)]));
 
 /* ---- schémas dessinés sur canvas (aperçu + exports) ---- */
-const FONT='Figtree,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+const FONT='Atkinson Hyperlegible,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
 function mkC(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.textBaseline="top";return[c,x]}
 function wrapL(x,t,mw,ml){t=plain(t);const L=[];let cur="";
   for(let w of String(t).split(/\s+/).filter(Boolean)){
@@ -2092,7 +2130,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="20";
+const VERSION="21";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
