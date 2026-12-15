@@ -43,3 +43,10 @@ Invitations/participants, salles, Meet, tâches natives, widgets d'écran d'accu
 
 ## Taille : S–M
 Points durs : grille horaire lisible sur 360 px ; rappels fiables seulement page ouverte ; dictée selon l'appareil.
+
+
+## Synthèses, schémas et exports (15 déc. 2026, v12)
+Sources publiques consultées : article Plaud « templates » et page « meeting notes template » (structure d'un compte rendu). Salle blanche : seules les idées d'organisation sont reprises, ni nom, ni texte, ni visuel.
+- Familles de modèles observées : réunion, appel commercial, cours / conférence, entretien, consultation médicale (SOAP) ; modèle personnalisé décrit par une consigne ; carte mentale ; partage du résultat.
+- Structure d'un bon compte rendu : contexte, capture, résultats confirmés séparés de ce qui reste à vérifier, suivi personnel, éléments à transmettre, mots-clés de recherche.
+- Choix pour Consigne : 12 modèles écrits en français (Complet, Court, Actions, Synthèse exécutive, Procès-verbal, Notes de réunion, Carte mentale, Processus, Plan d'actions, Questions-réponses, Rapport d'incident, Croquis) ; texte modifiable ; schémas dessinés par l'app ; dessin au doigt ; photos ; génération d'un schéma sur consigne (texte local, ou illustration IA dans Claude) ; export PDF, Word, PowerPoint générés dans la page, sans serveur.

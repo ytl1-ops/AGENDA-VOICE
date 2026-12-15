@@ -6,7 +6,8 @@ Agenda vocal en français pour mobile (priorité Samsung A07), relié à Google 
 - Saisie rapide en langage naturel et fiche à valider avant chaque inscription ; modifier ou supprimer une consigne depuis sa fiche
 - Mode sans connexion (secours si la connexion Google échoue) : consignes gardées sur le téléphone, lien « Ouvrir dans Google Agenda », export .ics avec rappels, enregistrements en .txt
 - Enregistreur : note vocale ou réunion, transcription, résumé, points clés, décisions, actions avec leur responsable
-- Compte rendu de réunion en 3 modèles (complet, court, actions) à partager : copier, WhatsApp, e-mail, partager, télécharger (.md), PDF, lien Drive
+- Synthèses en 12 modèles (complet, court, actions, synthèse exécutive, procès-verbal, notes de réunion, carte mentale, processus, plan d'actions, questions-réponses, rapport d'incident, croquis), modifiables, avec schémas, dessin au doigt, photos et génération d'un schéma sur consigne
+- Export en PDF, Word (.docx) et PowerPoint (.pptx) générés dans la page, partage du fichier, copie, WhatsApp, e-mail, lien Drive
 - Couleurs par type d'événement : Appel (9), Tâche (5), Rendez-vous (10)
 - Rappels : notifications de Google Agenda sur le téléphone, plus une fenêtre de rappel dans la page quand elle est ouverte
 - Sauvegarde compacte sur Google Drive : texte .txt (option .txt.gz) dans le dossier « Consigne - Enregistrements »

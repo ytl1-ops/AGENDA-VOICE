@@ -23,3 +23,12 @@ Enregistreur vocal long (inspiré Plaud),vocal,must,no,yes,minuteur + onde + tra
 Résumé automatique,vocal,should,no,yes,via IA de la page
 Extraction multi-actions à cocher,vocal,must,no,yes,validation avant inscription
 Historique des enregistrements,vocal,could,no,yes,local à l'appareil
+Modèles de synthèse multiples (12),vocal,must,yes,yes,noms et textes propres à Consigne
+Synthèse modifiable avant partage,vocal,must,yes,yes,texte Markdown léger + rétablir le modèle
+Carte mentale,vocal,should,yes,yes,dessinée sur canvas
+Schéma de processus et plan d'actions,vocal,should,partial,yes,dessinés sur canvas
+Export Word / PowerPoint / PDF,partage,must,yes,yes,fichiers générés dans la page
+Partage du fichier (feuille de partage),partage,should,yes,yes,Web Share avec fichier
+Insérer une photo ou une image,vocal,should,partial,yes,stockage IndexedDB
+Dessin à main levée,vocal,should,no,yes,exigence YORO
+Générer un schéma ou une illustration sur consigne,vocal,should,partial,yes,texte local ou IA (Claude)

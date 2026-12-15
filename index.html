@@ -204,6 +204,22 @@ details.adv .cc{border-style:dashed}
 .share .btn,.share a.btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 8px;font-size:14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);background:none}
 .share svg{width:18px;height:18px}
 @media print{body{overflow:visible;height:auto;display:block}body *{visibility:hidden}#rdoc,#rdoc *{visibility:visible}#rdoc{position:absolute;left:0;top:0;width:100%;max-height:none;background:none;font-size:12pt}}
+.doc{white-space:normal;font:14px/1.5 Figtree,system-ui,sans-serif;max-height:none;overflow:visible}
+.doc h4.t{font-size:19px;line-height:1.25;margin:0 0 2px}.doc h4.t+p{color:var(--mute);font-size:13px;margin:0 0 6px;padding-bottom:8px;border-bottom:2px solid var(--acc)}
+.doc h5{font-size:15px;margin:16px 0 4px;padding-left:9px;border-left:4px solid var(--acc)}
+.doc p{margin:4px 0}.doc ul{margin:2px 0;padding-left:20px}.doc li{margin:2px 0}.doc li.ck{list-style:none;margin-left:-18px}
+.doc .tw{overflow-x:auto;margin:6px 0}.doc table{width:100%;border-collapse:collapse;font-size:13px}.doc th,.doc td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top;min-width:64px}.doc th{background:var(--acc-soft)}
+.doc img{display:block;width:100%;height:auto;margin:8px 0;border-radius:10px;border:1px solid var(--line);background:#fff}
+.dr{position:fixed;inset:0;z-index:55;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.drtop{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border-bottom:1px solid var(--line)}
+.drpad{flex:1;min-height:0;display:grid;place-items:center;padding:10px}
+.drpad canvas{width:100%;max-height:100%;aspect-ratio:3/2;background:#fff;border:1px solid var(--line);border-radius:12px;touch-action:none;cursor:crosshair}
+.drtools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px 12px;border-top:1px solid var(--line)}
+.drtools .sw{width:40px;height:40px;min-height:40px;min-width:40px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px var(--line)}
+.drtools .sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--acc)}
+.drtools .btn{min-height:40px;padding:0 12px;font-size:14px;border:1px solid var(--line)}
+.drtools .btn[aria-pressed=true]{background:var(--acc-soft);border-color:var(--acc);color:var(--acc)}
+.sheet .acts.stick{z-index:2}
 [hidden]{display:none!important}
 @media(max-width:460px){.sync{display:none}}
 @media(min-width:900px){.dock{max-width:760px;margin:0 auto}}
@@ -290,17 +306,30 @@ details.adv .cc{border-style:dashed}
     <h3>Résumé</h3><div class="resume" id="rsum"></div>
     <h3 id="rh">Actions repérées</h3><div id="ritems"></div>
     <div class="acts"><button class="btn p" id="rsave">Inscrire la sélection</button></div>
-    <h3>Compte rendu</h3>
-    <div class="mode" id="tpl"><button data-p="complet" aria-pressed="true">Complet</button><button data-p="court" aria-pressed="false">Court</button><button data-p="actions" aria-pressed="false">Actions</button></div>
-    <pre class="doc" id="rdoc"></pre>
-    <div class="share" id="share">
-      <button class="btn" id="sh-copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copier</button>
-      <a class="btn" id="sh-wa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13.3 7.9L3 21l1.2-4.5A9 9 0 1 1 21 12z"/></svg>WhatsApp</a>
-      <a class="btn" id="sh-mail" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>E-mail</a>
-      <button class="btn" id="sh-native"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v6h14v-6"/></svg>Partager</button>
-      <button class="btn" id="sh-dl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>Télécharger</button>
-      <button class="btn" id="sh-print"><svg viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg>PDF</button>
-      <button class="btn" id="sh-link" hidden><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Lien Drive</button>
+    <h3>Synthèse</h3>
+    <div class="chips" id="tpl" role="group" aria-label="Type de synthèse"></div>
+    <p class="mute" id="tpldesc" style="margin:6px 2px 0"></p>
+    <div class="doc" id="rdoc"></div>
+    <textarea class="f" id="redit" hidden spellcheck="true" aria-label="Texte de la synthèse" style="min-height:280px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace"></textarea>
+    <div class="chips" id="ins" hidden style="margin-top:8px"><button type="button" data-k="carte">+ Carte mentale</button><button type="button" data-k="processus">+ Processus</button><button type="button" data-k="plan">+ Plan d'actions</button></div>
+    <div class="gacts" style="justify-content:flex-start"><button class="btn g" id="sh-edit">Modifier le texte</button><button class="btn g" id="sh-reset" hidden>Rétablir le modèle</button></div>
+    <h3>Ajouter une image</h3>
+    <div class="share" id="addimg">
+      <button class="btn" id="sh-photo"><svg viewBox="0 0 24 24"><path d="M4 6h3l2-2h6l2 2h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg><span>Photo</span></button>
+      <button class="btn" id="sh-draw"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg><span>Dessiner</span></button>
+      <button class="btn" id="sh-gen"><svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg><span>Générer</span></button>
+    </div>
+    <input type="file" id="imgfile" accept="image/*" multiple hidden>
+    <h3>Partager</h3>
+    <div class="chips" id="fmt" role="group" aria-label="Format du fichier"></div>
+    <div class="share" id="share" style="margin-top:8px">
+      <button class="btn" id="sh-dl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><span>Télécharger</span></button>
+      <button class="btn" id="sh-native"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v6h14v-6"/></svg><span>Partager</span></button>
+      <button class="btn" id="sh-copy"><svg viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15V5a2 2 0 0 1 2-2h8"/></svg><span>Copier</span></button>
+      <a class="btn" id="sh-wa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13.3 7.9L3 21l1.2-4.5A9 9 0 1 1 21 12z"/></svg><span>WhatsApp</span></a>
+      <a class="btn" id="sh-mail" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 6 9-6"/></svg><span>E-mail</span></a>
+      <button class="btn" id="sh-print"><svg viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg><span>Imprimer</span></button>
+      <button class="btn" id="sh-link" hidden><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Lien Drive</span></button>
     </div>
     <p class="mute" id="shnote" style="margin:6px 2px 0"></p>
     <div class="drv"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg><span id="dstat">Pas encore sauvegardé sur Drive</span><button class="btn g" id="tsave">Télécharger .txt</button><button class="btn g" id="dsave">Sauver sur Drive</button><button class="btn g" id="psave" hidden>Sauver sur le PC</button></div>
@@ -323,6 +352,25 @@ details.adv .cc{border-style:dashed}
   <p class="mute" style="margin:10px 2px 0;font-size:13px">Le lien Google utilise vos rappels Google habituels. Le fichier .ics garde les rappels choisis : ouvrez-le avec Samsung Calendar, Outlook ou importez-le sur calendar.google.com (Paramètres, Importer).</p>
 </section>
 
+<section class="sheet" id="gen" hidden role="dialog" aria-modal="true" aria-labelledby="gent" style="z-index:33">
+  <h2 id="gent">Générer un schéma ou un dessin</h2>
+  <p class="mute" id="genhint" style="margin:0"></p>
+  <div class="chips" id="genmode" style="margin-top:10px"></div>
+  <label for="geninst">Votre consigne</label>
+  <textarea class="f" id="geninst" style="min-height:96px"></textarea>
+  <img id="genimg" alt="Aperçu du visuel généré" hidden style="width:100%;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:#fff">
+  <p class="mute" id="genst" role="status" style="margin:6px 2px 0"></p>
+  <div class="acts stick"><button class="btn g" id="gen-close">Fermer</button><button class="btn g" id="gen-go">Générer</button><button class="btn p" id="gen-ins" hidden>Insérer</button></div>
+</section>
+<section class="dr" id="dr" hidden role="dialog" aria-modal="true" aria-label="Dessin à main levée">
+  <div class="drtop"><button class="btn g" id="dr-cancel">Annuler</button><b>Dessin</b><button class="btn p" id="dr-ok">Terminé</button></div>
+  <div class="drpad"><canvas id="drc" width="1200" height="800" aria-label="Zone de dessin"></canvas></div>
+  <div class="drtools" id="drtools">
+    <button class="sw" data-c="#1d1f23" style="--c:#1d1f23" aria-label="Noir" aria-pressed="true"></button><button class="sw" data-c="#2f5bd3" style="--c:#2f5bd3" aria-label="Bleu" aria-pressed="false"></button><button class="sw" data-c="#d8432f" style="--c:#d8432f" aria-label="Rouge" aria-pressed="false"></button><button class="sw" data-c="#0b8043" style="--c:#0b8043" aria-label="Vert" aria-pressed="false"></button><button class="sw" data-c="#f6bf26" style="--c:#f6bf26" aria-label="Jaune" aria-pressed="false"></button>
+    <button class="btn" data-w="4" aria-pressed="false">Fin</button><button class="btn" data-w="9" aria-pressed="true">Moyen</button><button class="btn" data-w="18" aria-pressed="false">Gros</button>
+    <button class="btn" id="dr-er" aria-pressed="false">Gomme</button><button class="btn" id="dr-undo">Annuler le trait</button><button class="btn" id="dr-clear">Tout effacer</button>
+  </div>
+</section>
 <div class="alarm" id="alarm" hidden role="alertdialog" aria-labelledby="alt">
   <span class="k" id="alk"></span><h3 id="alt"></h3><p class="mute" id="alw" style="margin:0"></p>
   <div class="acts"><button class="btn g" id="snz">Dans 5 min</button><button class="btn p" id="aok">J'ai vu</button></div>
@@ -386,7 +434,7 @@ const narrow=()=>innerWidth<700;
 let tt;const toast=t=>{const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,4200)};
 let lastFocus=null;
 const open=id=>{const el=$(id);if(!el.hidden&&!$("scrim").hidden)return;lastFocus=document.activeElement;$("scrim").hidden=false;el.hidden=false;el.setAttribute("tabindex","-1");try{el.focus({preventScroll:true})}catch(e){}};
-const closeAll=()=>{for(const id of["scrim","drawer","card","det","rec","gadd"])$(id).hidden=true};
+const closeAll=()=>{for(const id of["scrim","drawer","card","det","rec","gadd","gen"])$(id).hidden=true};
 const stopRec=()=>{if(listening&&dict){userStop=true;dict.stop().catch(()=>{})}};
 $("scrim").onclick=()=>{if(!$("rec").hidden)stopRec();closeAll()};$("menu").onclick=()=>open("drawer");
 addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("rec").hidden)stopRec();closeAll()}});
@@ -680,49 +728,542 @@ function onDictState({state,reason}){
 function localExtract(t){
   const parts=t.split(/[.!?;\n]+|\b(?:puis|ensuite|après ça|et aussi|n'oublie pas de|il faut)\b/i).map(x=>x.trim()).filter(x=>x.length>6);
   const re=/appel|appeler|rappeler|téléphon|rendez|rdv|réunion|rencontr|envoyer|vérifier|préparer|valider|relire|faire|passer|contrôler|signer|\d{1,2}\s*h|demain|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche/i;
-  const dec=t.split(/[.!?\n]+/).map(x=>x.trim()).filter(x=>/\b(décid|retenu|valid[ée]|acté|on garde|il est convenu)/i.test(x));
-  return{resume:t.length>260?t.slice(0,260).replace(/\s\S*$/,"")+"…":t,decisions:dec,actions:parts.filter(x=>re.test(x)&&!dec.includes(x)).map(localParse)};
+  const dec=t.split(/[.!?\n]+/).map(x=>x.trim()).filter(x=>/\b(décid|retenu|valid[ée]s?\b|acté|on garde|il est convenu)/i.test(x));
+  const acts=parts.filter(x=>re.test(x)&&!dec.includes(x)&&!/\bhier\b|\bil y a eu\b|\ba eu lieu\b/i.test(x)),sents=t.split(/(?<=[.!?])\s+|\n+/).map(x=>x.trim()).filter(x=>x.length>12);
+  const risques=sents.filter(x=>!/\?$/.test(x)&&/\b(risques?|dangers?|dangereu\w+|menaces?|intrusions?|vols?|incidents?|alertes?|retards?|pannes?|défaillances?|défauts?|failles?|problèmes?|anomalies?|urgen\w+|accidents?|blessé\w*)\b/i.test(x)).filter(x=>!acts.some(a=>x.includes(a)||a.includes(x))).slice(0,5).map(x=>x.replace(/[.!]+$/,""));
+  const questions=sents.filter(x=>/\?$/.test(x)).slice(0,6).map(q=>({q:q,r:""}));
+  const points=sents.filter(x=>!/\?$/.test(x)&&!dec.some(d=>x.includes(d))&&!acts.some(a=>x.includes(a)||a.includes(x))).slice(0,5).map(x=>x.replace(/[.!]+$/,""));
+  const rs=(()=>{let o="";for(const q of sents){if(o&&(o+" "+q).length>320)break;o+=(o?" ":"")+q}return o||t.slice(0,300)})();
+  return{resume:rs,decisions:dec,actions:acts.map(localParse),points,risques,questions};
 }
 async function extract(t,meta){
   if(!sample)return localExtract(t);
   const now=new Date(),meet=meta.mode==="reunion";
   const p=`Tu analyses la transcription d'${meet?"une réunion":"une note vocale"} en français, pour un responsable sûreté. Maintenant : ${JOURS[now.getDay()]} ${ymd(now)} ${hm(now)} (heure locale).${meet?`\nObjet : ${meta.obj||"non précisé"}. Participants : ${meta.who||"non précisés"}.`:""}
 Transcription : """${t}"""
-Réponds uniquement en JSON : {"titre":string court (6 mots max),"resume":string (${meet?"5 à 8 phrases : contexte, points discutés, risques évoqués":"3 à 5 phrases courtes, factuelles"}),"points":[3 à 6 points clés, phrases courtes],"decisions":[string courtes],"actions":[{"type":"appel"|"tache"|"rdv","summary":string court à l'infinitif (ex. "Appeler M. Kouassi (commissariat)"),"owner":string (qui doit le faire, "" si c'est l'utilisateur ou inconnu),"date":"AAAA-MM-JJ","time":"HH:MM","duration":minutes,"reminders":[minutes],"notes":string}]}
+Réponds uniquement en JSON : {"titre":string court (6 mots max),"resume":string (${meet?"5 à 8 phrases : contexte, points discutés, risques évoqués":"3 à 5 phrases courtes, factuelles"}),"points":[3 à 6 points clés, phrases courtes],"decisions":[string courtes],"risques":[risques, menaces ou points d'attention cités, phrases courtes],"questions":[{"q":question posée,"r":réponse donnée ou ""}],"chrono":[faits datés dans l'ordre, "heure ou moment : fait", ou [] s'il n'y a pas de récit],"actions":[{"type":"appel"|"tache"|"rdv","summary":string court à l'infinitif (ex. "Appeler M. Kouassi (commissariat)"),"owner":string (qui doit le faire, "" si c'est l'utilisateur ou inconnu),"date":"AAAA-MM-JJ","time":"HH:MM","duration":minutes,"reminders":[minutes],"notes":string}]}
 Pas de doublons. Règles : "lundi" = le prochain lundi ; "dans 2 heures" = maintenant + 2 h ; "ce soir" = 19:00 ; "matin" = 08:00 ; "midi" = 12:00 ; "après-midi" = 15:00 ; sans date : aujourd'hui si l'heure est à venir, sinon demain ; sans heure : 08:00 et rappel [0]. Rappels sans indication : appel→[0,10], tache→[0,30], rdv→[15,60]. Durée par défaut : appel 15, tache 30, rdv 60. Mets dans notes les détails utiles (numéro, lieu, personne).`;
   try{const r=await sample.json(p,{modelTier:meet&&t.length>6000?"standard":"quick"});if(r&&Array.isArray(r.actions))return r}catch(e){if(e&&e.code==="not_granted")sample=null}
   return localExtract(t);
 }
-let tpl="complet";
+const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,0,222,556,333,1000,556,556,333,1000,667,333,1000,0,611,0,0,222,222,333,333,350,556,1000,333,1000,500,333,944,0,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],HB=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,0,278,556,500,1000,556,556,333,1000,667,333,1000,0,611,0,0,278,278,500,500,350,556,1000,333,1000,556,333,944,0,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556];
+const PPT_MASTER="<p:sldMaster xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\"><p:cSld><p:bg><p:bgRef idx=\"1001\"><a:schemeClr val=\"bg1\"/></p:bgRef></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Title Placeholder 1\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"457200\" y=\"274638\"/><a:ext cx=\"8229600\" cy=\"1143000\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"ctr\"><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master title style</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Text Placeholder 2\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"body\" idx=\"1\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"457200\" y=\"1600200\"/><a:ext cx=\"8229600\" cy=\"4525963\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\"><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr lvl=\"0\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master text styles</a:t></a:r></a:p><a:p><a:pPr lvl=\"1\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Second level</a:t></a:r></a:p><a:p><a:pPr lvl=\"2\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Third level</a:t></a:r></a:p><a:p><a:pPr lvl=\"3\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fourth level</a:t></a:r></a:p><a:p><a:pPr lvl=\"4\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fifth level</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"Date Placeholder 3\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"dt\" sz=\"half\" idx=\"2\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"457200\" y=\"6356350\"/><a:ext cx=\"2133600\" cy=\"365125\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"ctr\"/><a:lstStyle><a:lvl1pPr algn=\"l\"><a:defRPr sz=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:fld id=\"{5BCAD085-E8A6-8845-BD4E-CB4CCA059FC4}\" type=\"datetimeFigureOut\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>1/27/13</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"5\" name=\"Footer Placeholder 4\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"ftr\" sz=\"quarter\" idx=\"3\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"3124200\" y=\"6356350\"/><a:ext cx=\"2895600\" cy=\"365125\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"ctr\"/><a:lstStyle><a:lvl1pPr algn=\"ctr\"><a:defRPr sz=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"6\" name=\"Slide Number Placeholder 5\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"sldNum\" sz=\"quarter\" idx=\"4\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"6553200\" y=\"6356350\"/><a:ext cx=\"2133600\" cy=\"365125\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"ctr\"/><a:lstStyle><a:lvl1pPr algn=\"r\"><a:defRPr sz=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:fld id=\"{C1FF6DA9-008F-8B48-92A6-B652298478BF}\" type=\"slidenum\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>‹#›</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp></p:spTree><p:extLst><p:ext uri=\"{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}\"><p14:creationId xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"2209977519\"/></p:ext></p:extLst></p:cSld><p:clrMap bg1=\"lt1\" tx1=\"dk1\" bg2=\"lt2\" tx2=\"dk2\" accent1=\"accent1\" accent2=\"accent2\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/><p:sldLayoutIdLst><p:sldLayoutId id=\"2147483649\" r:id=\"rId1\"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle><a:lvl1pPr algn=\"ctr\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"0\"/></a:spcBef><a:buNone/><a:defRPr sz=\"4400\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mj-lt\"/><a:ea typeface=\"+mj-ea\"/><a:cs typeface=\"+mj-cs\"/></a:defRPr></a:lvl1pPr></p:titleStyle><p:bodyStyle><a:lvl1pPr marL=\"342900\" indent=\"-342900\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/><a:defRPr sz=\"3200\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl1pPr><a:lvl2pPr marL=\"742950\" indent=\"-285750\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"–\"/><a:defRPr sz=\"2800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl2pPr><a:lvl3pPr marL=\"1143000\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/><a:defRPr sz=\"2400\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl3pPr><a:lvl4pPr marL=\"1600200\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"–\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl4pPr><a:lvl5pPr marL=\"2057400\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"»\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl5pPr><a:lvl6pPr marL=\"2514600\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl6pPr><a:lvl7pPr marL=\"2971800\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl7pPr><a:lvl8pPr marL=\"3429000\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl8pPr><a:lvl9pPr marL=\"3886200\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl9pPr></p:bodyStyle><p:otherStyle><a:defPPr><a:defRPr lang=\"en-US\"/></a:defPPr><a:lvl1pPr marL=\"0\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl1pPr><a:lvl2pPr marL=\"457200\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl2pPr><a:lvl3pPr marL=\"914400\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl3pPr><a:lvl4pPr marL=\"1371600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl4pPr><a:lvl5pPr marL=\"1828800\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl5pPr><a:lvl6pPr marL=\"2286000\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl6pPr><a:lvl7pPr marL=\"2743200\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl7pPr><a:lvl8pPr marL=\"3200400\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl8pPr><a:lvl9pPr marL=\"3657600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl9pPr></p:otherStyle></p:txStyles></p:sldMaster>",PPT_LAYOUT="<p:sldLayout xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" type=\"blank\" preserve=\"1\"><p:cSld name=\"Blank\"><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Date Placeholder 1\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"dt\" sz=\"half\" idx=\"10\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{5BCAD085-E8A6-8845-BD4E-CB4CCA059FC4}\" type=\"datetimeFigureOut\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>1/27/13</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Footer Placeholder 2\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"ftr\" sz=\"quarter\" idx=\"11\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"Slide Number Placeholder 3\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"sldNum\" sz=\"quarter\" idx=\"12\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{C1FF6DA9-008F-8B48-92A6-B652298478BF}\" type=\"slidenum\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>‹#›</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp></p:spTree><p:extLst><p:ext uri=\"{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}\"><p14:creationId xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"1212999818\"/></p:ext></p:extLst></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>",PPT_THEME="<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"Office Theme\"><a:themeElements><a:clrScheme name=\"Office\"><a:dk1><a:sysClr val=\"windowText\" lastClr=\"000000\"/></a:dk1><a:lt1><a:sysClr val=\"window\" lastClr=\"FFFFFF\"/></a:lt1><a:dk2><a:srgbClr val=\"1F497D\"/></a:dk2><a:lt2><a:srgbClr val=\"EEECE1\"/></a:lt2><a:accent1><a:srgbClr val=\"4F81BD\"/></a:accent1><a:accent2><a:srgbClr val=\"C0504D\"/></a:accent2><a:accent3><a:srgbClr val=\"9BBB59\"/></a:accent3><a:accent4><a:srgbClr val=\"8064A2\"/></a:accent4><a:accent5><a:srgbClr val=\"4BACC6\"/></a:accent5><a:accent6><a:srgbClr val=\"F79646\"/></a:accent6><a:hlink><a:srgbClr val=\"0000FF\"/></a:hlink><a:folHlink><a:srgbClr val=\"800080\"/></a:folHlink></a:clrScheme><a:fontScheme name=\"Office\"><a:majorFont><a:latin typeface=\"Calibri\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/><a:font script=\"Jpan\" typeface=\"ＭＳ Ｐゴシック\"/><a:font script=\"Hang\" typeface=\"맑은 고딕\"/><a:font script=\"Hans\" typeface=\"宋体\"/><a:font script=\"Hant\" typeface=\"新細明體\"/><a:font script=\"Arab\" typeface=\"Times New Roman\"/><a:font script=\"Hebr\" typeface=\"Times New Roman\"/><a:font script=\"Thai\" typeface=\"Angsana New\"/><a:font script=\"Ethi\" typeface=\"Nyala\"/><a:font script=\"Beng\" typeface=\"Vrinda\"/><a:font script=\"Gujr\" typeface=\"Shruti\"/><a:font script=\"Khmr\" typeface=\"MoolBoran\"/><a:font script=\"Knda\" typeface=\"Tunga\"/><a:font script=\"Guru\" typeface=\"Raavi\"/><a:font script=\"Cans\" typeface=\"Euphemia\"/><a:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/><a:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/><a:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/><a:font script=\"Thaa\" typeface=\"MV Boli\"/><a:font script=\"Deva\" typeface=\"Mangal\"/><a:font script=\"Telu\" typeface=\"Gautami\"/><a:font script=\"Taml\" typeface=\"Latha\"/><a:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Orya\" typeface=\"Kalinga\"/><a:font script=\"Mlym\" typeface=\"Kartika\"/><a:font script=\"Laoo\" typeface=\"DokChampa\"/><a:font script=\"Sinh\" typeface=\"Iskoola Pota\"/><a:font script=\"Mong\" typeface=\"Mongolian Baiti\"/><a:font script=\"Viet\" typeface=\"Times New Roman\"/><a:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/><a:font script=\"Geor\" typeface=\"Sylfaen\"/></a:majorFont><a:minorFont><a:latin typeface=\"Calibri\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/><a:font script=\"Jpan\" typeface=\"ＭＳ Ｐゴシック\"/><a:font script=\"Hang\" typeface=\"맑은 고딕\"/><a:font script=\"Hans\" typeface=\"宋体\"/><a:font script=\"Hant\" typeface=\"新細明體\"/><a:font script=\"Arab\" typeface=\"Arial\"/><a:font script=\"Hebr\" typeface=\"Arial\"/><a:font script=\"Thai\" typeface=\"Cordia New\"/><a:font script=\"Ethi\" typeface=\"Nyala\"/><a:font script=\"Beng\" typeface=\"Vrinda\"/><a:font script=\"Gujr\" typeface=\"Shruti\"/><a:font script=\"Khmr\" typeface=\"DaunPenh\"/><a:font script=\"Knda\" typeface=\"Tunga\"/><a:font script=\"Guru\" typeface=\"Raavi\"/><a:font script=\"Cans\" typeface=\"Euphemia\"/><a:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/><a:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/><a:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/><a:font script=\"Thaa\" typeface=\"MV Boli\"/><a:font script=\"Deva\" typeface=\"Mangal\"/><a:font script=\"Telu\" typeface=\"Gautami\"/><a:font script=\"Taml\" typeface=\"Latha\"/><a:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Orya\" typeface=\"Kalinga\"/><a:font script=\"Mlym\" typeface=\"Kartika\"/><a:font script=\"Laoo\" typeface=\"DokChampa\"/><a:font script=\"Sinh\" typeface=\"Iskoola Pota\"/><a:font script=\"Mong\" typeface=\"Mongolian Baiti\"/><a:font script=\"Viet\" typeface=\"Arial\"/><a:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/><a:font script=\"Geor\" typeface=\"Sylfaen\"/></a:minorFont></a:fontScheme><a:fmtScheme name=\"Office\"><a:fillStyleLst><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"50000\"/><a:satMod val=\"300000\"/></a:schemeClr></a:gs><a:gs pos=\"35000\"><a:schemeClr val=\"phClr\"><a:tint val=\"37000\"/><a:satMod val=\"300000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:tint val=\"15000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"16200000\" scaled=\"1\"/></a:gradFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"100000\"/><a:shade val=\"100000\"/><a:satMod val=\"130000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:tint val=\"50000\"/><a:shade val=\"100000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"16200000\" scaled=\"0\"/></a:gradFill></a:fillStyleLst><a:lnStyleLst><a:ln w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"><a:shade val=\"95000\"/><a:satMod val=\"105000\"/></a:schemeClr></a:solidFill><a:prstDash val=\"solid\"/></a:ln><a:ln w=\"25400\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:prstDash val=\"solid\"/></a:ln><a:ln w=\"38100\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:prstDash val=\"solid\"/></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"40000\" dist=\"20000\" dir=\"5400000\" rotWithShape=\"0\"><a:srgbClr val=\"000000\"><a:alpha val=\"38000\"/></a:srgbClr></a:outerShdw></a:effectLst></a:effectStyle><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"40000\" dist=\"23000\" dir=\"5400000\" rotWithShape=\"0\"><a:srgbClr val=\"000000\"><a:alpha val=\"35000\"/></a:srgbClr></a:outerShdw></a:effectLst></a:effectStyle><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"40000\" dist=\"23000\" dir=\"5400000\" rotWithShape=\"0\"><a:srgbClr val=\"000000\"><a:alpha val=\"35000\"/></a:srgbClr></a:outerShdw></a:effectLst><a:scene3d><a:camera prst=\"orthographicFront\"><a:rot lat=\"0\" lon=\"0\" rev=\"0\"/></a:camera><a:lightRig rig=\"threePt\" dir=\"t\"><a:rot lat=\"0\" lon=\"0\" rev=\"1200000\"/></a:lightRig></a:scene3d><a:sp3d><a:bevelT w=\"63500\" h=\"25400\"/></a:sp3d></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"40000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs><a:gs pos=\"40000\"><a:schemeClr val=\"phClr\"><a:tint val=\"45000\"/><a:shade val=\"99000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"20000\"/><a:satMod val=\"255000\"/></a:schemeClr></a:gs></a:gsLst><a:path path=\"circle\"><a:fillToRect l=\"50000\" t=\"-80000\" r=\"50000\" b=\"180000\"/></a:path></a:gradFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"80000\"/><a:satMod val=\"300000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"30000\"/><a:satMod val=\"200000\"/></a:schemeClr></a:gs></a:gsLst><a:path path=\"circle\"><a:fillToRect l=\"50000\" t=\"50000\" r=\"50000\" b=\"50000\"/></a:path></a:gradFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements><a:objectDefaults><a:spDef><a:spPr/><a:bodyPr/><a:lstStyle/><a:style><a:lnRef idx=\"1\"><a:schemeClr val=\"accent1\"/></a:lnRef><a:fillRef idx=\"3\"><a:schemeClr val=\"accent1\"/></a:fillRef><a:effectRef idx=\"2\"><a:schemeClr val=\"accent1\"/></a:effectRef><a:fontRef idx=\"minor\"><a:schemeClr val=\"lt1\"/></a:fontRef></a:style></a:spDef><a:lnDef><a:spPr/><a:bodyPr/><a:lstStyle/><a:style><a:lnRef idx=\"2\"><a:schemeClr val=\"accent1\"/></a:lnRef><a:fillRef idx=\"0\"><a:schemeClr val=\"accent1\"/></a:fillRef><a:effectRef idx=\"1\"><a:schemeClr val=\"accent1\"/></a:effectRef><a:fontRef idx=\"minor\"><a:schemeClr val=\"tx1\"/></a:fontRef></a:style></a:lnDef></a:objectDefaults><a:extraClrSchemeLst/></a:theme>";
+
+/* ---------- synthèses : modèles, schémas, dessin, exports Word / PowerPoint / PDF ---------- */
 const fdate=t=>{const d=new Date(t);return JOURS[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()]+" "+d.getFullYear()+" à "+fh(d)};
-function docText(h,p){
-  if(!h)return"";const L=[],acts=h.actions||[],title=h.obj||h.titre||(h.mode==="reunion"?"Compte rendu de réunion":"Note vocale");
-  L.push("# "+title,fdate(h.t)+(h.dur?" · "+h.dur+" min":"")+(h.who?" · Participants : "+h.who:""));
-  const sec=(t,a)=>{if(a&&a.length){L.push("","## "+t,...a)}};
-  if(p!=="actions")L.push("","## Résumé",h.resume||"-");
-  if(p==="complet")sec("Points clés",(h.points||[]).map(x=>"- "+x));
-  if(p!=="actions")sec("Décisions",(h.decisions||[]).map(x=>"- "+x));
-  sec("Actions",acts.map(a=>`- [${a.done?"x":" "}] ${a.summary}${a.owner?" ("+a.owner+")":""} — ${a.date.split("-").reverse().join("/")} ${a.time.replace(":"," h ")}`));
-  L.push("","Compte rendu généré avec Consigne");return L.join("\n");
+const TPLS=[
+ ["complet","Complet","Résumé, points clés, décisions, risques et actions."],
+ ["court","Court","L'essentiel : résumé, décisions, actions."],
+ ["actions","Actions","Liste à cocher avec responsable et échéance."],
+ ["exec","Synthèse exécutive","Une page pour la direction : en bref, à retenir, décisions, prochaines étapes."],
+ ["pv","Procès-verbal","Informations, points abordés, décisions numérotées, actions, validation."],
+ ["reunion","Notes de réunion","Confirmé, à vérifier, suivi personnel, à transmettre, mots-clés."],
+ ["carte","Carte mentale","Schéma des idées : points clés, décisions, actions, risques, questions."],
+ ["processus","Processus","Schéma en étapes : les actions dans l'ordre, reliées par des flèches."],
+ ["plan","Plan d'actions","Tableau par jour des actions, avec le détail en tableau."],
+ ["qr","Questions-réponses","Les questions posées et leurs réponses."],
+ ["incident","Rapport d'incident","Faits, chronologie, risques, mesures, actions correctives, suivi."],
+ ["croquis","Croquis","Votre dessin à main levée, avec des notes."]
+];
+const COL={appel:"#3f51b5",tache:"#f6bf26",rdv:"#0b8043",autre:"#2f5bd3"};
+const dmy=a=>String(a.date||"").split("-").reverse().join("/");
+const tmS=a=>{const [H,M]=String(a.time||"").split(":");return(+H||0)+" h"+(+M?" "+M:"")};
+const own=a=>a.owner||"Moi";
+const ulS=a=>(a||[]).filter(Boolean).map(x=>"- "+x);
+const mdTab=(head,rows)=>["| "+head.join(" | ")+" |","|"+head.map(()=>"---").join("|")+"|",...rows.map(r=>"| "+r.map(c=>String(c??"").replace(/\|/g,"/").replace(/\n+/g," ")).join(" | ")+" |")];
+const byDate=l=>[...l].sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));
+const STOP=new Set("avec dans pour cette comme mais sont nous vous être avoir fait faire plus très aussi alors donc ainsi leur leurs elles ils elle cela celui celle entre depuis sans sous chez même tout tous toute toutes ceux dont quand quoi encore pourrait peut faut doit après avant cela voici".split(" "));
+function kw(h){const f={};for(const w of(String(h.text||"")+" "+(h.resume||"")).toLowerCase().replace(/[^a-zàâäçéèêëîïôöùûüÿœ'\- ]/g," ").split(/\s+/)){if(w.length<5||STOP.has(w))continue;f[w]=(f[w]||0)+1}
+  return Object.entries(f).sort((a,b)=>b[1]-a[1]||b[0].length-a[0].length).slice(0,8).map(x=>x[0])}
+const docTitle=h=>h.obj||h.titre||(h.mode==="reunion"?"Compte rendu de réunion":"Note vocale");
+function genMd(h,p){
+  if(!h)return"";
+  const acts=h.actions||[],pts=h.points||[],dec=h.decisions||[],risk=h.risques||[],qs=h.questions||[],title=docTitle(h);
+  const meta=fdate(h.t)+(h.dur?" · "+h.dur+" min":"")+(h.who?" · Participants : "+h.who:"");
+  const L=[];const S=(t,a,fb)=>{if(a&&a.length)L.push("","## "+t,...a);else if(fb)L.push("","## "+t,fb)};
+  const chk=a=>`- [${a.done?"x":" "}] ${a.summary}${a.owner?" ("+a.owner+")":""} — ${dmy(a)} ${tmS(a)}`;
+  const head=["N°","Action","Responsable","Échéance","Statut"];
+  const rows=l=>l.map((a,i)=>[i+1,a.summary,own(a),dmy(a)+" "+tmS(a),a.done?"Fait":"À faire"]);
+  const sorted=byDate(acts);
+  switch(p){
+  case"court":L.push("# "+title,meta);S("Résumé",[h.resume||"-"]);S("Décisions",ulS(dec));S("Actions",acts.map(chk));break;
+  case"actions":L.push("# Actions — "+title,meta);S("Actions",acts.map(chk),"Aucune action repérée.");break;
+  case"exec":L.push("# "+title,"Synthèse exécutive · "+meta);S("En bref",[h.resume||"-"]);S("À retenir",ulS(pts.slice(0,5)));S("Décisions",ulS(dec));S("Risques et points d'attention",ulS(risk));
+    S("Prochaines étapes",sorted.length?mdTab(["Action","Responsable","Échéance"],sorted.slice(0,6).map(a=>[a.summary,own(a),dmy(a)+" "+tmS(a)])):[]);break;
+  case"pv":L.push("# Procès-verbal — "+title,meta);
+    S("Informations",mdTab(["Rubrique","Détail"],[["Date",fdate(h.t)],["Durée",h.dur?h.dur+" min":"-"],["Objet",title],["Participants",h.who||"À compléter"],["Rédaction","Consigne (transcription vocale)"]]));
+    S("Points abordés",ulS(pts.length?pts:[h.resume||"-"]));
+    S("Décisions",dec.map((d,i)=>`- D${i+1} — ${d}`),"- Aucune décision formelle.");
+    S("Actions à suivre",acts.length?mdTab(head,rows(acts)):[],"Aucune action.");
+    S("Validation",["- Rédigé par : À compléter","- Validé par : À compléter","- Date de validation : À compléter"]);break;
+  case"reunion":{L.push("# "+title,meta);
+    S("Contexte",ulS(["Objet : "+title,"Participants : "+(h.who||"À compléter"),"Date : "+fdate(h.t)+(h.dur?" ("+h.dur+" min)":"")]));
+    S("Confirmé",ulS(dec),"- Aucune décision confirmée.");
+    S("À vérifier",ulS([...qs.map(q=>q.q),...risk]),"- Rien à vérifier.");
+    S("Points abordés",ulS(pts));
+    S("Mon suivi",acts.filter(a=>!a.owner).map(chk),"- Aucune action personnelle.");
+    S("À transmettre",acts.filter(a=>a.owner).map(a=>`- ${a.owner} : ${a.summary} — ${dmy(a)} ${tmS(a)}`));
+    const k=kw(h);S("Mots-clés",k.length?[k.join(", ")]:[]);break}
+  case"carte":L.push("# Carte mentale — "+title,meta,"","{{carte}}");break;
+  case"processus":L.push("# Processus — "+title,meta,"","{{processus}}");break;
+  case"plan":L.push("# Plan d'actions — "+title,meta,"",acts.length?"{{plan}}":"Aucune action repérée.");S("Détail",acts.length?mdTab(head,rows(sorted)):[]);break;
+  case"qr":L.push("# Questions et réponses — "+title,meta);
+    if(qs.length)qs.forEach((x,i)=>L.push("","## Q"+(i+1)+". "+x.q,"R. "+(x.r||"À compléter")));else S("Questions",["Aucune question repérée dans la transcription."]);break;
+  case"incident":L.push("# Rapport d'incident — "+title,meta);
+    S("Faits",[h.resume||"À compléter"]);
+    S("Chronologie",ulS(h.chrono&&h.chrono.length?h.chrono:pts),"- À compléter : heure, fait observé");
+    S("Risques et impacts",ulS(risk),"- À compléter");
+    S("Mesures immédiates",ulS(dec),"- À compléter");
+    S("Actions correctives",acts.length?mdTab(head,rows(acts)):[],"À compléter");
+    S("Suivi et clôture",["- Responsable du suivi : À compléter","- Clôture prévue : À compléter"]);break;
+  case"croquis":L.push("# Croquis — "+title,meta,"","{{dessin}}");S("Notes",["À compléter"]);break;
+  default:L.push("# "+title,meta);S("Résumé",[h.resume||"-"]);S("Points clés",ulS(pts));S("Décisions",ulS(dec));S("Risques et points d'attention",ulS(risk));S("Actions",acts.map(chk));
+  }
+  return L.join("\n");
 }
-function renderDoc(){
-  const t=docText(curH,tpl);$("rdoc").textContent=t;
-  $("sh-wa").href="https://wa.me/?text="+encodeURIComponent(t.slice(0,3500));
-  $("sh-mail").href="mailto:?subject="+encodeURIComponent((curH&&(curH.obj||curH.titre))||"Compte rendu")+"&body="+encodeURIComponent(t.slice(0,1500));
-  $("sh-native").hidden=!navigator.share;
-  const u=curH&&curH.drive&&/^https:\/\//.test(curH.drive.url||"")?curH.drive.url:"";$("sh-link").hidden=!u;$("sh-link").dataset.u=u;
-  $("shnote").textContent=SA?"":"Dans Claude, certains boutons (e-mail, téléchargement, impression) peuvent être bloqués : utilisez alors Copier, ou la version installée.";
+const docMd=(h,p)=>h&&h.docs&&h.docs[p]!=null?h.docs[p]:genMd(h,p);
+const docText=(h,p)=>docMd(h,p).replace(/^\{\{\w+\}\}\s*$/gm,"").replace(/\n{3,}/g,"\n\n").trim()+"\n\nCompte rendu généré avec Consigne";
+const IMGK="carte|plan|processus|dessin|visuel\\d+";
+function parseMd(md){
+  const B=[];let ul=null,tb=null;
+  for(const raw of String(md).split(/\r?\n/)){
+    const l=raw.trimEnd();let m;
+    if(!l.trim()){ul=null;tb=null;continue}
+    if(m=l.match(/^(#{1,3})\s+(.*)$/)){ul=null;tb=null;B.push({t:"h"+m[1].length,x:m[2]});continue}
+    if(m=l.match(new RegExp("^\\{\\{("+IMGK+")\\}\\}$"))){ul=null;tb=null;B.push({t:"img",k:m[1]});continue}
+    if(/^\|.*\|$/.test(l.trim())){const cells=l.trim().slice(1,-1).split("|").map(c=>c.trim());
+      if(cells.every(c=>/^:?-{2,}:?$/.test(c)))continue;
+      if(!tb){tb={t:"table",head:cells,rows:[]};B.push(tb)}else tb.rows.push(cells);ul=null;continue}
+    if(m=l.match(/^[-*]\s+(?:\[( |x|X)\]\s+)?(.*)$/)){tb=null;if(!ul){ul={t:"ul",items:[]};B.push(ul)}ul.items.push({x:m[2],c:m[1]==null?null:m[1]!==" "});continue}
+    ul=null;tb=null;B.push({t:"p",x:l});
+  }
+  return B;
 }
+
+/* ---- schémas dessinés sur canvas (aperçu + exports) ---- */
+const FONT='Figtree,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+function mkC(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.textBaseline="top";return[c,x]}
+function wrapL(x,t,mw,ml){const L=[];let cur="";
+  for(let w of String(t).split(/\s+/).filter(Boolean)){
+    while(x.measureText(w).width>mw){let i=w.length-1;while(i>1&&x.measureText(w.slice(0,i)).width>mw)i--;if(cur){L.push(cur);cur=""}L.push(w.slice(0,i));w=w.slice(i)}
+    const n=cur?cur+" "+w:w;if(x.measureText(n).width<=mw)cur=n;else{L.push(cur);cur=w}}
+  if(cur)L.push(cur);if(!L.length)L.push("");
+  if(L.length>ml){L.length=ml;let s=L[ml-1];while(s&&x.measureText(s+"…").width>mw)s=s.slice(0,-1);L[ml-1]=s.trimEnd()+"…"}
+  return L}
+function rrect(x,px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath()}
+function drawMap(h){
+  const title=docTitle(h);
+  let BR=[["Points clés",h.points,"#2f5bd3"],["Décisions",h.decisions,"#0b8043"],["Actions",(h.actions||[]).map(a=>a.summary),"#6a4fb3"],["Risques",h.risques,"#d8432f"],["Questions",(h.questions||[]).map(q=>q.q),"#b8860b"]].map(([n,l,c])=>({n,l:(l||[]).filter(Boolean),c})).filter(b=>b.l.length);
+  if(!BR.length&&h.resume)BR=[{n:"Résumé",l:h.resume.split(/(?<=[.!?])\s+/).filter(s=>s.length>3).slice(0,5),c:"#2f5bd3"}];
+  const MAXL=5,LH=64,W=1560,CX=W/2,sides=[[],[]];BR.forEach((b,i)=>sides[i%2].push(b));
+  const nl=b=>Math.min(b.l.length,MAXL)+(b.l.length>MAXL?1:0),blockH=b=>Math.max(LH,nl(b)*(LH+10)-10);
+  const sideH=s=>s.reduce((a,b)=>a+blockH(b),0)+Math.max(0,s.length-1)*36;
+  const H=Math.max(560,Math.max(sideH(sides[0]),sideH(sides[1]))+120),[c,x]=mkC(W,H),cy=H/2;
+  const line=(x1,y1,x2,y2,col,lw)=>{const mx=(x1+x2)/2;x.strokeStyle=col;x.lineWidth=lw;x.beginPath();x.moveTo(x1,y1);x.bezierCurveTo(mx,y1,mx,y2,x2,y2);x.stroke()};
+  const nodes=[];
+  sides.forEach((s,si)=>{const dir=si===0?1:-1;let y=(H-sideH(s))/2;
+    for(const b of s){const bh=blockH(b),by=y+bh/2,bx=CX+dir*190,bw=170;
+      line(CX+dir*150,cy,dir>0?bx:bx-bw,by,b.c,5);
+      const lv=b.l.slice(0,MAXL).map(t=>({t,i:0}));if(b.l.length>MAXL)lv.push({t:"+ "+(b.l.length-MAXL)+" autres",m:1});
+      const tot=lv.length*(LH+10)-10;let ly=by-tot/2;
+      for(const l of lv){const lx=CX+dir*410-(dir<0?340:0);line(dir>0?bx+bw:bx-bw,by,dir>0?lx:lx+340,ly+LH/2,b.c,3);nodes.push({k:"l",x:lx,y:ly,w:340,h:LH,c:b.c,t:l.t,m:l.m});ly+=LH+10}
+      nodes.push({k:"b",x:dir>0?bx:bx-bw,y:by-30,w:bw,h:60,c:b.c,t:b.n+" ("+b.l.length+")"});y+=bh+36}});
+  for(const n of nodes){
+    if(n.k==="b"){x.fillStyle=n.c;rrect(x,n.x,n.y,n.w,n.h,16);x.fill();x.font="700 23px "+FONT;x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";x.fillText(n.t,n.x+n.w/2,n.y+n.h/2+1,n.w-16)}
+    else{x.fillStyle=n.m?"#f3f5f9":n.c+"1c";rrect(x,n.x,n.y,n.w,n.h,14);x.fill();x.strokeStyle=n.m?"#c9ced8":n.c;x.lineWidth=2.5;x.stroke();
+      x.font=(n.m?"italic 500 ":"500 ")+"21px "+FONT;x.fillStyle=n.m?"#5d6270":"#1d1f23";x.textAlign="left";x.textBaseline="top";
+      const L=wrapL(x,n.t,n.w-26,2),th=L.length*26;L.forEach((s,i)=>x.fillText(s,n.x+13,n.y+(n.h-th)/2+i*26+2))}}
+  x.fillStyle="#2f5bd3";rrect(x,CX-150,cy-68,300,136,26);x.fill();x.font="700 28px "+FONT;x.fillStyle="#fff";x.textAlign="center";x.textBaseline="top";
+  const CL=wrapL(x,title,260,3);CL.forEach((s,i)=>x.fillText(s,CX,cy-CL.length*17+i*34,270));
+  return c;
+}
+function drawPlan(h){
+  const A=byDate(h.actions||[]),days=[...new Set(A.map(a=>a.date))];if(!A.length)return null;
+  const PER=4,CW=270,G=20,PAD=30,W=PAD*2+PER*CW+(PER-1)*G,[tmp,t]=mkC(10,10);t.font="500 21px "+FONT;
+  const card=a=>{const L=wrapL(t,(a.done?"✓ ":"")+a.summary,CW-34,3);return{a,L,h:14+28+L.length*27+(a.owner?26:0)+12}};
+  const rows=[];for(let i=0;i<days.length;i+=PER)rows.push(days.slice(i,i+PER).map(d=>A.filter(a=>a.date===d).map(card)));
+  const rh=r=>56+Math.max(...r.map(col=>col.reduce((s,c)=>s+c.h+14,0)))+20;
+  const H=PAD+rows.reduce((s,r)=>s+rh(r),0)+60,[c,x]=mkC(W,H);
+  let y=PAD;
+  rows.forEach((r,ri)=>{r.forEach((col,ci)=>{const d=new Date(col[0].a.date+"T00:00:00"),cx=PAD+ci*(CW+G);
+    x.fillStyle="#e3ebff";rrect(x,cx,y,CW,46,12);x.fill();x.fillStyle="#2f5bd3";x.font="700 22px "+FONT;x.textAlign="left";x.textBaseline="middle";x.fillText(JC[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()],cx+14,y+24,CW-24);
+    let cyy=y+60;for(const k of col){const a=k.a,tc=COL[a.type]||COL.autre;
+      x.globalAlpha=a.done?.55:1;x.fillStyle="#fff";rrect(x,cx,cyy,CW,k.h,12);x.fill();x.strokeStyle="#d5dae4";x.lineWidth=2;x.stroke();
+      x.fillStyle=tc;rrect(x,cx,cyy,10,k.h,5);x.fill();
+      x.textBaseline="top";x.fillStyle="#1d1f23";x.font="700 21px "+FONT;x.fillText(tmS(a),cx+24,cyy+12);
+      x.fillStyle=tc;x.font="700 17px "+FONT;x.textAlign="right";x.fillText((TYPES[a.type]||TYPES.autre)[0].toUpperCase(),cx+CW-14,cyy+15);x.textAlign="left";
+      x.fillStyle="#1d1f23";x.font="500 21px "+FONT;k.L.forEach((s,i)=>x.fillText(s,cx+24,cyy+42+i*27));
+      if(a.owner){x.fillStyle="#5d6270";x.font="500 18px "+FONT;x.fillText("Resp. "+a.owner,cx+24,cyy+42+k.L.length*27+2)}
+      x.globalAlpha=1;cyy+=k.h+14}});y+=rh(r)});
+  [["appel","Appel"],["tache","Tâche"],["rdv","Rendez-vous"]].forEach(([k,n],i)=>{x.fillStyle=COL[k];rrect(x,PAD+i*200,H-46,22,22,5);x.fill();x.fillStyle="#5d6270";x.font="500 19px "+FONT;x.textBaseline="middle";x.fillText(n,PAD+i*200+32,H-35)});
+  return c;
+}
+function drawProc(h){
+  const A=byDate(h.actions||[]);
+  return drawSteps((A.length?A.map(a=>({t:a.summary,s:dmy(a)+" · "+tmS(a)+(a.owner?" · "+a.owner:""),c:COL[a.type]||COL.autre})):(h.points||[]).map(t=>({t,s:"",c:COL.autre}))).slice(0,9));
+}
+function drawSteps(S){
+  if(!S.length)return null;
+  const PER=3,BW=340,BH=160,GX=70,GY=70,PAD=40,W=PAD*2+PER*BW+(PER-1)*GX,R=Math.ceil(S.length/PER),H=PAD*2+R*BH+(R-1)*GY,[c,x]=mkC(W,H);
+  const pos=i=>{const r=Math.floor(i/PER),k=i%PER,col=r%2?PER-1-k:k;return[PAD+col*(BW+GX),PAD+r*(BH+GY)]};
+  const arrow=(x1,y1,x2,y2)=>{x.strokeStyle="#5d6270";x.fillStyle="#5d6270";x.lineWidth=5;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();const a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-18*Math.cos(a-.45),y2-18*Math.sin(a-.45));x.lineTo(x2-18*Math.cos(a+.45),y2-18*Math.sin(a+.45));x.closePath();x.fill()};
+  for(let i=0;i<S.length-1;i++){const[a,b]=pos(i),[a2,b2]=pos(i+1);
+    if(b===b2){const dir=a2>a?1:-1;arrow(dir>0?a+BW+6:a-6,b+BH/2,dir>0?a2-6:a2+BW+6,b2+BH/2)}else arrow(a+BW/2,b+BH+6,a2+BW/2,b2-6)}
+  S.forEach((s,i)=>{const[px,py]=pos(i);x.fillStyle="#fff";rrect(x,px,py,BW,BH,16);x.fill();x.fillStyle=s.c+"18";x.fill();x.strokeStyle=s.c;x.lineWidth=4;rrect(x,px,py,BW,BH,16);x.stroke();
+    x.fillStyle=s.c;x.beginPath();x.arc(px+34,py+34,22,0,7);x.fill();x.fillStyle=s.c===COL.tache?"#2b2200":"#fff";x.font="700 24px "+FONT;x.textAlign="center";x.textBaseline="middle";x.fillText(String(i+1),px+34,py+35);
+    x.textAlign="left";x.textBaseline="top";x.fillStyle="#1d1f23";x.font="700 22px "+FONT;const L=wrapL(x,s.t,BW-100,3);L.forEach((l,j)=>x.fillText(l,px+70,py+16+j*28));
+    if(s.s){x.fillStyle="#5d6270";x.font="500 18px "+FONT;x.fillText(s.s,px+20,py+BH-34,BW-36)}});
+  return c;
+}
+/* dessin à main levée : traits [{c,w,p:[[x,y]…]}] sur 1200 x 800 */
+function paintStrokes(x,st){for(const s of st){x.strokeStyle=s.c;x.fillStyle=s.c;x.lineWidth=s.w;x.lineCap="round";x.lineJoin="round";const p=s.p;
+  if(p.length===1){x.beginPath();x.arc(p[0][0],p[0][1],s.w/2,0,7);x.fill();continue}
+  x.beginPath();x.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length-1;i++){x.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2)}x.lineTo(p[p.length-1][0],p[p.length-1][1]);x.stroke()}}
+function drawDessin(h){const st=h.dessin&&h.dessin.strokes;if(!st||!st.length)return null;const[c,x]=mkC(1200,800);paintStrokes(x,st);return c}
+const dcache={},IMGS={};
+const vkey=(h,id)=>h.t+":"+id;
+const b64u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+function diag(kind,h){
+  if(kind.startsWith("visuel")){const v=(h.visuels||[])[+kind.slice(6)-1],url=v&&IMGS[vkey(h,v.id)];if(!url)return null;
+    const key="v|"+vkey(h,v.id)+"|"+url.length;if(key in dcache)return dcache[key];
+    const jpg=b64u8(url.split(",")[1]);return dcache[key]={w:v.w,h:v.h,bytes:jpg,ext:"jpeg",jpg,url}}
+  const key=kind+"|"+h.t+"|"+JSON.stringify([h.obj,h.titre,h.resume,h.points,h.decisions,h.risques,h.questions,(h.actions||[]).map(a=>[a.summary,a.date,a.time,a.owner,a.type,a.done]),h.dessin&&h.dessin.strokes&&h.dessin.strokes.length,h.dessin&&h.dessin.strokes&&h.dessin.strokes.reduce((s,k)=>s+k.p.length,0)]);
+  if(key in dcache)return dcache[key];
+  if(Object.keys(dcache).length>8)for(const k in dcache)delete dcache[k];
+  const c=({carte:drawMap,plan:drawPlan,processus:drawProc,dessin:drawDessin})[kind](h);
+  if(!c)return dcache[key]=null;
+  const png=b64u8(c.toDataURL("image/png").split(",")[1]);
+  return dcache[key]={w:c.width,h:c.height,bytes:png,ext:"png",jpg:b64u8(c.toDataURL("image/jpeg",.93).split(",")[1]),url:c.toDataURL("image/png")};
+}
+const IMGN={carte:"Carte mentale",plan:"Plan d'actions",processus:"Processus",dessin:"Dessin"};
+const imgName=(k,h)=>{if(IMGN[k])return IMGN[k];const v=h&&(h.visuels||[])[+k.slice(6)-1];return v&&v.nom||"Image"};
+function mdHtml(md,h){
+  let o="";for(const b of parseMd(md)){switch(b.t){
+    case"h1":o+=`<h4 class="t">${esc(b.x)}</h4>`;break;
+    case"h2":case"h3":o+=`<h5>${esc(b.x)}</h5>`;break;
+    case"p":o+=`<p>${esc(b.x)}</p>`;break;
+    case"ul":o+="<ul>"+b.items.map(i=>`<li${i.c!=null?' class="ck"':""}>${i.c!=null?(i.c?"☑ ":"☐ "):""}${esc(i.x)}</li>`).join("")+"</ul>";break;
+    case"table":o+=`<div class="tw"><table><thead><tr>${b.head.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r=>`<tr>${b.head.map((_,i)=>`<td>${esc(r[i]??"")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;break;
+    case"img":{const d=diag(b.k,h);o+=d?`<img alt="${esc(imgName(b.k,h))}" src="${d.url}">`:`<p class="mute">${b.k==="dessin"?"Aucun dessin pour l'instant : touchez « Dessiner ».":b.k.startsWith("visuel")?"Image introuvable ou en cours de chargement.":"Rien à représenter dans ce schéma pour l'instant."}</p>`}}}
+  return o;
+}
+
+/* ---- fichiers : zip minimal, Word, PowerPoint, PDF ---- */
+const u8=s=>new TextEncoder().encode(s);
+const X=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipStore(files,type){
+  const parts=[],cd=[],dt=new Date(),dT=(dt.getHours()<<11)|(dt.getMinutes()<<5)|(dt.getSeconds()>>1),dD=((dt.getFullYear()-1980)<<9)|((dt.getMonth()+1)<<5)|dt.getDate();let off=0;
+  for(const f of files){const nm=u8(f.name),d=typeof f.data==="string"?u8(f.data):f.data,crc=crc32(d);
+    const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(10,dT,true);lh.setUint16(12,dD,true);lh.setUint32(14,crc,true);lh.setUint32(18,d.length,true);lh.setUint32(22,d.length,true);lh.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(lh.buffer),nm,d);
+    const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(12,dT,true);ch.setUint16(14,dD,true);ch.setUint32(16,crc,true);ch.setUint32(20,d.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    cd.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+d.length}
+  const cds=cd.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cds,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type});
+}
+const XH='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+const NS_R="http://schemas.openxmlformats.org/officeDocument/2006/relationships",NS_PR="http://schemas.openxmlformats.org/package/2006/relationships";
+const rel=(id,type,target)=>`<Relationship Id="${id}" Type="${NS_R}/${type}" Target="${target}"/>`;
+const colW=(head,rows,tot)=>{const lens=head.map((_,i)=>Math.max(4,Math.min(40,Math.max(String(head[i]).length,...rows.map(r=>String(r[i]??"").length)))));const s=lens.reduce((a,c)=>a+c,0);return lens.map(l=>Math.round(tot*l/s))};
+/* ----- Word (.docx) ----- */
+function makeDocx(h,p){
+  const B=parseMd(docMd(h,p)),imgs=[],title=docTitle(h);
+  const dg=B.filter(b=>b.t==="img").map(b=>diag(b.k,h));const wide=dg.some(d=>d&&d.w/d.h>1.25);
+  const PW=wide?16838:11906,PH=wide?11906:16838,M=1134,TW=PW-2*M;
+  const run=(t,o={})=>`<w:r><w:rPr>${o.b?"<w:b/>":""}${o.c?`<w:color w:val="${o.c}"/>`:""}${o.sz?`<w:sz w:val="${o.sz}"/>`:""}</w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;
+  const para=(inner,st,ppr="")=>`<w:p><w:pPr>${st?`<w:pStyle w:val="${st}"/>`:""}${ppr}</w:pPr>${inner}</w:p>`;
+  let o="",afterTitle=false;
+  for(const b of B){
+    if(b.t==="h1"){o+=para(run(b.x),"Title");afterTitle=true;continue}
+    if(b.t==="p"){o+=para(run(b.x),afterTitle?"Subtitle":"");afterTitle=false;continue}
+    afterTitle=false;
+    if(b.t==="h2"||b.t==="h3")o+=para(run(b.x),b.t==="h2"?"Heading1":"Heading2");
+    else if(b.t==="ul")for(const i of b.items)o+=para(`<w:r><w:t>${i.c==null?"•":i.c?"☑":"☐"}</w:t></w:r><w:r><w:tab/></w:r>${run(i.x)}`,"",'<w:spacing w:after="50"/><w:ind w:left="400" w:hanging="400"/>');
+    else if(b.t==="table"){const cw=colW(b.head,b.rows,TW);
+      const cell=(t,i,hd)=>`<w:tc><w:tcPr><w:tcW w:w="${cw[i]}" w:type="dxa"/>${hd?'<w:shd w:val="clear" w:color="auto" w:fill="E3EBFF"/>':""}</w:tcPr><w:p><w:pPr><w:spacing w:after="0"/></w:pPr>${run(t,{b:hd,sz:20})}</w:p></w:tc>`;
+      o+=`<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/><w:tblBorders>${["top","left","bottom","right","insideH","insideV"].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="C9CED8"/>`).join("")}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cw.map(w=>`<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>`
+        +`<w:tr><w:trPr><w:tblHeader/></w:trPr>${b.head.map((t,i)=>cell(t,i,1)).join("")}</w:tr>`+b.rows.map(r=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${b.head.map((_,i)=>cell(r[i]??"",i,0)).join("")}</w:tr>`).join("")+"</w:tbl>"+para("","",'<w:spacing w:after="80"/>')}
+    else if(b.t==="img"){const d=diag(b.k,h);if(!d){o+=para(run(b.k==="dessin"?"(Aucun dessin)":"(Schéma vide)",{c:"5D6270"}));continue}
+      const idx=imgs.push(d);let wE=Math.round(TW*635),hE=Math.round(wE*d.h/d.w);const maxH=Math.round((PH-2*M)*635*.9);if(hE>maxH){wE=Math.round(wE*maxH/hE);hE=maxH}
+      o+=para(`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${wE}" cy="${hE}"/><wp:docPr id="${idx}" name="Schéma ${idx}" descr="${X(imgName(b.k,h))}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${idx}" name="schema${idx}.${d.ext}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg${idx}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${wE}" cy="${hE}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`,"",'<w:spacing w:after="120"/>')}
+  }
+  o+=para(run("Généré avec Consigne",{c:"8A90A0",sz:18}),"",'<w:spacing w:before="240"/>');
+  const doc=XH+`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="${NS_R}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${o}<w:sectPr><w:pgSz w:w="${PW}" w:h="${PH}"${wide?' w:orient="landscape"':""}/><w:pgMar w:top="${M}" w:right="${M}" w:bottom="${M}" w:left="${M}" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const st=(id,name,ppr,rpr,extra="")=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/>${extra}<w:qFormat/><w:pPr>${ppr}</w:pPr><w:rPr>${rpr}</w:rPr></w:style>`;
+  const styles=XH+`<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="fr-FR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>`
+   +st("Title","Title",'<w:keepNext/><w:spacing w:after="60"/>','<w:b/><w:color w:val="1D1F23"/><w:sz w:val="40"/><w:szCs w:val="40"/>')
+   +st("Subtitle","Subtitle",'<w:spacing w:after="200"/>','<w:color w:val="5D6270"/><w:sz w:val="22"/>')
+   +st("Heading1","heading 1",'<w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="2" w:color="2F5BD3"/></w:pBdr><w:spacing w:before="320" w:after="100"/><w:outlineLvl w:val="0"/>','<w:b/><w:color w:val="2F5BD3"/><w:sz w:val="28"/><w:szCs w:val="28"/>')
+   +st("Heading2","heading 2",'<w:keepNext/><w:spacing w:before="200" w:after="60"/><w:outlineLvl w:val="1"/>','<w:b/><w:color w:val="1D1F23"/><w:sz w:val="24"/><w:szCs w:val="24"/>')+"</w:styles>";
+  const ct=XH+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`;
+  const files=[{name:"[Content_Types].xml",data:ct},{name:"_rels/.rels",data:XH+`<Relationships xmlns="${NS_PR}">${rel("rId1","officeDocument","word/document.xml")}</Relationships>`},
+    {name:"word/document.xml",data:doc},{name:"word/styles.xml",data:styles},
+    {name:"word/_rels/document.xml.rels",data:XH+`<Relationships xmlns="${NS_PR}">${rel("rIdSt","styles","styles.xml")}${imgs.map((d,i)=>rel("rIdImg"+(i+1),"image",`media/schema${i+1}.${d.ext}`)).join("")}</Relationships>`},
+    ...imgs.map((d,i)=>({name:`word/media/schema${i+1}.${d.ext}`,data:d.bytes}))];
+  return zipStore(files,"application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+}
+/* ----- PowerPoint (.pptx) ----- */
+function makePptx(h,p){
+  const B=parseMd(docMd(h,p));let deck=docTitle(h),meta="";const secs=[];let cur=null;
+  for(let i=0;i<B.length;i++){const b=B[i];
+    if(b.t==="h1"){deck=b.x;if(B[i+1]&&B[i+1].t==="p"){meta=B[i+1].x;i++}continue}
+    if(b.t==="h2"||b.t==="h3"){cur={title:b.x,blocks:[]};secs.push(cur);continue}
+    if(!cur){cur={title:deck,blocks:[]};secs.push(cur)}cur.blocks.push(b)}
+  const E=n=>Math.round(n*914400),SW=12192000,SH=6858000,slides=[];
+  const rp=o=>`<a:rPr lang="fr-FR" sz="${Math.round(o.sz*100)}"${o.b?' b="1"':""} dirty="0"><a:solidFill><a:srgbClr val="${o.c||"1D1F23"}"/></a:solidFill><a:latin typeface="Calibri"/><a:cs typeface="Calibri"/></a:rPr>`;
+  const tp=(t,o)=>`<a:p><a:pPr${o.bul?' marL="342900" indent="-342900"':""}${o.al?` algn="${o.al}"`:""}>${o.sp?`<a:spcBef><a:spcPts val="${o.sp*100}"/></a:spcBef>`:""}${o.bul?`<a:buFont typeface="Arial"/><a:buChar char="${o.bul}"/>`:"<a:buNone/>"}</a:pPr><a:r>${rp(o)}<a:t>${X(t)}</a:t></a:r></a:p>`;
+  const xf=(x,y,w,hh)=>`<a:xfrm><a:off x="${Math.round(x)}" y="${Math.round(y)}"/><a:ext cx="${Math.round(w)}" cy="${Math.round(hh)}"/></a:xfrm>`;
+  const tbx=(id,x,y,w,hh,paras,anchor)=>`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Texte ${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr>${xf(x,y,w,hh)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="91440" tIns="45720" rIns="91440" bIns="45720" rtlCol="0" anchor="${anchor||"t"}"><a:normAutofit/></a:bodyPr><a:lstStyle/>${paras}</p:txBody></p:sp>`;
+  const rct=(id,x,y,w,hh,fill)=>`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Forme ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>${xf(x,y,w,hh)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${fill}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/><a:p><a:endParaRPr lang="fr-FR"/></a:p></p:txBody></p:sp>`;
+  const head=(t,n,N)=>rct(2,E(.6),E(1.32),E(1.2),E(.06),"2F5BD3")+tbx(3,E(.5),E(.35),E(12.3),E(.95),tp(t,{sz:30,b:1}),"ctr")+tbx(4,E(.5),E(7.05),E(9),E(.35),tp("Consigne · "+deck,{sz:10,c:"8A90A0"}),"ctr")+tbx(5,E(11.3),E(7.05),E(1.55),E(.35),tp(n+" / "+N,{sz:10,c:"8A90A0",al:"r"}),"ctr");
+  const lines=s=>Math.max(1,Math.ceil(String(s).length/78));
+  slides.push((n,N)=>({sp:rct(2,0,0,SW,SH,"1D1F23")+rct(3,0,0,E(.3),SH,"2F5BD3")+tbx(4,E(.9),E(2.3),E(11.4),E(2),tp(deck,{sz:40,b:1,c:"FFFFFF"}),"b")+tbx(5,E(.9),E(4.4),E(11.4),E(1.2),tp(meta,{sz:18,c:"C9D6FF"}),"t")+tbx(6,E(.9),E(6.6),E(6),E(.4),tp("Consigne",{sz:12,c:"8FB0FF"}),"ctr"),imgs:[]}));
+  for(const s of secs){
+    let acc=[],cnt=0,part=0;
+    const flush=()=>{if(!acc.length)return;const items=acc,sz=items.reduce((a,i)=>a+lines(i.x),0)>9?18:20,t=s.title+(part++?" (suite)":"");acc=[];cnt=0;
+      slides.push((n,N)=>({sp:head(t,n,N)+tbx(10,E(.6),E(1.6),E(12.1),E(5.3),items.map(i=>tp((i.c==null?"":i.c?"☑ ":"☐ ")+i.x,{sz,bul:i.bul===false||i.c!=null?null:"•",sp:8})).join(""),"t"),imgs:[]}))};
+    for(const b of s.blocks){
+      if(b.t==="p"){const l=lines(b.x);if(cnt+l>9)flush();acc.push({x:b.x,bul:false});cnt+=l}
+      else if(b.t==="ul")for(const i of b.items){const l=lines(i.x);if(cnt+l>9)flush();acc.push(i);cnt+=l}
+      else if(b.t==="table"){flush();
+        for(let r=0;r<Math.max(1,b.rows.length);r+=7){const rows=b.rows.slice(r,r+7),t=s.title+(r?" (suite)":"");
+          slides.push((n,N)=>{const tw=E(12.1),cw=colW(b.head,b.rows,tw),rh=E(.55),ln=(c,x2)=>`<a:${c} w="9525"><a:solidFill><a:srgbClr val="C9CED8"/></a:solidFill></a:${c}>`;
+            const tc=(t2,i,hd)=>`<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r>${rp({sz:hd?15:14,b:hd})}<a:t>${X(t2)}</a:t></a:r></a:p></a:txBody><a:tcPr marL="91440" marR="91440" marT="45720" marB="45720" anchor="ctr">${["lnL","lnR","lnT","lnB"].map(c=>ln(c)).join("")}<a:solidFill><a:srgbClr val="${hd?"E3EBFF":"FFFFFF"}"/></a:solidFill></a:tcPr></a:tc>`;
+            const tbl=`<a:tbl><a:tblPr firstRow="1"/><a:tblGrid>${cw.map(w=>`<a:gridCol w="${w}"/>`).join("")}</a:tblGrid><a:tr h="${rh}">${b.head.map((t2,i)=>tc(t2,i,1)).join("")}</a:tr>${rows.map(rw=>`<a:tr h="${rh}">${b.head.map((_,i)=>tc(rw[i]??"",i,0)).join("")}</a:tr>`).join("")}</a:tbl>`;
+            return{sp:head(t,n,N)+`<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="10" name="Tableau"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${E(.6)}" y="${E(1.65)}"/><a:ext cx="${tw}" cy="${rh*(rows.length+1)}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table">${tbl}</a:graphicData></a:graphic></p:graphicFrame>`,imgs:[]}})}}
+      else if(b.t==="img"){flush();const d=diag(b.k,h);if(!d)continue;
+        slides.push((n,N)=>{const bw=E(12.1),bh=E(5.2),sc=Math.min(bw/d.w,bh/d.h),w=d.w*sc,hh=d.h*sc,x=E(.6)+(bw-w)/2,y=E(1.6)+(bh-hh)/2;
+          return{sp:head(s.title===deck?imgName(b.k,h):s.title,n,N)+`<p:pic><p:nvPicPr><p:cNvPr id="10" name="Schéma" descr="${X(imgName(b.k,h))}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${xf(x,y,w,hh)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`,imgs:[d]}})}
+    }
+    flush();
+  }
+  const N=slides.length,SP='xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="'+NS_R+'" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
+  const files=[],ctSl=[];
+  slides.forEach((fn,i)=>{const s=fn(i+1,N);
+    files.push({name:`ppt/slides/slide${i+1}.xml`,data:XH+`<p:sld ${SP}><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>${s.sp}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`});
+    files.push({name:`ppt/slides/_rels/slide${i+1}.xml.rels`,data:XH+`<Relationships xmlns="${NS_PR}">${rel("rId1","slideLayout","../slideLayouts/slideLayout1.xml")}${s.imgs.map((d,j)=>rel("rId"+(j+2),"image",`../media/img${i+1}_${j+1}.${d.ext}`)).join("")}</Relationships>`});
+    s.imgs.forEach((d,j)=>files.push({name:`ppt/media/img${i+1}_${j+1}.${d.ext}`,data:d.bytes}));
+    ctSl.push(`<Override PartName="/ppt/slides/slide${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`)});
+  const O="application/vnd.openxmlformats-officedocument";
+  files.unshift({name:"[Content_Types].xml",data:XH+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/ppt/presentation.xml" ContentType="${O}.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="${O}.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="${O}.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="${O}.theme+xml"/>${ctSl.join("")}</Types>`},
+    {name:"_rels/.rels",data:XH+`<Relationships xmlns="${NS_PR}">${rel("rId1","officeDocument","ppt/presentation.xml")}</Relationships>`},
+    {name:"ppt/presentation.xml",data:XH+`<p:presentation ${SP} saveSubsetFonts="1"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>${slides.map((_,i)=>`<p:sldId id="${256+i}" r:id="rId${i+3}"/>`).join("")}</p:sldIdLst><p:sldSz cx="${SW}" cy="${SH}"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>`},
+    {name:"ppt/_rels/presentation.xml.rels",data:XH+`<Relationships xmlns="${NS_PR}">${rel("rId1","slideMaster","slideMasters/slideMaster1.xml")}${rel("rId2","theme","theme/theme1.xml")}${slides.map((_,i)=>rel("rId"+(i+3),"slide",`slides/slide${i+1}.xml`)).join("")}</Relationships>`},
+    {name:"ppt/slideMasters/slideMaster1.xml",data:XH+PPT_MASTER},
+    {name:"ppt/slideMasters/_rels/slideMaster1.xml.rels",data:XH+`<Relationships xmlns="${NS_PR}">${rel("rId1","slideLayout","../slideLayouts/slideLayout1.xml")}${rel("rId2","theme","../theme/theme1.xml")}</Relationships>`},
+    {name:"ppt/slideLayouts/slideLayout1.xml",data:XH+PPT_LAYOUT},
+    {name:"ppt/slideLayouts/_rels/slideLayout1.xml.rels",data:XH+`<Relationships xmlns="${NS_PR}">${rel("rId1","slideMaster","../slideMasters/slideMaster1.xml")}</Relationships>`},
+    {name:"ppt/theme/theme1.xml",data:XH+PPT_THEME});
+  return zipStore(files,O+".presentationml.presentation");
+}
+/* ----- PDF ----- */
+const W1252={"€":128,"‚":130,"ƒ":131,"„":132,"…":133,"†":134,"‡":135,"ˆ":136,"‰":137,"Š":138,"‹":139,"Œ":140,"Ž":142,"‘":145,"’":146,"“":147,"”":148,"•":149,"–":150,"—":151,"˜":152,"™":153,"š":154,"›":155,"œ":156,"ž":158,"Ÿ":159};
+function toWin(s){const o=[];for(const ch of String(s).replace(/☐/g,"[ ]").replace(/☑/g,"[x]").replace(/→/g,"->").replace(/[\t   ]/g," ")){const c=ch.codePointAt(0);
+  if(c>=32&&c<127||c>=160&&c<256)o.push(c);else if(W1252[ch])o.push(W1252[ch]);else if(c>=32)o.push(63)}return o}
+function makePdf(h,p){
+  const B=parseMd(docMd(h,p)),title=docTitle(h),dg=B.filter(b=>b.t==="img").map(b=>diag(b.k,h));
+  const wide=dg.some(d=>d&&d.w/d.h>1.25),PWd=wide?842:595,PHt=wide?595:842,M=46,CW=PWd-2*M,pages=[],used=[];let ops,y;
+  const newPage=()=>{ops=[];pages.push(ops);y=PHt-M};newPage();
+  const col=hx=>{const n=parseInt(hx,16);return[n>>16&255,n>>8&255,n&255].map(v=>(v/255).toFixed(3)).join(" ")};
+  const hexs=s=>"<"+toWin(s).map(c=>c.toString(16).padStart(2,"0")).join("")+">";
+  const tw=(s,z,b)=>toWin(s).reduce((a,c)=>a+((b?HB:HW)[c-32]||0),0)*z/1000;
+  const f2=n=>n.toFixed(2);
+  const T=(x,yy,s,z,b,c)=>ops.push(`BT /F${b?2:1} ${z} Tf ${col(c||"1D1F23")} rg ${f2(x)} ${f2(yy)} Td ${hexs(s)} Tj ET`);
+  const R=(x,yy,w,hh,c)=>ops.push(`${col(c)} rg ${f2(x)} ${f2(yy)} ${f2(w)} ${f2(hh)} re f`);
+  const Ln=(x1,y1,x2,y2,c)=>ops.push(`${col(c)} RG 0.6 w ${f2(x1)} ${f2(y1)} m ${f2(x2)} ${f2(y2)} l S`);
+  const wrap=(s,z,b,mw)=>{const out=[];let cur="";for(let w of String(s).split(/\s+/).filter(Boolean)){
+    while(tw(w,z,b)>mw){let i=w.length-1;while(i>1&&tw(w.slice(0,i),z,b)>mw)i--;if(cur){out.push(cur);cur=""}out.push(w.slice(0,i));w=w.slice(i)}
+    const n=cur?cur+" "+w:w;if(tw(n,z,b)<=mw)cur=n;else{out.push(cur);cur=w}}
+    if(cur)out.push(cur);return out.length?out:[""]};
+  const ensure=hh=>{if(y-hh<M+14)newPage()};
+  let afterTitle=false;
+  for(const b of B){
+    if(b.t==="h1"){const L=wrap(b.x,21,1,CW);ensure(L.length*26+10);for(const l of L){y-=24;T(M,y,l,21,1);y-=3}afterTitle=true;continue}
+    if(b.t==="p"&&afterTitle){afterTitle=false;for(const l of wrap(b.x,10,0,CW)){y-=13;T(M,y,l,10,0,"5D6270")}y-=8;Ln(M,y,M+CW,y,"2F5BD3");y-=6;continue}
+    afterTitle=false;
+    if(b.t==="h2"||b.t==="h3"){ensure(46);y-=12;R(M,y-15,3.5,18,"2F5BD3");T(M+10,y-11,b.x,b.t==="h2"?13.5:12,1);y-=24}
+    else if(b.t==="p"){for(const l of wrap(b.x,10.5,0,CW)){ensure(16);y-=14.5;T(M,y,l,10.5,0)}y-=4}
+    else if(b.t==="ul"){for(const i of b.items){const L=wrap(i.x,10.5,0,CW-22);ensure(16);
+      L.forEach((l,k)=>{if(k)ensure(16);y-=14.5;if(!k)T(M+4,y,i.c==null?"•":i.c?"[x]":"[ ]",10.5,0,"2F5BD3");T(M+22,y,l,10.5,0)});y-=3}y-=3}
+    else if(b.t==="table"){const cw=colW(b.head,b.rows,CW),Z=9.5,LH=12.5;
+      const row=(cells,hd)=>{const cl=cells.map((t,i)=>wrap(t,Z,hd,cw[i]-10)),n=Math.max(...cl.map(a=>a.length)),rh=n*LH+8;
+        if(y-rh<M+14){newPage();if(!hd)row(b.head,1)}
+        R(M,y-rh,CW,rh,hd?"E3EBFF":"FFFFFF");if(hd)R(M,y-rh,CW,rh,"E3EBFF");
+        let xx=M;cl.forEach((a,i)=>{a.forEach((l,k)=>T(xx+5,y-4-LH*(k+1)+3.2,l,Z,hd));Ln(xx,y,xx,y-rh,"C9CED8");xx+=cw[i]});Ln(M+CW,y,M+CW,y-rh,"C9CED8");Ln(M,y,M+CW,y,"C9CED8");Ln(M,y-rh,M+CW,y-rh,"C9CED8");y-=rh};
+      ensure(60);row(b.head,1);for(const r of b.rows)row(b.head.map((_,i)=>String(r[i]??"")),0);y-=10}
+    else if(b.t==="img"){const d=diag(b.k,h);if(!d){ensure(20);y-=14;T(M,y,b.k==="dessin"?"(Aucun dessin)":"(Schéma vide)",10,0,"5D6270");continue}
+      const sc=Math.min(CW/d.w,(PHt-2*M-24)/d.h),w=d.w*sc,hh=d.h*sc;ensure(hh+8);let ix=used.indexOf(d);if(ix<0)ix=used.push(d)-1;y-=hh;ops.push(`q ${f2(w)} 0 0 ${f2(hh)} ${f2(M+(CW-w)/2)} ${f2(y)} cm /Im${ix+1} Do Q`);y-=10}
+  }
+  pages.forEach((o,i)=>{ops=o;const ft="Consigne · "+title.slice(0,70),pn=(i+1)+" / "+pages.length;T(M,22,ft,8,0,"8A90A0");T(PWd-M-tw(pn,8,0),22,pn,8,0,"8A90A0")});
+  const chunks=[],offs=[];let pos=0;const put=x=>{const u=typeof x==="string"?u8(x):x;chunks.push(u);pos+=u.length};
+  const obj=(n,body,stream)=>{offs[n]=pos;put(`${n} 0 obj\n${body}`);if(stream){put("\nstream\n");put(stream);put("\nendstream")}put("\nendobj\n")};
+  put(new Uint8Array([37,80,68,70,45,49,46,52,10,37,226,227,207,211,10]));
+  const K=used.length,base=5+K,kids=pages.map((_,i)=>base+2*i+1);
+  obj(1,"<</Type/Catalog/Pages 2 0 R>>");obj(2,`<</Type/Pages/Kids[${kids.map(k=>k+" 0 R").join(" ")}]/Count ${pages.length}>>`);
+  obj(3,"<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>");obj(4,"<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>");
+  used.forEach((d,i)=>obj(5+i,`<</Type/XObject/Subtype/Image/Width ${d.w}/Height ${d.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${d.jpg.length}>>`,d.jpg));
+  const xo=used.length?`/XObject<<${used.map((_,i)=>`/Im${i+1} ${5+i} 0 R`).join("")}>>`:"";
+  pages.forEach((o,i)=>{const s=u8(o.join("\n"));obj(base+2*i,`<</Length ${s.length}>>`,s);
+    obj(base+2*i+1,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PWd} ${PHt}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>${xo}>>/Contents ${base+2*i} 0 R>>`)});
+  const total=base+2*pages.length,xr=pos;let x="xref\n0 "+total+"\n0000000000 65535 f \n";for(let n=1;n<total;n++)x+=String(offs[n]).padStart(10,"0")+" 00000 n \n";
+  put(x+`trailer\n<</Size ${total}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
+  return new Blob(chunks,{type:"application/pdf"});
+}
+
+/* ---- interface : modèles, aperçu, modification, dessin, images, génération, partage ---- */
 async function copyTxt(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||"Copié.")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}a.remove();toast(ok?(msg||"Copié."):"Copie refusée : sélectionnez le texte à la main.")}}
-$("tpl").onclick=e=>{const b=e.target.closest("button");if(!b)return;tpl=b.dataset.p;for(const x of $("tpl").children)x.setAttribute("aria-pressed",x===b);renderDoc()};
-$("sh-copy").onclick=()=>copyTxt(docText(curH,tpl),"Compte rendu copié.");
+let tpl=store.get("consigne-tpl")||"complet";if(!TPLS.some(t=>t[0]===tpl))tpl="complet";
+let fmt=store.get("consigne-fmt")||"pdf";if(!["pdf","docx","pptx","md"].includes(fmt))fmt="pdf";
+let editing=false,svt;
+$("tpl").innerHTML=TPLS.map(([k,n])=>`<button type="button" data-p="${k}" aria-pressed="${k===tpl}">${n}</button>`).join("");
+$("fmt").innerHTML=[["pdf","PDF"],["docx","Word"],["pptx","PowerPoint"],["md","Texte"]].map(([k,n])=>`<button type="button" data-f="${k}" aria-pressed="${k===fmt}">${n}</button>`).join("");
+const MIMES={pdf:"application/pdf",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",pptx:"application/vnd.openxmlformats-officedocument.presentationml.presentation",md:"text/markdown"};
+function renderDoc(){
+  if(!curH)return;
+  const md=docMd(curH,tpl);
+  if(!editing){try{$("rdoc").innerHTML=mdHtml(md,curH)}catch(e){$("rdoc").textContent=md}}
+  const d=TPLS.find(t=>t[0]===tpl);$("tpldesc").textContent=d?d[2]:"";
+  const t=docText(curH,tpl);
+  $("sh-wa").href="https://wa.me/?text="+encodeURIComponent(t.slice(0,3500));
+  $("sh-mail").href="mailto:?subject="+encodeURIComponent(docTitle(curH))+"&body="+encodeURIComponent(t.slice(0,1500));
+  $("sh-native").hidden=!navigator.share;
+  const u=curH.drive&&/^https:\/\//.test(curH.drive.url||"")?curH.drive.url:"";$("sh-link").hidden=!u;$("sh-link").dataset.u=u;
+  $("sh-reset").hidden=!(curH.docs&&curH.docs[tpl]!=null);
+  $("shnote").textContent=SA?"":"Dans Claude, Word, PowerPoint et PDF s'enregistrent après confirmation ; l'impression et l'e-mail peuvent être bloqués : utilisez alors Copier.";
+}
+async function loadVisuels(h){let any=false;for(const v of h.visuels||[]){const k=vkey(h,v.id);if(!IMGS[k]){try{const u=await idb("get","v:"+k);if(u){IMGS[k]=u;any=true}}catch(e){}}}if(any&&curH===h)renderDoc()}
+function endEdit(){editing=false;$("redit").hidden=true;$("ins").hidden=true;$("rdoc").hidden=false;$("sh-edit").textContent="Modifier le texte";renderDoc()}
+$("tpl").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(editing)endEdit();tpl=b.dataset.p;store.set("consigne-tpl",tpl);for(const x of $("tpl").children)x.setAttribute("aria-pressed",x===b);renderDoc()};
+$("fmt").onclick=e=>{const b=e.target.closest("button");if(!b)return;fmt=b.dataset.f;store.set("consigne-fmt",fmt);for(const x of $("fmt").children)x.setAttribute("aria-pressed",x===b)};
+$("sh-edit").onclick=()=>{if(!curH)return;if(editing){endEdit();return}editing=true;$("redit").value=docMd(curH,tpl);$("redit").hidden=false;$("ins").hidden=false;$("rdoc").hidden=true;$("sh-edit").textContent="Terminer la modification";$("redit").focus()};
+$("redit").oninput=()=>{curH.docs=curH.docs||{};curH.docs[tpl]=$("redit").value;$("sh-reset").hidden=false;clearTimeout(svt);svt=setTimeout(()=>saveHist(curH),700)};
+$("sh-reset").onclick=()=>{if(curH&&curH.docs){delete curH.docs[tpl];saveHist(curH)}if(editing)$("redit").value=genMd(curH,tpl);renderDoc();toast("Modèle d'origine rétabli.")};
+function addBlock(tok){if(!curH)return;const md=docMd(curH,tpl);curH.docs=curH.docs||{};curH.docs[tpl]=md.replace(/\s+$/,"")+"\n\n"+tok+"\n";saveHist(curH);if(editing)$("redit").value=curH.docs[tpl];renderDoc()}
+$("ins").onclick=e=>{const b=e.target.closest("[data-k]");if(b){addBlock("{{"+b.dataset.k+"}}");toast("Schéma ajouté en bas du document.")}};
+/* ----- fichiers ----- */
+const outName=ext=>{const n=(TPLS.find(t=>t[0]===tpl)||[])[1]||"Synthèse";return fname(docTitle(curH).slice(0,50)+" - "+n+" "+ymd(new Date(curH.t))).slice(0,90)+"."+ext};
+async function buildFile(){
+  await loadVisuels(curH);
+  if(fmt==="md")return new Blob([docText(curH,tpl)],{type:"text/markdown"});
+  return ({pdf:makePdf,docx:makeDocx,pptx:makePptx})[fmt](curH,tpl);
+}
+async function saveBlob(blob,name){
+  if(!SA){try{const dl=window.claude&&await claude.use("downloads");if(dl){await dl.save({filename:name,data:blob});toast("Fichier enregistré : "+name);return}}catch(e){if(e&&e.code==="declined")return}
+    toast("Téléchargement impossible ici. Ouvrez la version du site (ytl1-ops.github.io/AGENDA-VOICE) ou copiez le texte.");return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast(name+" : voir le dossier Téléchargements.");
+}
+async function busy(b,fn){const sp=b.querySelector("span"),t=sp.textContent;b.disabled=true;sp.textContent="Préparation…";try{await fn()}catch(e){toast("Création du fichier impossible : "+((e&&e.message)||"erreur"))}finally{b.disabled=false;sp.textContent=t}}
+$("sh-dl").onclick=()=>busy($("sh-dl"),async()=>saveBlob(await buildFile(),outName(fmt)));
+$("sh-native").onclick=()=>busy($("sh-native"),async()=>{const blob=await buildFile(),f=new File([blob],outName(fmt),{type:MIMES[fmt]});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:docTitle(curH)}).catch(e=>{if(e.name!=="AbortError")throw e});
+  else await navigator.share({title:docTitle(curH),text:docText(curH,tpl).slice(0,3500)}).catch(()=>{})});
+$("sh-copy").onclick=()=>copyTxt(docText(curH,tpl),"Texte copié.");
 $("sh-link").onclick=()=>copyTxt($("sh-link").dataset.u,"Lien Drive copié.");
-$("sh-native").onclick=()=>navigator.share({title:(curH&&(curH.obj||curH.titre))||"Compte rendu",text:docText(curH,tpl)}).catch(()=>{});
-$("sh-dl").onclick=()=>{const t=docText(curH,tpl);try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/markdown"}));a.download="Compte-rendu "+ymd(new Date(curH.t))+".md";document.body.append(a);a.click();a.remove();if(!SA)copyTxt(t,"Si rien ne se télécharge, le texte est copié.")}catch(e){copyTxt(t,"Téléchargement bloqué : texte copié.")}};
 $("sh-print").onclick=()=>{try{window.print()}catch(e){}if(!SA)copyTxt(docText(curH,tpl),"Impression bloquée ici : texte copié.")};
+/* ----- dessin à main levée ----- */
+const DR={strokes:[],cur:null,col:"#1d1f23",wd:9,er:false};
+const drRedraw=()=>{const c=$("drc"),x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,1200,800);paintStrokes(x,DR.cur?DR.strokes.concat([DR.cur]):DR.strokes)};
+const drPt=e=>{const r=$("drc").getBoundingClientRect();return[Math.round((e.clientX-r.left)*1200/r.width),Math.round((e.clientY-r.top)*800/r.height)]};
+{const c=$("drc");
+ c.onpointerdown=e=>{e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(x){}DR.cur={c:DR.er?"#ffffff":DR.col,w:DR.er?DR.wd*2.4:DR.wd,p:[drPt(e)]};drRedraw()};
+ c.onpointermove=e=>{if(!DR.cur)return;const l=DR.cur.p[DR.cur.p.length-1],q=drPt(e);if(Math.abs(q[0]-l[0])+Math.abs(q[1]-l[1])<3)return;DR.cur.p.push(q);drRedraw()};
+ const up=()=>{if(DR.cur){DR.strokes.push(DR.cur);DR.cur=null;drRedraw()}};c.onpointerup=up;c.onpointercancel=up;c.onlostpointercapture=up}
+function drTools(){for(const b of $("drtools").querySelectorAll("[data-c]"))b.setAttribute("aria-pressed",b.dataset.c===DR.col&&!DR.er);for(const b of $("drtools").querySelectorAll("[data-w]"))b.setAttribute("aria-pressed",+b.dataset.w===DR.wd);$("dr-er").setAttribute("aria-pressed",DR.er)}
+$("drtools").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.c){DR.col=b.dataset.c;DR.er=false}else if(b.dataset.w)DR.wd=+b.dataset.w;else if(b.id==="dr-er")DR.er=!DR.er;else if(b.id==="dr-undo"){DR.strokes.pop();drRedraw()}else if(b.id==="dr-clear"){if(DR.strokes.length&&confirmClear()){DR.strokes=[];drRedraw()}}drTools()};
+let clr=0;const confirmClear=()=>{if(Date.now()-clr<4000){clr=0;return true}clr=Date.now();toast("Touchez encore « Tout effacer » pour confirmer.");return false};
+$("sh-draw").onclick=()=>{if(!curH)return;DR.strokes=JSON.parse(JSON.stringify((curH.dessin&&curH.dessin.strokes)||[]));DR.cur=null;DR.er=false;$("dr").hidden=false;drTools();drRedraw()};
+$("dr-cancel").onclick=()=>{$("dr").hidden=true};
+$("dr-ok").onclick=()=>{$("dr").hidden=true;if(!DR.strokes.length){if(curH.dessin){delete curH.dessin;saveHist(curH);renderDoc()}return}
+  curH.dessin={strokes:DR.strokes};if(!/\{\{dessin\}\}/.test(docMd(curH,tpl)))addBlock("{{dessin}}");else{saveHist(curH);renderDoc()}toast("Dessin enregistré dans la synthèse.")};
+/* ----- photos et images ----- */
+async function fileToJpeg(f,max=1400){
+  const url=URL.createObjectURL(f);
+  try{const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error("image illisible"));i.src=url});
+    const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*s)),h=Math.max(1,Math.round(im.naturalHeight*s)),[c,x]=mkC(w,h);x.drawImage(im,0,0,w,h);return{url:c.toDataURL("image/jpeg",.86),w,h}}
+  finally{URL.revokeObjectURL(url)}
+}
+async function addVisuel(url,w,h,nom){
+  curH.visuels=curH.visuels||[];if(curH.visuels.length>=12){toast("12 images au maximum par note.");return false}
+  const id="v"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);curH.visuels.push({id,nom:nom||"Image",w,h});IMGS[vkey(curH,id)]=url;
+  try{await idb("set","v:"+vkey(curH,id),url)}catch(e){toast("Image gardée pour cette session seulement (stockage indisponible).")}
+  addBlock("{{visuel"+curH.visuels.length+"}}");return true;
+}
+$("sh-photo").onclick=()=>$("imgfile").click();
+$("imgfile").onchange=async e=>{const fs=[...e.target.files].slice(0,4);e.target.value="";let n=0;
+  for(const f of fs){try{const r=await fileToJpeg(f);if(await addVisuel(r.url,r.w,r.h,f.name.replace(/\.\w+$/,"").slice(0,60)))n++}catch(er){toast("Image refusée : "+((er&&er.message)||"erreur"))}}
+  if(n)toast(n+(n>1?" images ajoutées":" image ajoutée")+" à la synthèse.")};
+/* ----- génération d'un schéma ou d'un dessin sur instruction ----- */
+const SVGP=(inst,ctx)=>`Tu es illustrateur technique. Dessine en SVG simple, propre et lisible la consigne suivante : « ${inst} ».
+Contexte de la note : ${ctx}.
+Contraintes : <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">, un fond blanc (rect), palette sobre (#2f5bd3, #1d1f23, #0b8043, #d8432f, #f6bf26, gris #5d6270), formes de base (rect, circle, ellipse, line, polyline, polygon, path, text), textes en français en sans-serif de taille 22 au moins, étiquettes courtes, flèches avec un marker défini dans <defs>. Aucun script, aucune image, aucun lien externe, aucune police externe.
+Réponds uniquement en JSON : {"titre":string court,"svg":string contenant le SVG complet}`;
+const cleanSvg=s=>String(s).replace(/<\?xml[^>]*\?>/g,"").replace(/<!DOCTYPE[^>]*>/gi,"").replace(/<script[\s\S]*?<\/script>/gi,"").replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi,"").replace(/<image\b[^>]*>/gi,"").replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi,"").replace(/(?:xlink:)?href\s*=\s*("(?!#)[^"]*"|'(?!#)[^']*')/gi,"");
+function rasterSvg(svg){return new Promise((ok,ko)=>{
+  if(!/xmlns\s*=/.test(svg))svg=svg.replace(/<svg/i,'<svg xmlns="http://www.w3.org/2000/svg"');
+  if(!/viewBox/i.test(svg))svg=svg.replace(/<svg/i,'<svg viewBox="0 0 1200 800"');
+  svg=svg.replace(/(<svg[^>]*?)\swidth\s*=\s*"[^"]*"/i,"$1").replace(/(<svg[^>]*?)\sheight\s*=\s*"[^"]*"/i,"$1").replace(/<svg/i,'<svg width="1200" height="800"');
+  const im=new Image();im.onload=()=>{const[c,x]=mkC(1200,800);x.drawImage(im,0,0,1200,800);try{ok({url:c.toDataURL("image/jpeg",.93),w:1200,h:800})}catch(e){ko(new Error("dessin non exportable"))}};
+  im.onerror=()=>ko(new Error("dessin illisible"));im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)})}
+async function genAI(inst){
+  const r=await sample.json(SVGP(inst,docTitle(curH)),{modelTier:"standard"});
+  const svg=cleanSvg(r&&r.svg||"");if(!/<svg[\s>]/i.test(svg))throw new Error("la réponse ne contient pas de dessin");
+  return rasterSvg(svg);
+}
+function parseTree(s){let i=0;const node=()=>{let name="";while(i<s.length&&!"(),;\n".includes(s[i]))name+=s[i++];const n={t:name.trim(),k:[]};
+  if(s[i]==="("){i++;while(i<s.length&&s[i]!==")"){const c=node();if(c.t||c.k.length)n.k.push(c);if(",;\n".includes(s[i]||"x"))i++}i++}return n};return node()}
+function parseIndent(lines){const root={t:"",k:[]},st=[[-1,root]];
+  for(const l of lines){const m=l.match(/^(\s*[-*•]*\s*)(.*)$/),d=(m[1].match(/\t/g)||[]).length*2+m[1].replace(/\t/g,"").length,t=m[2].trim();if(!t)continue;
+    while(st.length>1&&st[st.length-1][0]>=d)st.pop();const n={t,k:[]};st[st.length-1][1].k.push(n);st.push([d,n])}
+  return root.k.length===1?root.k[0]:root}
+function drawTree(root){
+  const NW=210,NH=78,GX=26,GY=64,cnt=n=>{let c=1;n.k.forEach(k=>c+=cnt(k));return c};if(cnt(root)>40)throw new Error("trop d'éléments (40 au maximum)");
+  const wd=n=>n.k.length?Math.max(1,n.k.reduce((a,k)=>a+wd(k),0)):1,dp=n=>1+(n.k.length?Math.max(...n.k.map(dp)):0);
+  const U=NW+GX,W=Math.max(700,wd(root)*U+40),H=dp(root)*(NH+GY)+20,[c,x]=mkC(W,H),PAL=["#2f5bd3","#6a4fb3","#0b8043","#b8860b"];
+  const place=(n,l,d)=>{const w=wd(n);n.x=20+(l+w/2)*U;n.y=20+d*(NH+GY);let o=l;for(const k of n.k){place(k,o,d+1);o+=wd(k)}};place(root,0,0);
+  const edges=n=>{for(const k of n.k){x.strokeStyle="#9aa3b5";x.lineWidth=3;x.beginPath();x.moveTo(n.x,n.y+NH);x.lineTo(n.x,n.y+NH+GY/2);x.lineTo(k.x,n.y+NH+GY/2);x.lineTo(k.x,k.y);x.stroke();edges(k)}};edges(root);
+  const nodes=(n,d)=>{const col=PAL[Math.min(d,PAL.length-1)];x.fillStyle=d?col+"20":col;rrect(x,n.x-NW/2,n.y,NW,NH,14);x.fill();x.strokeStyle=col;x.lineWidth=3;x.stroke();
+    x.font="700 21px "+FONT;x.fillStyle=d?"#1d1f23":"#fff";x.textAlign="center";x.textBaseline="top";const L=wrapL(x,n.t||"…",NW-20,2);L.forEach((s,i)=>x.fillText(s,n.x,n.y+(NH-L.length*26)/2+i*26+2));n.k.forEach(k=>nodes(k,d+1))};nodes(root,0);
+  return c}
+function drawCycle(items){
+  const n=items.length,W=1200,H=800,[c,x]=mkC(W,H),cx=W/2,cy=H/2,rx=440,ry=280,NW=250,NH=90;
+  const ang=i=>-Math.PI/2+i*2*Math.PI/n,pt=a=>[cx+rx*Math.cos(a),cy+ry*Math.sin(a)];
+  for(let i=0;i<n;i++){const a1=ang(i)+.32,a2=ang(i+1)-.32;if(n===1)break;x.strokeStyle="#5d6270";x.lineWidth=5;x.beginPath();x.ellipse(cx,cy,rx,ry,0,a1,a2);x.stroke();
+    const[ex,ey]=pt(a2),tx=-rx*Math.sin(a2),ty=ry*Math.cos(a2),t=Math.atan2(ty,tx);x.fillStyle="#5d6270";x.beginPath();x.moveTo(ex,ey);x.lineTo(ex-20*Math.cos(t-.45),ey-20*Math.sin(t-.45));x.lineTo(ex-20*Math.cos(t+.45),ey-20*Math.sin(t+.45));x.closePath();x.fill()}
+  const PAL=["#2f5bd3","#0b8043","#6a4fb3","#d8432f","#b8860b","#2f5bd3","#0b8043","#6a4fb3"];
+  items.forEach((t,i)=>{const[px,py]=pt(ang(i)),col=PAL[i%PAL.length];x.fillStyle="#fff";rrect(x,px-NW/2,py-NH/2,NW,NH,16);x.fill();x.fillStyle=col+"20";x.fill();x.strokeStyle=col;x.lineWidth=4;x.stroke();
+    x.font="700 22px "+FONT;x.fillStyle="#1d1f23";x.textAlign="center";x.textBaseline="top";const L=wrapL(x,t,NW-24,2);L.forEach((s,k)=>x.fillText(s,px,py-L.length*14+k*28+1))});
+  return c}
+function genLocal(inst){
+  let s=inst.trim(),kind="flux";const head=s.match(/^([^:\n]{0,60}):\s*([\s\S]+)$/),key=(head?head[1]:s.slice(0,40)).toLowerCase();
+  if(/organigramme|arbre|hi[ée]rarchie/.test(key))kind="tree";else if(/cycle|boucle|roue/.test(key))kind="cycle";
+  if(head&&/organigramme|arbre|hi[ée]rarchie|cycle|boucle|roue|sch[ée]ma|flux|processus|[ée]tapes|chronologie|circuit|proc[ée]dure/.test(key))s=head[2].trim();
+  if(kind==="tree"){const lines=s.split("\n").filter(l=>l.trim());const root=lines.length>1&&!/[()]/.test(s)?parseIndent(lines):parseTree(s);
+    if(!root.t&&!root.k.length)throw new Error("rien à représenter");if(!root.k.length)kind="flux";else{const c=drawTree(root.t?root:{t:"Organisation",k:root.k});return{url:c.toDataURL("image/jpeg",.94),w:c.width,h:c.height}}}
+  let items=s.split(/\s*(?:→|->|=>|—>|>|;|\n|\bpuis\b|\bensuite\b|\bet ensuite\b)\s*/i).map(t=>t.trim().replace(/^[-*•\d.)\s]+/,"").trim()).filter(Boolean);
+  if(items.length<2)items=s.split(/\s*[,;]\s*/).map(t=>t.trim()).filter(Boolean);
+  if(!items.length)throw new Error("rien à représenter");
+  if(kind==="cycle"){const c=drawCycle(items.slice(0,8));return{url:c.toDataURL("image/jpeg",.94),w:c.width,h:c.height}}
+  const c=drawSteps(items.slice(0,9).map(t=>({t,s:"",c:COL.autre})));return{url:c.toDataURL("image/jpeg",.94),w:c.width,h:c.height};
+}
+let genMode="local",genRes=null;
+function genChips(){const ia=!!sample;$("genmode").innerHTML=`<button type="button" data-m="local" aria-pressed="${genMode==="local"}">Schéma d'après mon texte</button><button type="button" data-m="ia" aria-pressed="${genMode==="ia"}"${ia?"":" disabled"}>Illustration par IA${ia?"":" (dans Claude)"}</button>`;
+  $("genhint").textContent=genMode==="ia"?"L'IA dessine un schéma ou une illustration vectorielle d'après votre consigne (quelques secondes). Résultat simple : vous pouvez ensuite le compléter avec « Dessiner ».":"Écrivez les étapes séparées par →, ou « organigramme : Directeur (Chef A (Agent 1, Agent 2), Chef B) », ou « cycle : Prévenir, Détecter, Réagir ».";
+  $("geninst").placeholder=genMode==="ia"?"Ex. : plan d'un site avec deux portails, un poste de garde et trois caméras":"Ex. : Alerte → Poste de sécurité → Chef de site → Police"}
+$("genmode").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;genMode=b.dataset.m;genChips()};
+$("sh-gen").onclick=()=>{if(!curH)return;genMode=sample?"ia":"local";genRes=null;$("genimg").hidden=true;$("gen-ins").hidden=true;$("genst").textContent="";genChips();$("gen").hidden=false;$("geninst").focus()};
+$("gen-close").onclick=()=>{$("gen").hidden=true};
+$("gen-go").onclick=async()=>{const t=$("geninst").value.trim();if(!t){toast("Décrivez d'abord ce que vous voulez voir.");return}
+  const b=$("gen-go");b.disabled=true;$("genst").textContent="Génération en cours…";
+  try{genRes=genMode==="ia"&&sample?await genAI(t):genLocal(t);$("genimg").src=genRes.url;$("genimg").hidden=false;$("gen-ins").hidden=false;$("genst").textContent=genMode==="ia"?"Dessin généré d'après votre consigne. Insérez-le ou relancez.":"Schéma construit d'après votre texte. Insérez-le ou modifiez le texte."}
+  catch(e){genRes=null;$("genimg").hidden=true;$("gen-ins").hidden=true;$("genst").textContent="Échec : "+((e&&e.message)||"erreur")+(genMode==="ia"?". Reformulez ou réessayez.":". Exemple : Alerte → Poste de sécurité → Chef de site.")}
+  finally{b.disabled=false}};
+$("gen-ins").onclick=async()=>{if(!genRes)return;if(await addVisuel(genRes.url,genRes.w,genRes.h,$("geninst").value.trim().slice(0,60))){$("gen").hidden=true;toast("Image ajoutée à la synthèse.")}};
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
-  recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);renderDoc();
+  recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);
 }
 async function analyse(t){
   t=t.trim();if(!t){$("rstate").textContent="Rien à analyser : enregistrez ou écrivez d'abord.";return}
@@ -730,7 +1271,7 @@ async function analyse(t){
   const meta={mode,obj:$("m-obj").value.trim(),who:$("m-who").value.trim()};
   try{const r=await extract(t,meta);recText=t;
     const acts=(r.actions||[]).filter(a=>a&&a.summary&&a.date&&a.time).map(a=>({...a,type:TYPES[a.type]?a.type:"tache",on:!a.owner}));
-    curH={t:Date.now(),...meta,titre:r.titre||"",points:(r.points||[]).map(String),dur:Math.round(elapsed()/6e4),text:t,resume:r.resume||"",decisions:(r.decisions||[]).map(String),actions:acts};
+    curH={t:Date.now(),...meta,titre:r.titre||"",points:(r.points||[]).map(String),dur:Math.round(elapsed()/6e4),text:t,resume:r.resume||"",decisions:(r.decisions||[]).map(String),risques:(r.risques||[]).map(String),questions:(r.questions||[]).map(q=>typeof q==="string"?{q,r:""}:{q:String(q.q||""),r:String(q.r||"")}).filter(q=>q.q),chrono:(r.chrono||[]).map(String),actions:acts};
     showRes(curH);$("rstate").textContent="Vérifiez puis inscrivez ce qui vous convient.";saveHist(curH);
     $("rres").scrollIntoView({behavior:"smooth",block:"start"});
     if(store.get("consigne-auto")!=="0"&&driveOK())saveDrive(curH);
@@ -770,6 +1311,7 @@ function compact(h){
   L.push("","RÉSUMÉ",h.resume||"-");
   if((h.points||[]).length)L.push("","POINTS CLÉS",...h.points.map(x=>"- "+x));
   if((h.decisions||[]).length)L.push("","DÉCISIONS",...h.decisions.map(x=>"- "+x));
+  if((h.risques||[]).length)L.push("","RISQUES",...h.risques.map(x=>"- "+x));
   if((h.actions||[]).length)L.push("","ACTIONS",...h.actions.map(a=>`- [${TYPES[a.type]?TYPES[a.type][0]:"Tâche"}] ${a.date} ${a.time} ${a.summary}${a.owner?" (resp. "+a.owner+")":""}${a.done?" ✓ agenda":""}`));
   L.push("","TRANSCRIPTION",String(h.text||"").replace(/\s+/g," ").trim());
   return L.join("\n");
@@ -982,7 +1524,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="11";
+const VERSION="12";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
