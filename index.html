@@ -345,7 +345,7 @@ details.adv .cc{border-style:dashed}
     <details class="adv" id="cxadv" hidden><summary>Réglages avancés de la connexion Google</summary>
       <label for="cxid">Identifiant client Google (OAuth)</label>
       <input class="f" id="cxid" placeholder="123…apps.googleusercontent.com" autocomplete="off" spellcheck="false">
-      <div class="acts" style="justify-content:flex-start;flex-wrap:wrap;margin:10px 0 14px"><button class="btn g" id="cxpop">Autre méthode (fenêtre)</button><button class="btn g" id="cxnotif">Activer les notifications</button></div>
+      <div class="acts" style="justify-content:flex-start;flex-wrap:wrap;margin:10px 0 14px"><button class="btn g" id="cxpop">Autre méthode (redirection)</button><button class="btn g" id="cxnotif">Activer les notifications</button></div>
       <div id="cxuri" class="cc" style="display:block" hidden>
         <b>Adresse de retour à autoriser dans Google Cloud</b>
         <small>Clients, votre client, « URI de redirection autorisés », Ajouter, collez cette adresse exacte puis Enregistrer :</small>
@@ -878,8 +878,15 @@ $("cxl").onclick=async e=>{
 $("cxid").onchange=()=>{const v=$("cxid").value.replace(/\s+/g,"");$("cxid").value=v;if(!ID_OK(v)){toast(v?"Cet identifiant n'est pas un ID client valide (il finit par .apps.googleusercontent.com).":"");return}store.set("consigne-client-id",v);tokenClient=null;gisInit().then(()=>initCx()).catch(e=>toast(e.message))};
 $("cxin").onclick=()=>{const v=$("cxid").value.replace(/\s+/g,"");$("cxid").value=v;
   if(!ID_OK(v)){toast(v?"Cet identifiant n'est pas un ID client valide. Il doit ressembler à 123456789012-abcdef….apps.googleusercontent.com":"Collez d'abord l'ID client Google (Réglages avancés).");$("cxadv").open=true;$("cxid").focus();return}
-  if(v!==clientId()){store.set("consigne-client-id",v);tokenClient=null}signInRedirect()};
-$("cxpop").onclick=()=>{const v=$("cxid").value.replace(/\s+/g,"");if(ID_OK(v)&&v!==clientId()){store.set("consigne-client-id",v);tokenClient=null}signIn()};
+  if(v!==clientId()){store.set("consigne-client-id",v);tokenClient=null}signInAuto()};
+/* Fenêtre Google d'abord : elle ne demande dans Google Cloud que l'origine https://ytl1-ops.github.io (pas d'URI de redirection).
+   Si la fenêtre ne peut pas s'ouvrir, on passe par la redirection. */
+async function signInAuto(){
+  if(!tokenClient){try{await gisInit()}catch(e){}}
+  if(!tokenClient){signInRedirect();return}
+  tokenClient.requestAccessToken({prompt:tok?"":"consent"});
+}
+$("cxpop").onclick=()=>{const v=$("cxid").value.replace(/\s+/g,"");if(ID_OK(v)&&v!==clientId()){store.set("consigne-client-id",v);tokenClient=null}signInRedirect()};
 $("cxuricopy").onclick=()=>copyTxt(redirectUri(),"Adresse copiée.");
 $("cxout").onclick=signOut;
 $("cxnotif").onclick=()=>Notification.requestPermission().then(p=>{toast(p==="granted"?"Notifications activées.":"Notifications refusées.");initCx()});
@@ -975,7 +982,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="10";
+const VERSION="11";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
@@ -994,7 +1001,7 @@ async function gisInit(){
   if(!ID_OK(clientId()))return null;await gisLoad();
   tokenClient=google.accounts.oauth2.initTokenClient({client_id:clientId(),scope:SCOPES,callback:r=>{
     if(r&&r.access_token){tok={t:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1e3};store.set("consigne-jeton",JSON.stringify(tok));onSignedIn()}
-    else toast("Connexion Google refusée ou annulée.")},error_callback:e=>toast("Connexion Google interrompue : "+((e&&e.type)||"erreur"))});
+    else toast("Connexion Google refusée ou annulée.")},error_callback:e=>{const t=e&&e.type;if(t==="popup_failed_to_open"){signInRedirect();return}toast(t==="popup_closed"?"Fenêtre Google fermée. Si Google affichait une erreur, utilisez « Continuer sans connexion ».":"Connexion Google interrompue : "+(t||"erreur"))}});
   return tokenClient;
 }
 function signIn(){if(!tokenClient){toast(clientId()?"Chargement de Google… réessayez dans 2 secondes.":"Collez d'abord l'identifiant client Google.");gisInit().catch(e=>toast(e.message));return}tokenClient.requestAccessToken({prompt:tok?"":"consent"})}
