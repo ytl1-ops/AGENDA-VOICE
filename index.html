@@ -253,6 +253,7 @@ main{padding-bottom:170px}.live{bottom:calc(150px + env(safe-area-inset-bottom))
 .snm{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}.snm button{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;background:none;color:inherit;font:13px Atkinson Hyperlegible,system-ui,sans-serif}
 
 /* v21 identité « main courante » */
+.sheet a{color:var(--acc);font-weight:700}
 :root{--bg:light-dark(#eef1f2,#0e1a22);--bg2:light-dark(#ffffff,#16262f);--bg3:light-dark(#dfe5e6,#223540);
 --ink:light-dark(#12232e,#e6eeee);--mute:light-dark(#4d6068,#9fb2b6);--line:light-dark(#cdd7d8,#29404b);
 --acc:light-dark(#0b6e6d,#46c7c3);--acc-ink:light-dark(#ffffff,#06201f);--acc-soft:light-dark(#d5ecea,#16393b);
@@ -461,13 +462,15 @@ body{font-family:'Atkinson Hyperlegible',system-ui,sans-serif;letter-spacing:.00
   <div class="acts stick"><button class="btn g" id="gen-close">Fermer</button><button class="btn g" id="gen-go">Générer</button><button class="btn p" id="gen-ins" hidden>Insérer</button></div>
 </section>
 <section class="sheet" id="llm" hidden role="dialog" aria-modal="true" aria-labelledby="llmt" style="z-index:33">
-  <h2 id="llmt">Modèle IA externe (facultatif)</h2>
-  <p class="mute" style="margin:0">Sans clé, l'agent local fait tout : il reprend des extraits exacts de votre enregistrement et n'invente rien. Avec votre propre clé, un modèle de langage rédige un texte plus fluide ; chaque nombre et nom propre est ensuite vérifié dans la transcription et le texte est refusé s'il invente.</p>
-  <label for="llmprov">Fournisseur</label><select class="f" id="llmprov"><option value="anthropic">Anthropic</option><option value="openai">OpenAI</option></select>
+  <h2 id="llmt">Rédaction par IA</h2>
+  <p class="mute" style="margin:0">Sans IA, l'agent local reprend des phrases complètes de votre enregistrement : fidèle, mais il ne reformule pas. Avec une clé, un modèle de langage rédige des phrases courtes et fluides ; chaque nombre et nom propre est vérifié dans la transcription.</p>
+  <label for="llmprov">Fournisseur</label><select class="f" id="llmprov"><option value="gemini">Gemini (offre gratuite)</option><option value="anthropic">Anthropic</option><option value="openai">OpenAI</option></select>
+  <p class="mute" id="llmgem" style="margin:6px 0 0"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Obtenir une clé Gemini gratuite</a> : connectez-vous avec Google, touchez « Créer une clé », copiez-la ici.</p>
   <label for="llmkey">Clé d'API</label><input class="f" id="llmkey" type="password" autocomplete="off" spellcheck="false">
-  <label for="llmmodel">Modèle (laisser vide pour le modèle par défaut)</label><input class="f" id="llmmodel" autocomplete="off" spellcheck="false">
-  <p class="mute" style="margin:8px 0 0">La clé reste uniquement sur cet appareil. La transcription est envoyée au fournisseur seulement quand vous lancez une rédaction IA.</p>
-  <div class="acts stick"><button class="btn g" id="llm-del" hidden>Supprimer la clé</button><button class="btn g" id="llm-close">Fermer</button><button class="btn p" id="llm-save">Enregistrer</button></div>
+  <details style="margin-top:8px"><summary>Modèle (facultatif)</summary><input class="f" id="llmmodel" autocomplete="off" spellcheck="false" aria-label="Modèle"></details>
+  <p class="mute" id="llmst" role="status" style="margin:8px 0 0"></p>
+  <p class="mute" style="margin:8px 0 0">La clé reste sur cet appareil. La transcription n'est envoyée au fournisseur que lorsque vous lancez une rédaction. Avec l'offre gratuite de Gemini, Google peut utiliser ces données : évitez les informations sensibles.</p>
+  <div class="acts stick"><button class="btn g" id="llm-del" hidden>Supprimer la clé</button><button class="btn g" id="llm-close">Fermer</button><button class="btn p" id="llm-save">Tester et activer</button></div>
 </section>
 <section class="sheet" id="rc" hidden role="dialog" aria-modal="true" aria-labelledby="rct" style="z-index:33">
   <h2 id="rct">Réglages du rendu</h2>
@@ -1390,6 +1393,7 @@ const CHARTE=`Tu rédiges la synthèse d'un enregistrement (réunion, appel, cou
 - Risques : niveau Élevé, Moyen ou Faible avec une phrase de justification.
 - Actions : tableau ou liste avec responsable, échéance et priorité (Haute, Normale, Basse).
 - Français clair, phrases courtes, termes clés en **gras**.
+- Reformule chaque point en phrase complète, autonome et fluide (sujet, verbe, complément) : ne recopie jamais un fragment de dictée ni une phrase coupée. 15 mots maximum par puce, 3 à 4 puces par section.
 - Sois synthétique : le document est plus court que la transcription. Aucune section vide, aucun champ « À compléter » : si une section n'a pas de contenu, supprime-la.
 - Chaque nom propre, chiffre, date et montant doit figurer mot pour mot dans la transcription.
 - Organise par sujets numérotés quand l'échange en couvre plusieurs ; relie causes et conséquences.
@@ -1576,7 +1580,9 @@ const T={
  time:s=>rx.time.test(s),thr:s=>rx.thr.test(s),num:s=>/\d/.test(s)
 };
 function terms(ss){const f={};for(const s of ss)for(const w of sp(s).replace(/[^a-z0-9' ]/g," ").split(/\s+/)){if(w.length<5||STOP.has(w))continue;f[w]=(f[w]||0)+1}return f}
-function short(s,n){s=s.trim();if(s.length<=n)return s;const m=s.slice(0,n+1);let k=-1;for(const sep of[", "," : "," ; "," mais "," car "," parce que "," tant que "]){const x=m.indexOf(sep,38);if(x>0&&(k<0||x<k))k=x}if(k>0)return s.slice(0,k).trim();return m.slice(0,n).replace(/\s\S*$/,"").trim()+"…"}
+function short(s,n){s=s.trim().replace(/…$/,"");if(s.length<=n)return s;const m=s.slice(0,Math.round(n*1.5)+1);let k=-1;for(const sep of[", "," : "," ; "," mais "," car "," parce que "," tant que "]){const x=m.indexOf(sep,38);if(x>0&&(k<0||x<k))k=x}if(k>0&&k>=s.length*.4)return s.slice(0,k).trim();return s}
+const DANG=/^(?:et|mais|ou|donc|car|puis|ensuite|que|qu'|qui|dont|où|ça|cela|ceci|lui|y|en|du coup|bref|voilà|merci|ok|d'accord|oui|non)\b/i,TAILW=/\b(?:de|du|des|d'|la|le|les|l'|à|au|aux|et|ou|que|qui|pour|avec|sur|dans|par|un|une|ne|en|sans|sous|entre|mais|car|donc|ce|se|sa|son|ses|leur|leurs|notre|nos|votre|vos|mon|ma|mes)$/i,VERB=/\b(?:est|sont|a|ont|va|vont|fait|font|peut|peuvent|doit|doivent|faut|était|étaient|sera|seront|avons|avez|sommes|êtes|reste|restent|coûte|coûtent)\b|\b\w{3,}(?:ons|ez|ent|ait|aient|era|eront|erai|ais|ons|é|és|ée|ées|ir|er|re|it|ut)\b/i;
+function complete(s){s=String(s||"").trim().replace(/[?.!]+$/,"");const w=s.split(/\s+/).filter(Boolean);if(w.length<4||w.length>34)return false;if(DANG.test(s)||TAILW.test(s))return false;if(/\b(?:euh|hum|bah|ben)\b/i.test(s))return false;return VERB.test(s)}
 function clauseOf(s){const cs=s.split(/\s*[,;:]\s+/);const hit=cs.filter(c=>T.act(c));return hit.length?hit:[s]}
 const VB={prépare:"préparer",valide:"valider",envoie:"envoyer",appelle:"appeler",fait:"faire",confirme:"confirmer",vérifie:"vérifier",contacte:"contacter",transmet:"transmettre",commande:"commander",rappelle:"rappeler",répare:"réparer",installe:"installer",signe:"signer"};
 const NM="[A-ZÉ][\\wéèêëîïôöûüç-]+";
@@ -1603,14 +1609,14 @@ function analyse(text,man){
   const tags=ss.map(s=>Object.keys(T).filter(k=>T[k](s)));
   const f=terms(ss);
   const score=ss.map((s,i)=>{const ws=sp(s).replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(w=>w.length>=5&&!STOP.has(w));const base=ws.reduce((a,w)=>a+(f[w]||0),0)/Math.sqrt(ws.length+3);const tg=tags[i];return base+(tg.includes("dec")?2:0)+(tg.includes("risk")?1.2:0)+(tg.includes("num")?0.8:0)+(i===0?0.5:0)-(/^(?:on commence|commençons|je commence|bienvenue)/i.test(s)?3:0)});
-  const used=new Set(),role=new Array(ss.length).fill(""),pick=(pred,n,len,rn)=>{if(n<=0)return[];const o=[];ss.forEach((s,i)=>{if(!used.has(i)&&pred(s,tags[i],i))o.push(i)});const top=o.sort((a,b)=>score[b]-score[a]).slice(0,n).sort((a,b)=>a-b);top.forEach(i=>{used.add(i);role[i]=rn||"pt"});return top.map(i=>short(ss[i],len||150))};
+  const used=new Set(),role=new Array(ss.length).fill(""),pick=(pred,n,len,rn)=>{if(n<=0)return[];const o=[];ss.forEach((s,i)=>{if(!used.has(i)&&complete(s)&&pred(s,tags[i],i))o.push(i)});const top=o.sort((a,b)=>score[b]-score[a]).slice(0,n).sort((a,b)=>a-b);top.forEach(i=>{used.add(i);role[i]=rn||"pt"});return top.map(i=>short(ss[i],len||150))};
   const F={dec:[],act:[],risk:[],q:[],pt:[]};
   ss.forEach((s,i)=>{if(man[i]==null&&/^(?:on commence|commençons|je commence|bienvenue|on démarre|on termine|on va commencer|c'est tout)\b/i.test(s)){used.add(i);role[i]="ign"}});
   for(const k of Object.keys(man)){const i=+k,r=man[k];if(!ss[i])continue;used.add(i);role[i]=r;
-    if(r==="dec")F.dec.push(short(ss[i],110));else if(r==="act")for(const c of clauseOf(ss[i]))F.act.push(mkAct(c,c));else if(r==="risk")F.risk.push(short(ss[i],110));else if(r==="q")F.q.push({q:short(ss[i],120),r:""});else if(r==="pt")F.pt.push(short(ss[i],100))}
+    if(r==="dec")F.dec.push(short(ss[i],120));else if(r==="act")for(const c of clauseOf(ss[i]))F.act.push(mkAct(c,c));else if(r==="risk")F.risk.push(short(ss[i],110));else if(r==="q")F.q.push({q:short(ss[i],120),r:""});else if(r==="pt")F.pt.push(short(ss[i],100))}
   const decisions=[...F.dec,...pick((s,t)=>t.includes("dec"),6-F.dec.length,110,"dec")];
   const actions=[...F.act];ss.forEach((s,i)=>{if(!used.has(i)&&tags[i].includes("act")&&!tags[i].includes("q")){used.add(i);role[i]="act";for(const c of clauseOf(s)){if(actions.length<10)actions.push(mkAct(c,c))}}});
-  const questions=[...F.q];ss.forEach((s,i)=>{if(tags[i].includes("q")&&!used.has(i)&&questions.length<5){used.add(i);role[i]="q";let r="";const nx=ss[i+1];if(nx&&!tags[i+1].includes("q")&&!used.has(i+1)&&/^(?:oui|non|c'est|il|elle|on|le|la)\b/i.test(nx)&&false)r=nx;questions.push({q:short(s,120),r})}});
+  const questions=[...F.q];ss.forEach((s,i)=>{if(tags[i].includes("q")&&complete(s)&&!used.has(i)&&questions.length<5){used.add(i);role[i]="q";let r="";const nx=ss[i+1];if(nx&&!tags[i+1].includes("q")&&!used.has(i+1)&&/^(?:oui|non|c'est|il|elle|on|le|la)\b/i.test(nx)&&false)r=nx;questions.push({q:short(s,120),r})}});
   const defs=pick((s,t)=>t.includes("def"),5,130,"def");
   const keys=pick((s,t)=>t.includes("key"),3,110,"pt");
   const risques=[...F.risk,...pick((s,t)=>t.includes("risk")&&!t.includes("q"),4-F.risk.length,110,"risk")];
@@ -1619,7 +1625,7 @@ function analyse(text,man){
   const meas=pick((s,t)=>t.includes("meas"),3,110,"meas");
   const chrono=ss.map((s,i)=>tags[i].includes("time")&&!tags[i].includes("act")?s:null).filter(Boolean).map(s=>short(s,110)).slice(0,6);
   // résumé : phrases les plus saillantes parmi celles non classées ailleurs, dans l'ordre du texte
-  const rest=ss.map((s,i)=>i).filter(i=>!used.has(i));
+  const rest=ss.map((s,i)=>i).filter(i=>!used.has(i)&&complete(ss[i]));
   const wcount=text.trim().split(/\s+/).length;
   const nr=wcount<90?1:3;
   const ri=rest.sort((a,b)=>score[b]-score[a]).slice(0,nr).sort((a,b)=>a-b);
@@ -1756,27 +1762,38 @@ if(location.hash==="#debug")window.__dbg={verify,AG,genMd,TPLS};
 
 /* ---- modèle de langage externe (facultatif, clé personnelle gardée sur l'appareil) ---- */
 const LLM={get(){try{const c=JSON.parse(store.get("consigne-llm")||"null");return c&&c.key?c:null}catch(e){return null}},set(c){store.set("consigne-llm",JSON.stringify(c))},del(){try{localStorage.removeItem("consigne-llm")}catch(e){}}};
-const LLMDEF={anthropic:{url:"https://api.anthropic.com/v1/messages",model:"claude-sonnet-5-5"},openai:{url:"https://api.openai.com/v1/chat/completions",model:"gpt-4o-mini"}};
+const LLMDEF={anthropic:{url:"https://api.anthropic.com/v1/messages",model:"claude-sonnet-5-5"},openai:{url:"https://api.openai.com/v1/chat/completions",model:"gpt-4o-mini"},gemini:{base:"https://generativelanguage.googleapis.com/v1beta/models/",model:"gemini-2.5-flash"}};
 function llmShim(c){
   return{json:async(prompt,o)=>{
     let r,t;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),90000);
     try{
       if(c.prov==="anthropic")r=await fetch(LLMDEF.anthropic.url,{signal:ac.signal,method:"POST",headers:{"content-type":"application/json","x-api-key":c.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:c.model||LLMDEF.anthropic.model,max_tokens:4096,temperature:0.1,messages:[{role:"user",content:prompt}]})});
+      else if(c.prov==="gemini")r=await fetch(LLMDEF.gemini.base+encodeURIComponent(c.model||LLMDEF.gemini.model)+":generateContent",{signal:ac.signal,method:"POST",headers:{"content-type":"application/json","x-goog-api-key":c.key},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.1,responseMimeType:"application/json"}})});
       else r=await fetch(c.url||LLMDEF.openai.url,{signal:ac.signal,method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+c.key},body:JSON.stringify({model:c.model||LLMDEF.openai.model,temperature:0.1,response_format:{type:"json_object"},messages:[{role:"user",content:prompt}]})});
     }catch(e){clearTimeout(to);throw new Error("réseau")}clearTimeout(to);
+    if(r.status===400&&c.prov==="gemini"){const e=new Error("clé ou requête refusée");e.code="not_granted";throw e}
     if(r.status===401||r.status===403){const e=new Error("clé refusée");e.code="not_granted";throw e}
     if(!r.ok)throw new Error("erreur "+r.status);
-    const j=await r.json();t=c.prov==="anthropic"?(j.content&&j.content[0]&&j.content[0].text):(j.choices&&j.choices[0]&&j.choices[0].message.content);
+    const j=await r.json();t=c.prov==="anthropic"?(j.content&&j.content[0]&&j.content[0].text):c.prov==="gemini"?(j.candidates&&j.candidates[0]&&j.candidates[0].content&&(j.candidates[0].content.parts||[]).map(x=>x.text||"").join("")):(j.choices&&j.choices[0]&&j.choices[0].message.content);
     t=String(t||"");const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("réponse illisible");
     return JSON.parse(t.slice(a,b+1));
   }}
 }
 function llmApply(){if(window.claude)return;const c=LLM.get();sample=c?llmShim(c):null}
-function llmOpen(){const c=LLM.get()||{};$("llmprov").value=c.prov||"anthropic";$("llmkey").value=c.key||"";$("llmmodel").value=c.model||"";$("llmmodel").placeholder=LLMDEF[$("llmprov").value].model;$("llm-del").hidden=!c.key;$("llm").hidden=false}
+async function llmFindModel(key){try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=100",{headers:{"x-goog-api-key":key}});if(!r.ok)return null;const j=await r.json();const ms=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")&&/flash/i.test(m.name)&&!/lite|image|tts|live|audio|thinking|exp/i.test(m.name)).map(m=>m.name.replace(/^models\//,""));ms.sort().reverse();return ms[0]||null}catch(e){return null}}
+function llmOpen(){const c=LLM.get()||{};$("llmprov").value=c.prov||"gemini";$("llmkey").value=c.key||"";$("llmmodel").value=c.model||"";$("llmmodel").placeholder=LLMDEF[$("llmprov").value].model;$("llm-del").hidden=!c.key;$("llmst").textContent=c.key?"IA activée sur cet appareil.":"";$("llm").hidden=false}
 $("sh-llm").onclick=llmOpen;
-$("llmprov").onchange=()=>{$("llmmodel").placeholder=LLMDEF[$("llmprov").value].model};
+$("llmprov").onchange=()=>{$("llmmodel").placeholder=LLMDEF[$("llmprov").value].model;$("llmgem").hidden=$("llmprov").value!=="gemini"};
 $("llm-close").onclick=()=>{$("llm").hidden=true};
-$("llm-save").onclick=()=>{const key=$("llmkey").value.trim();if(key.length<12){toast("Collez une clé valide.");return}LLM.set({prov:$("llmprov").value,key,model:$("llmmodel").value.trim()});llmApply();$("llm").hidden=true;toast("Modèle externe activé sur cet appareil.");if(curH)renderDoc()};
+$("llm-save").onclick=async()=>{const key=$("llmkey").value.trim(),st=$("llmst"),b=$("llm-save");if(key.length<12){st.textContent="Collez d'abord une clé valide.";return}
+  const c={prov:$("llmprov").value,key,model:$("llmmodel").value.trim()};b.disabled=true;st.textContent="Test de la clé…";
+  const tryIt=async()=>{const s=llmShim(c);const r=await s.json('Réponds uniquement avec le JSON {"ok":true}.');if(!r||r.ok!==true&&r.ok!=="true")throw new Error("réponse inattendue")};
+  try{
+    try{await tryIt()}catch(e){
+      if(c.prov==="gemini"&&!c.model&&e.message!=="réseau"){const m=await llmFindModel(key);if(m){c.model=m;await tryIt()}else throw e}else throw e}
+    LLM.set(c);llmApply();st.textContent="Clé valide. IA activée.";toast("IA activée sur cet appareil.");$("llm").hidden=true;if(curH)renderDoc();
+  }catch(e){st.textContent=e.code==="not_granted"?"Clé refusée par le fournisseur. Vérifiez qu'elle est complète.":e.message==="réseau"?"Pas de réseau, ou le fournisseur bloque cet appel depuis le navigateur.":"Échec du test : "+e.message+"."}
+  finally{b.disabled=false}};
 $("llm-del").onclick=()=>{LLM.del();llmApply();$("llm").hidden=true;toast("Clé supprimée : retour à l'agent local.");if(curH)renderDoc()};
 
 /* ---- réglages des rendus + « Demander » à l'enregistrement ---- */
@@ -2133,7 +2150,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="22";
+const VERSION="23";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
