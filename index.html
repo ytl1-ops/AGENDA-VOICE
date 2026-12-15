@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#12232e"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#12232e"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <title>Consigne vocale</title>
 <meta name="claude:search" content="Consigne, agenda mobile en français relié à Google Agenda, à l'ergonomie familière d'un agenda classique : vues planning, jour, 3 jours, semaine et mois, bouton Aujourd'hui, menu latéral. On dicte ou tape un appel, une tâche ou un rendez-vous, la page prépare une fiche à vérifier puis l'inscrit. Enregistreur de notes et de réunions avec transcription, résumé, décisions et actions, rangé en texte compact sur Google Drive. Écran de connexion des services. Rappels en fenêtre pop-up, couleurs par type, mode clair et sombre.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -293,9 +293,29 @@ body{font-family:'Atkinson Hyperlegible',system-ui,sans-serif;letter-spacing:.00
 [hidden]{display:none!important}
 @media(max-width:460px){.sync{display:none}}
 @media(min-width:900px){.dock{max-width:760px;margin:0 auto}}
+
+#splash{position:fixed;inset:0;z-index:200;background:#0e1a22;color:#e6eeee;display:grid;place-items:center;transition:opacity .45s ease,transform .45s ease;overflow:hidden}
+#splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
+#splash::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 47px,#46c7c30f 47px 48px);}
+.sp-in{position:relative;display:grid;justify-items:center;gap:14px;text-align:center;padding:0 24px}
+.sp-logo{width:132px!important;height:132px!important;filter:drop-shadow(0 10px 28px #ffb40040)}
+.sp-name{font:600 54px/1 'Barlow Condensed','Arial Narrow',system-ui,sans-serif;letter-spacing:.02em;opacity:0;animation:spUp .6s .95s cubic-bezier(.2,.8,.2,1) forwards}
+.sp-tag{font:400 16px/1.3 'Atkinson Hyperlegible',system-ui,sans-serif;color:#9fb2b6;opacity:0;animation:spUp .6s 1.2s cubic-bezier(.2,.8,.2,1) forwards}
+.sb{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(.08);animation:spBar .55s cubic-bezier(.2,.9,.25,1.15) forwards}
+.b1{animation-delay:.15s}.b2{animation-delay:.3s}.b3{animation-delay:.45s}
+.sck{stroke-dasharray:1;stroke-dashoffset:1;animation:spDraw .45s .75s ease-out forwards}
+.sln{transform-box:fill-box;transform-origin:0 50%;transform:scaleX(0);animation:spLine .7s .2s ease-out forwards}
+.sp-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#ffffff14}.sp-bar i{display:block;height:100%;background:#ffb400;transform-origin:0 50%;transform:scaleX(0);animation:spLine 2.5s linear forwards}
+.sp-skip{position:absolute;bottom:26px;left:0;right:0;text-align:center;font:400 13px 'Atkinson Hyperlegible',system-ui,sans-serif;color:#9fb2b6;opacity:0;animation:spUp .5s 1.6s forwards}
+@keyframes spBar{to{transform:scaleY(1)}}@keyframes spDraw{to{stroke-dashoffset:0}}@keyframes spLine{to{transform:scaleX(1)}}@keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#splash.rm *{animation:none!important;transition:none!important}#splash.rm .sb,#splash.rm .sln,#splash.rm .sp-bar i{transform:none}#splash.rm .sck{stroke-dashoffset:0}#splash.rm .sp-name,#splash.rm .sp-tag,#splash.rm .sp-skip{opacity:1}
+@media(prefers-reduced-motion:reduce){#splash .sb,#splash .sln,#splash .sp-bar i{transform:none;animation:none}#splash .sck{stroke-dashoffset:0;animation:none}#splash .sp-name,#splash .sp-tag,#splash .sp-skip{opacity:1;animation:none}}
 </style>
 </head>
-<body>
+<body><div id="splash" role="presentation" aria-hidden="true"><div class="sp-in"><svg class="sp-logo" viewBox="0 0 512 512" width="132" height="132"><rect width="512" height="512" rx="112" fill="#1b3340"/><g fill="#ffb400"><rect class="sb b1" x="118" y="214" width="34" height="84" rx="17"/><rect class="sb b2" x="178" y="166" width="34" height="180" rx="17"/><rect class="sb b3" x="238" y="126" width="34" height="260" rx="17"/></g><path class="sck" d="M300 262l38 40 78-104" fill="none" stroke="#46c7c3" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/><rect class="sln" x="118" y="410" width="298" height="10" rx="5" fill="#46c7c3" opacity=".55"/></svg><div class="sp-name">Consigne</div><div class="sp-tag">Dictez. Notez. Agissez.</div></div><div class="sp-bar"><i></i></div><div class="sp-skip">Touchez pour entrer</div></div>
+<script>(function(){var s=document.getElementById("splash");if(!s)return;var skip=false;try{skip=navigator.webdriver||location.hash==="#debug"||sessionStorage.getItem("consigne-splash")==="1";sessionStorage.setItem("consigne-splash","1")}catch(e){}
+if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;if(rm)s.classList.add("rm");var done=false;function end(){if(done)return;done=true;s.classList.add("out");setTimeout(function(){s.remove()},rm?60:480)}s.addEventListener("click",end);s.addEventListener("keydown",end);setTimeout(end,rm?900:2600)})()</script>
+
 <header class="top">
   <button class="ico" id="menu" aria-label="Ouvrir le menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <h1 id="title">Agenda</h1>
@@ -2174,7 +2194,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="27";
+const VERSION="28";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
