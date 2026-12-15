@@ -955,24 +955,27 @@ function wrapL(x,t,mw,ml){t=plain(t);const L=[];let cur="";
   if(L.length>ml){L.length=ml;let s=L[ml-1];while(s&&x.measureText(s+"…").width>mw)s=s.slice(0,-1);L[ml-1]=s.trimEnd()+"…"}
   return L}
 function rrect(x,px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath()}
+function fullL(s){s=String(s||"").replace(/\s*\[\d+\]/g,"").replace(/…$/,"").replace(/\s+/g," ").trim().replace(/[.!]+$/,"");const w=s.split(" ");
+  if(w.length>28){let c=w.slice(0,28).join(" ");const m=Math.max(c.lastIndexOf(", "),c.lastIndexOf(" ; "),c.lastIndexOf(" et "),c.lastIndexOf(" mais "));if(m>c.length*.5)c=c.slice(0,m);s=c.replace(/[,;]$/,"")}
+  return s.charAt(0).toUpperCase()+s.slice(1)}
 function drawMap(h){
   const A=AG.of(h),L0=h.loc||(h.man&&Object.keys(h.man).length),g=k=>(!L0&&h[k]&&h[k].length)?h[k]:(A[k]||[]);
   const idx=t=>{const k=String(t).replace(/…$/,"").slice(0,30);return(A.ss||[]).findIndex(z=>z.startsWith(k)||z.includes(k))};
   const TY={fait:["•","#455a64","Faits"],dec:["✓","#0b8043","Décisions"],act:["→","#2f5bd3","Actions"],risk:["!","#d8432f","Risques"],q:["?","#b8860b","Questions"],pt:["•","#6a4fb3","Points clés"]};
   const rsx=String((L0?"":h.resume)||A.resume||"").split(/(?<=\.)\s+/).filter(x=>x.length>8).slice(0,3);
   let items=[...rsx.map(t=>({k:"fait",t})),...g("decisions").map(t=>({k:"dec",t})),...g("actions").map(a=>({k:"act",t:a.summary,o:a.owner,src:a.src})),...g("risques").map(t=>({k:"risk",t})),...g("questions").map(q=>({k:"q",t:q.q||q})),...g("points").slice(0,4).map(t=>({k:"pt",t}))];
-  items.forEach(it=>{it.i=idx(it.src||it.t);it.l=AG.label(it.t,it.k==="q"?12:10)+(it.k==="act"&&it.o&&it.o!=="Moi"?" ("+it.o+")":"")});
+  items.forEach(it=>{it.i=idx(it.src||it.t);it.l=fullL(it.t)+(it.k==="act"&&it.o&&it.o!=="Moi"?" ("+it.o+")":"")});
   items=items.filter((it,n,a)=>a.findIndex(z=>z.l===it.l)===n).slice(0,16);
   if(!items.length&&h.resume)items=String(h.resume).split(/(?<=[.!?])\s+/).slice(0,4).map(t=>({k:"pt",t,l:AG.label(t,8),i:-1}));
   const T=AG.topics(A);let BR;
   if(T.length>=3&&(A.ss||[]).length>=14&&items.every(it=>it.i>=0)){const pal=["#2f5bd3","#0b8043","#d8432f","#6a4fb3","#b8860b","#00897b"];
     BR=T.map((t,n)=>({n:t.titre,c:pal[n%pal.length],l:items.filter(it=>t.i.includes(it.i))})).filter(b=>b.l.length)}
   else BR=Object.keys(TY).map(k=>({n:TY[k][2],c:TY[k][1],l:items.filter(it=>it.k===k)})).filter(b=>b.l.length);
-  BR.forEach(b=>b.l=b.l.slice(0,4));
+  BR.forEach(b=>b.l=b.l.slice(0,3));
   const W=1080,P=40,[tmp,t]=mkC(10,10);t.font="500 30px "+FONT;
   let title=docTitle(h);if(/^(?:Note vocale|Compte rendu de réunion)$/.test(title)){const d=new Date(h.t);title=(h.mode==="reunion"?"Réunion":"Note")+" du "+d.getDate()+" "+MOIS[d.getMonth()]}
   t.font="700 38px "+FONT;const TL=wrapL(t,title,W-2*P-48,2);t.font="500 30px "+FONT;
-  const leafs=BR.map(b=>b.l.map(it=>({it,L:wrapL(t,it.l,W-150-P-60,2)})));
+  const leafs=BR.map(b=>b.l.map(it=>({it,L:wrapL(t,it.l,W-150-P-60,6)})));
   let H=P+TL.length*46+48+30;BR.forEach((b,n)=>{H+=60+18;leafs[n].forEach(f=>H+=f.L.length*38+28+14);H+=20});H+=P;
   const [c,x]=mkC(W,Math.max(H,400));let y=P;
   x.fillStyle="#1f3b8f";rrect(x,P,y,W-2*P,TL.length*46+48,24);x.fill();x.fillStyle="#fff";x.font="700 38px "+FONT;x.textAlign="left";x.textBaseline="top";TL.forEach((s,k)=>x.fillText(s,P+24,y+24+k*46));
@@ -2130,7 +2133,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="21";
+const VERSION="22";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
