@@ -220,7 +220,15 @@ details.adv .cc{border-style:dashed}
 .drtools .btn{min-height:40px;padding:0 12px;font-size:14px;border:1px solid var(--line)}
 .drtools .btn[aria-pressed=true]{background:var(--acc-soft);border-color:var(--acc);color:var(--acc)}
 .sheet .acts.stick{z-index:2}
-.doc li.l1{margin-left:18px}.chips .addm{border-style:dashed}
+.doc li.l1{margin-left:18px}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin:2px 0 6px;position:sticky;top:0;background:var(--bg);z-index:3}
+.tabs button{flex:1;min-height:46px;background:none;border:0;border-bottom:3px solid transparent;font:600 14px Figtree,system-ui,sans-serif;color:var(--mute)}
+.tabs button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
+.tpbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0 14px;margin:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--acc-soft);color:inherit;font:14px Figtree,system-ui,sans-serif;text-align:left}
+.tpbtn span{color:var(--mute)}.tpbtn b{flex:1}.tpbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.tplist button{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;background:none;color:inherit;font:14px Figtree,system-ui,sans-serif}
+.tplist button b{display:block}.tplist button span{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.tplist button[aria-pressed=true]{border-color:var(--acc);background:var(--acc-soft)}.tplist .addm{border-style:dashed}
 [hidden]{display:none!important}
 @media(max-width:460px){.sync{display:none}}
 @media(min-width:900px){.dock{max-width:760px;margin:0 auto}}
@@ -304,11 +312,14 @@ details.adv .cc{border-style:dashed}
   <textarea class="f" id="rtxt" style="min-height:110px" placeholder="La transcription s'affiche ici. Vous pouvez aussi écrire ou coller un texte, ou utiliser le micro du clavier."></textarea>
   <div class="acts"><button class="btn g" id="rclose">Fermer</button><button class="btn p" id="ranal">Extraire les actions</button></div>
   <div id="rres" hidden>
+    <div class="tabs" id="tabs" role="tablist"><button type="button" role="tab" data-t="A" aria-selected="true">Actions</button><button type="button" role="tab" data-t="S" aria-selected="false">Synthèse</button><button type="button" role="tab" data-t="T" aria-selected="false">Transcription</button></div>
+    <div id="tabA">
     <h3>Résumé</h3><div class="resume" id="rsum"></div>
     <h3 id="rh">Actions repérées</h3><div id="ritems"></div>
     <div class="acts"><button class="btn p" id="rsave">Inscrire la sélection</button></div>
-    <h3>Synthèse</h3>
-    <div class="chips" id="tpl" role="group" aria-label="Type de synthèse"></div>
+    </div>
+    <div id="tabS" hidden>
+    <button type="button" class="tpbtn" id="tpbtn" aria-haspopup="dialog"><span>Modèle</span><b id="tpname">Complet</b><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
     <p class="mute" id="tpldesc" style="margin:6px 2px 0"></p>
     <p class="mute" id="aist" role="status" style="margin:2px 2px 0"></p>
     <div class="doc" id="rdoc"></div>
@@ -334,6 +345,12 @@ details.adv .cc{border-style:dashed}
       <button class="btn" id="sh-link" hidden><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Lien Drive</span></button>
     </div>
     <p class="mute" id="shnote" style="margin:6px 2px 0"></p>
+  </div>
+  <div id="tabT" hidden>
+    <p class="mute" id="trmeta" style="margin:4px 2px"></p>
+    <div class="doc" id="trtxt" style="white-space:pre-wrap"></div>
+    <div class="acts"><button class="btn g" id="tr-copy">Copier la transcription</button></div>
+  </div>
     <div class="drv"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg><span id="dstat">Pas encore sauvegardé sur Drive</span><button class="btn g" id="tsave">Télécharger .txt</button><button class="btn g" id="dsave">Sauver sur Drive</button><button class="btn g" id="psave" hidden>Sauver sur le PC</button></div>
   </div>
 </section>
@@ -354,6 +371,11 @@ details.adv .cc{border-style:dashed}
   <p class="mute" style="margin:10px 2px 0;font-size:13px">Le lien Google utilise vos rappels Google habituels. Le fichier .ics garde les rappels choisis : ouvrez-le avec Samsung Calendar, Outlook ou importez-le sur calendar.google.com (Paramètres, Importer).</p>
 </section>
 
+<section class="sheet" id="tp" hidden role="dialog" aria-modal="true" aria-labelledby="tpt" style="z-index:33">
+  <h2 id="tpt">Choisir un modèle</h2>
+  <div class="tplist" id="tpl" role="group" aria-label="Type de synthèse"></div>
+  <div class="acts stick"><button class="btn g" id="tp-close">Fermer</button></div>
+</section>
 <section class="sheet" id="gen" hidden role="dialog" aria-modal="true" aria-labelledby="gent" style="z-index:33">
   <h2 id="gent">Générer un schéma ou un dessin</h2>
   <p class="mute" id="genhint" style="margin:0"></p>
@@ -443,7 +465,7 @@ const narrow=()=>innerWidth<700;
 let tt;const toast=t=>{const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,4200)};
 let lastFocus=null;
 const open=id=>{const el=$(id);if(!el.hidden&&!$("scrim").hidden)return;lastFocus=document.activeElement;$("scrim").hidden=false;el.hidden=false;el.setAttribute("tabindex","-1");try{el.focus({preventScroll:true})}catch(e){}};
-const closeAll=()=>{for(const id of["scrim","drawer","card","det","rec","gadd","gen","cm"])$(id).hidden=true};
+const closeAll=()=>{for(const id of["scrim","drawer","card","det","rec","gadd","gen","cm","tp"])$(id).hidden=true};
 const stopRec=()=>{if(listening&&dict){userStop=true;dict.stop().catch(()=>{})}};
 $("scrim").onclick=()=>{if(!$("rec").hidden)stopRec();closeAll()};$("menu").onclick=()=>open("drawer");
 addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("rec").hidden)stopRec();closeAll()}});
@@ -1363,11 +1385,11 @@ function uiExtra(){
   if(!sample&&!$("aist").textContent)$("aist").textContent=ai?"Pour une rédaction plus riche, copiez la consigne dans une IA puis collez sa réponse.":"";
 }
 function renderTplChips(){
-  $("tpl").innerHTML=allTpls().map(([k,n])=>`<button type="button" data-p="${esc(k)}" aria-pressed="${k===tpl}">${esc(n)}</button>`).join("")+`<button type="button" data-p="+" class="addm">+ Mon modèle</button>`;
+  $("tpl").innerHTML=allTpls().map(([k,n,d])=>`<button type="button" data-p="${esc(k)}" aria-pressed="${k===tpl}"><b>${esc(n)}</b><span>${esc(d||"")}</span></button>`).join("")+`<button type="button" data-p="+" class="addm"><b>+ Mon modèle</b><span>Décrivez vous-même la forme de la synthèse.</span></button>`;
 }
 $("tpl").onclick=e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.p==="+"){openCm(null);return}
-  if(editing)endEdit();tpl=b.dataset.p;store.set("consigne-tpl",tpl);
+  if(b.dataset.p==="+"){$("tp").hidden=true;openCm(null);return}
+  $("tp").hidden=true;if(editing)endEdit();tpl=b.dataset.p;store.set("consigne-tpl",tpl);
   for(const x of $("tpl").children)x.setAttribute("aria-pressed",x===b);
   $("aist").textContent="";renderDoc();aiRewrite(false)};
 $("sh-ai").onclick=()=>{if(!curH)return;aiRewrite(true)};
@@ -1388,9 +1410,19 @@ $("cm-save").onclick=()=>{const nom=$("cmnom").value.trim().slice(0,30),cons=$("
 $("cm-del").onclick=()=>{CM=CM.filter(x=>x.id!==cmId);saveCM();if(tpl==="m:"+cmId){tpl="complet";store.set("consigne-tpl",tpl)}closeCm();renderTplChips();renderDoc();toast("Modèle supprimé.")};
 $("sh-cmedit").onclick=()=>openCm(tpl.slice(2));
 
+/* ---- onglets, choix du modèle, transcription ---- */
+let tab="A";
+function setTab(k){tab=k;for(const id of["A","S","T"])$("tab"+id).hidden=id!==k;for(const b of $("tabs").children)b.setAttribute("aria-selected",b.dataset.t===k);if(k==="T")updateTr();if(k==="S"&&curH)renderDoc()}
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.t)};
+function updateTr(){if(!curH)return;const t=String(curH.text||"");const n=t.trim()?t.trim().split(/\s+/).length:0;$("trmeta").textContent=fdate(curH.t)+" · "+n+" mots";$("trtxt").textContent=t||"Aucune transcription."}
+$("tr-copy").onclick=()=>curH&&copyTxt(String(curH.text||""),"Transcription copiée.");
+$("tpbtn").onclick=()=>{$("tp").hidden=false};
+$("tp-close").onclick=()=>{$("tp").hidden=true};
+const _ue=uiExtra;uiExtra=function(){_ue();const d=allTpls().find(t=>t[0]===tpl);$("tpname").textContent=d?d[1]:"Complet"};
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
-  recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);
+  recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);setTab(h.mode==="reunion"?"S":"A");
 }
 async function analyse(t){
   t=t.trim();if(!t){$("rstate").textContent="Rien à analyser : enregistrez ou écrivez d'abord.";return}
@@ -1651,7 +1683,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="13";
+const VERSION="14";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
