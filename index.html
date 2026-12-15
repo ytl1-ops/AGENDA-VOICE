@@ -229,6 +229,11 @@ details.adv .cc{border-style:dashed}
 .tplist button{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;background:none;color:inherit;font:14px Figtree,system-ui,sans-serif}
 .tplist button b{display:block}.tplist button span{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 .tplist button[aria-pressed=true]{border-color:var(--acc);background:var(--acc-soft)}.tplist .addm{border-style:dashed}
+.sn{padding:7px 10px;margin:4px 0;border-left:4px solid var(--line);border-radius:6px;font-size:14px;line-height:1.4}
+.sn .tg{display:inline-block;font-size:11px;font-weight:700;margin-right:6px;padding:1px 6px;border-radius:8px;background:var(--acc-soft);color:var(--acc)}
+.sn[data-r=dec]{border-color:#0b8043}.sn[data-r=act]{border-color:#2f5bd3}.sn[data-r=risk]{border-color:#d8432f}.sn[data-r=q]{border-color:#f6bf26}.sn[data-r=pt],.sn[data-r=resume]{border-color:#8e6bbf}.sn[data-r=ign]{opacity:.5}
+.sn.warn{background:#fff4d6;color:#3a2f00;border-color:#f6bf26}.sn.warn::after{content:" ⚠ chiffre non repris";font-size:12px;font-weight:700}
+.snm{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}.snm button{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;background:none;color:inherit;font:13px Figtree,system-ui,sans-serif}
 [hidden]{display:none!important}
 @media(max-width:460px){.sync{display:none}}
 @media(min-width:900px){.dock{max-width:760px;margin:0 auto}}
@@ -323,6 +328,7 @@ details.adv .cc{border-style:dashed}
     <p class="mute" id="tpldesc" style="margin:6px 2px 0"></p>
     <p class="mute" id="aist" role="status" style="margin:2px 2px 0"></p>
     <div class="doc" id="rdoc"></div>
+    <button type="button" class="btn g" id="recapbtn" hidden style="margin-top:6px"></button>
     <textarea class="f" id="redit" hidden spellcheck="true" aria-label="Texte de la synthèse" style="min-height:280px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace"></textarea>
     <div class="chips" id="ins" hidden style="margin-top:8px"><button type="button" data-k="carte">+ Carte mentale</button><button type="button" data-k="processus">+ Processus</button><button type="button" data-k="plan">+ Plan d'actions</button></div>
     <div class="gacts" style="justify-content:flex-start"><button class="btn g" id="sh-edit">Modifier le texte</button><button class="btn g" id="sh-reset" hidden>Rétablir le modèle</button><button class="btn g" id="sh-ai" hidden>Rédiger avec l'IA</button><button class="btn g" id="sh-copyai" hidden>Copier la consigne pour une IA</button><button class="btn g" id="sh-paste" hidden>Coller la synthèse</button><button class="btn g" id="sh-cmedit" hidden>Modifier mon modèle</button><button class="btn g" id="sh-llm" hidden>Modèle IA externe (facultatif)</button></div>
@@ -348,7 +354,7 @@ details.adv .cc{border-style:dashed}
   </div>
   <div id="tabT" hidden>
     <p class="mute" id="trmeta" style="margin:4px 2px"></p>
-    <div class="doc" id="trtxt" style="white-space:pre-wrap"></div>
+    <p class="mute" id="trsum" style="margin:2px"></p><div class="doc" id="trtxt"></div><details style="margin-top:10px"><summary>Texte brut</summary><div class="doc" id="trraw" style="white-space:pre-wrap"></div></details>
     <div class="acts"><button class="btn g" id="tr-copy">Copier la transcription</button></div>
   </div>
     <div class="drv"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg><span id="dstat">Pas encore sauvegardé sur Drive</span><button class="btn g" id="tsave">Télécharger .txt</button><button class="btn g" id="dsave">Sauver sur Drive</button><button class="btn g" id="psave" hidden>Sauver sur le PC</button></div>
@@ -1366,11 +1372,32 @@ $("sh-cmedit").onclick=()=>openCm(tpl.slice(2));
 let tab="A";
 function setTab(k){tab=k;for(const id of["A","S","T"])$("tab"+id).hidden=id!==k;for(const b of $("tabs").children)b.setAttribute("aria-selected",b.dataset.t===k);if(k==="T")updateTr();if(k==="S"&&curH)renderDoc()}
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.t)};
-function updateTr(){if(!curH)return;const t=String(curH.text||"");const n=t.trim()?t.trim().split(/\s+/).length:0;$("trmeta").textContent=fdate(curH.t)+" · "+n+" mots";$("trtxt").textContent=t||"Aucune transcription."}
+const RLAB={dec:"Décision",act:"Action",risk:"Risque",q:"Question",def:"Définition",pt:"Point clé",resume:"Résumé",pos:"Atout",vig:"Vigilance",meas:"Mesure",ign:"Ignorée"};
+const RMENU=[["dec","Décision"],["act","Action"],["risk","Risque"],["q","Question"],["pt","Point clé"],["ign","Ignorer"],["auto","Auto"]];
+const SHOWN=new Set(["dec","act","risk","q","resume"]);
+function isShown(h,i,r){return SHOWN.has(r)||(r==="pt"&&h.man&&h.man[i]==="pt")}
+function recapStat(h){const A=AG.of(h);if(!A.ss.length)return null;let kept=0,warn=0,sec=0;A.ss.forEach((s,i)=>{const r=A.role[i],sh=isShown(h,i,r);if(sh)kept++;else if(r&&r!=="ign")sec++;if(!sh&&r!=="ign"&&/\d/.test(s))warn++});return{A,kept,warn,sec,n:A.ss.length}}
+function updateTr(){if(!curH)return;const t=String(curH.text||"");const n=t.trim()?t.trim().split(/\s+/).length:0;$("trmeta").textContent=fdate(curH.t)+" · "+n+" mots";
+  const st=recapStat(curH);$("trraw").textContent=t;
+  if(!st){$("trtxt").textContent=t||"Aucune transcription.";$("trsum").textContent="";return}
+  $("trsum").textContent=`Récap : ${st.kept} phrases reprises dans le compte rendu, ${st.sec} secondaires, ${st.n-st.kept-st.sec} ignorées, sur ${st.n}. `+(st.warn?`${st.warn} phrase(s) avec un chiffre ou une date ne sont pas reprises : à vérifier (en jaune). `:"Aucun chiffre ni date laissé de côté. ")+"Touchez une phrase pour la classer.";
+  $("trtxt").innerHTML=st.A.ss.map((s,i)=>{const r=st.A.role[i],w=!isShown(curH,i,r)&&r!=="ign"&&/\d/.test(s),lab=r==="pt"&&!(curH.man&&curH.man[i]==="pt")?"Secondaire":(RLAB[r]||r);return`<div class="sn${w?" warn":""}" data-i="${i}" data-r="${r||""}">${r?`<span class="tg">${lab}</span>`:""}${esc(s)}</div>`}).join("")}
+function syncActs(h){const A=AG.of(h),old=h.actions||[];
+  h.actions=A.actions.filter(a=>a&&a.date&&a.time).map(a=>{const o=old.find(x=>x.summary===a.summary);return o?{...a,...o}:{...a,on:!a.owner||a.owner==="Moi"}});
+  h.resume=A.resume;h.decisions=A.decisions;h.points=A.points;h.risques=A.risques;h.questions=A.questions;h.chrono=A.chrono;
+  $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
+  recItems=h.actions;renderItems()}
+$("trtxt").onclick=e=>{const m=e.target.closest(".snm");
+  if(m){const b=e.target.closest("button");if(!b||!curH)return;const i=+m.dataset.i;curH.man=curH.man||{};curH.loc=true;
+    if(b.dataset.r==="auto")delete curH.man[i];else curH.man[i]=b.dataset.r;
+    syncActs(curH);saveHist(curH);renderDoc();updateTr();if(curH.docs&&Object.keys(curH.docs).length)toast("Un texte modifié ou rédigé par l'IA est conservé : « Rétablir le modèle » le régénère.");return}
+  const d=e.target.closest(".sn");if(!d)return;const open=$("trtxt").querySelector(".snm");const same=open&&open.dataset.i===d.dataset.i;if(open)open.remove();if(same)return;
+  const mm=document.createElement("div");mm.className="snm";mm.dataset.i=d.dataset.i;mm.innerHTML=RMENU.map(([k,n])=>`<button type="button" data-r="${k}">${n}</button>`).join("");d.after(mm)};
+$("recapbtn").onclick=()=>setTab("T");
 $("tr-copy").onclick=()=>curH&&copyTxt(String(curH.text||""),"Transcription copiée.");
 $("tpbtn").onclick=()=>{$("tp").hidden=false};
 $("tp-close").onclick=()=>{$("tp").hidden=true};
-const _ue=uiExtra;uiExtra=function(){_ue();const d=allTpls().find(t=>t[0]===tpl);$("tpname").textContent=d?d[1]:"Complet";$("sh-llm").hidden=!SA};
+const _ue=uiExtra;uiExtra=function(){_ue();const d=allTpls().find(t=>t[0]===tpl);$("tpname").textContent=d?d[1]:"Complet";$("sh-llm").hidden=!SA;const st=curH&&recapStat(curH);$("recapbtn").hidden=!st;if(st)$("recapbtn").textContent=`Récap de contrôle : ${st.kept}/${st.n} phrases reprises`+(st.warn?` · ${st.warn} à vérifier`:" · rien d'oublié")};
 
 /* ---- Agent Consigne : analyse locale, déterministe, extractive (aucune phrase inventée) ---- */
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
@@ -1455,7 +1482,8 @@ function mkAct(c0,full){
   const a=localParse(full||c0);a.summary=c.length>3?c:a.summary;a.owner=owner;a.dl=dl;a.src=c0;return a;
 }
 function nameAfter(ss){for(const s of ss){let m=s.match(/\b(?:avec)\s+([A-ZÉ][\wéèêëîïôöûüç-]+(?:\s+[A-ZÉ][\wéèêëîïôöûüç-]+)?)/);if(m)return m[1];m=s.match(/\b((?:Monsieur|Madame|Mme|M\.)\s+[A-ZÉ][\wéèêëîïôöûüç-]+)/);if(m)return m[1]}return""}
-function analyse(text){
+function analyse(text,man){
+  man=man||{};
   const ss=[];for(const s0 of sentences(text)){const parts=s0.split(/(\s*[,;:]\s+)/);const cs=[],sep=[];parts.forEach((x,i)=>i%2?sep.push(x):cs.push(x));
     if(cs.length>1&&cs.some(c=>T.act(c))&&cs.some(c=>!T.act(c)&&c.split(/\s+/).length>=4)){const g=[];cs.forEach((c,i)=>{const a=T.act(c),last=g[g.length-1];if(last&&!a&&!last.a)last.t+=sep[i-1]+c;else g.push({t:c,a})});for(const x of g)if(x.t.split(/\s+/).length>=3)ss.push(cap(x.t))}else ss.push(s0)}
   for(let i=ss.length-1;i>=0;i--)if(nw(ss[i])<4&&!/\d/.test(ss[i]))ss.splice(i,1);
@@ -1463,16 +1491,19 @@ function analyse(text){
   const tags=ss.map(s=>Object.keys(T).filter(k=>T[k](s)));
   const f=terms(ss);
   const score=ss.map((s,i)=>{const ws=sp(s).replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(w=>w.length>=5&&!STOP.has(w));const base=ws.reduce((a,w)=>a+(f[w]||0),0)/Math.sqrt(ws.length+3);const tg=tags[i];return base+(tg.includes("dec")?2:0)+(tg.includes("risk")?1.2:0)+(tg.includes("num")?0.8:0)+(i===0?0.5:0)-(/^(?:on commence|commençons|je commence|bienvenue)/i.test(s)?3:0)});
-  const used=new Set(),pick=(pred,n,len)=>{const o=[];ss.forEach((s,i)=>{if(!used.has(i)&&pred(s,tags[i],i))o.push(i)});const top=o.sort((a,b)=>score[b]-score[a]).slice(0,n).sort((a,b)=>a-b);top.forEach(i=>used.add(i));return top.map(i=>short(ss[i],len||150))};
-  const decisions=pick((s,t)=>t.includes("dec"),3,110);
-  const actions=[];ss.forEach((s,i)=>{if(!used.has(i)&&tags[i].includes("act")&&!tags[i].includes("q")){used.add(i);for(const c of clauseOf(s)){if(actions.length<6)actions.push(mkAct(c,c))}}});
-  const questions=[];ss.forEach((s,i)=>{if(tags[i].includes("q")&&!used.has(i)&&questions.length<3){used.add(i);let r="";const nx=ss[i+1];if(nx&&!tags[i+1].includes("q")&&!used.has(i+1)&&/^(?:oui|non|c'est|il|elle|on|le|la)\b/i.test(nx)&&false)r=nx;questions.push({q:short(s,120),r})}});
-  const defs=pick((s,t)=>t.includes("def"),5,130);
-  const keys=pick((s,t)=>t.includes("key"),3,110);
-  const risques=pick((s,t)=>t.includes("risk")&&!t.includes("q"),2,110);
-  const fortes=pick((s,t)=>t.includes("pos")&&!t.includes("neg"),3,110);
-  const vig=pick((s,t)=>t.includes("neg"),3,110);
-  const meas=pick((s,t)=>t.includes("meas"),3,110);
+  const used=new Set(),role=new Array(ss.length).fill(""),pick=(pred,n,len,rn)=>{if(n<=0)return[];const o=[];ss.forEach((s,i)=>{if(!used.has(i)&&pred(s,tags[i],i))o.push(i)});const top=o.sort((a,b)=>score[b]-score[a]).slice(0,n).sort((a,b)=>a-b);top.forEach(i=>{used.add(i);role[i]=rn||"pt"});return top.map(i=>short(ss[i],len||150))};
+  const F={dec:[],act:[],risk:[],q:[],pt:[]};
+  for(const k of Object.keys(man)){const i=+k,r=man[k];if(!ss[i])continue;used.add(i);role[i]=r;
+    if(r==="dec")F.dec.push(short(ss[i],110));else if(r==="act")for(const c of clauseOf(ss[i]))F.act.push(mkAct(c,c));else if(r==="risk")F.risk.push(short(ss[i],110));else if(r==="q")F.q.push({q:short(ss[i],120),r:""});else if(r==="pt")F.pt.push(short(ss[i],100))}
+  const decisions=[...F.dec,...pick((s,t)=>t.includes("dec"),3-F.dec.length,110,"dec")];
+  const actions=[...F.act];ss.forEach((s,i)=>{if(!used.has(i)&&tags[i].includes("act")&&!tags[i].includes("q")){used.add(i);role[i]="act";for(const c of clauseOf(s)){if(actions.length<6)actions.push(mkAct(c,c))}}});
+  const questions=[...F.q];ss.forEach((s,i)=>{if(tags[i].includes("q")&&!used.has(i)&&questions.length<3){used.add(i);role[i]="q";let r="";const nx=ss[i+1];if(nx&&!tags[i+1].includes("q")&&!used.has(i+1)&&/^(?:oui|non|c'est|il|elle|on|le|la)\b/i.test(nx)&&false)r=nx;questions.push({q:short(s,120),r})}});
+  const defs=pick((s,t)=>t.includes("def"),5,130,"def");
+  const keys=pick((s,t)=>t.includes("key"),3,110,"pt");
+  const risques=[...F.risk,...pick((s,t)=>t.includes("risk")&&!t.includes("q"),2-F.risk.length,110,"risk")];
+  const fortes=pick((s,t)=>t.includes("pos")&&!t.includes("neg"),3,110,"pos");
+  const vig=pick((s,t)=>t.includes("neg"),3,110,"vig");
+  const meas=pick((s,t)=>t.includes("meas"),3,110,"meas");
   const chrono=ss.map((s,i)=>tags[i].includes("time")&&!tags[i].includes("act")?s:null).filter(Boolean).map(s=>short(s,110)).slice(0,6);
   // résumé : phrases les plus saillantes parmi celles non classées ailleurs, dans l'ordre du texte
   const rest=ss.map((s,i)=>i).filter(i=>!used.has(i));
@@ -1480,13 +1511,13 @@ function analyse(text){
   const nr=wcount<90?1:2;
   const ri=rest.sort((a,b)=>score[b]-score[a]).slice(0,nr).sort((a,b)=>a-b);
   let resume=ri.map(i=>short(ss[i],160)).join(". ");if(resume)resume+=".";
-  ri.forEach(i=>used.add(i));
-  const points=pick(()=>true,3,100);
-  return{ss,tags,resume,decisions,actions,questions,risques,defs,keys,fortes,vig,meas,chrono,points:[...keys,...points].slice(0,3),who:nameAfter(ss)};
+  ri.forEach(i=>{used.add(i);role[i]="resume"});
+  const points=[...F.pt,...pick(()=>true,3-F.pt.length,100,"pt")];
+  return{ss,tags,role,resume,decisions,actions,questions,risques,defs,keys,fortes,vig,meas,chrono,points:[...keys,...points].slice(0,3),who:nameAfter(ss),fpt:F.pt};
 }
-const cache={t:null,v:null};
-const of=h=>{const t=String(h&&h.text||"");if(cache.t!==t){cache.t=t;cache.v=analyse(t)}return cache.v};
-function extract(t){const a=analyse(t);return{resume:a.resume||"",decisions:a.decisions||[],points:a.points||[],risques:a.risques||[],questions:a.questions||[],chrono:a.chrono||[],actions:a.actions||[]}}
+const cache={k:null,v:null};
+const of=h=>{const t=String(h&&h.text||""),m=h&&h.man||{},k=t+"\u0000"+JSON.stringify(m);if(cache.k!==k){cache.k=k;cache.v=analyse(t,m)}return cache.v};
+function extract(t){const a=analyse(t);return{loc:true,resume:a.resume||"",decisions:a.decisions||[],points:a.points||[],risques:a.risques||[],questions:a.questions||[],chrono:a.chrono||[],actions:a.actions||[]}}
 return{sentences,analyse,of,extract,short,sp,rx};
 })();
 /* ---- contrôle anti-invention : tout nombre ou nom propre du rendu doit figurer dans la transcription ---- */
@@ -1506,10 +1537,10 @@ function verify(md,h){
 /* ---- rendu Markdown : court, sans champ vide ---- */
 function genMd(h,p){
   if(!h)return"";
-  const A=AG.of(h),has=(k)=>h[k]&&h[k].length;
-  const acts=has("actions")?h.actions:(A.actions||[]);
+  const A=AG.of(h),L0=h.loc||(h.man&&Object.keys(h.man).length),has=(k)=>!L0&&h[k]&&h[k].length;
+  const acts=has("actions")?h.actions:(A.actions||[]).map(a=>{const o=(h.actions||[]).find(x=>x.summary===a.summary);return o?{...a,done:o.done}:a});
   const pts0=has("points")?h.points:A.points,dec=has("decisions")?h.decisions:A.decisions,risk=has("risques")?h.risques:A.risques;
-  const qs=has("questions")?h.questions:A.questions,resume=h.resume||A.resume||"",chrono=has("chrono")?h.chrono:A.chrono;
+  const qs=has("questions")?h.questions:A.questions,resume=(L0?"":h.resume)||A.resume||"",chrono=has("chrono")?h.chrono:A.chrono;
   const title=docTitle(h);
   const d0=new Date(h.t),p2=n=>String(n).padStart(2,"0");const sub=[p2(d0.getDate())+"/"+p2(d0.getMonth()+1)+"/"+d0.getFullYear()+(h.dur?" · "+h.dur+" min":""),h.who?"Participants : "+h.who:""].filter(Boolean).join(" · ");
   const L=[];const S=(t,a)=>{a=(a||[]).filter(x=>x!=null&&String(x).trim()!==""&&x!=="-");if(a.length)L.push("","## "+t,...a)};
@@ -1567,7 +1598,7 @@ function genMd(h,p){
     S("Chronologie",(chrono||[]).map(c=>{const m=c.match(/\b(\d{1,2}\s?h(?:\s?\d{2})?)\b/);if(!m)return"- "+c;const rest=c.replace(new RegExp("(?:^|\\s)(?:à|vers|depuis)\\s+"+m[1].replace(/\s/g,"\\s?"),"i")," ").replace(/^[\s,]+/,"").trim();return `- **${m[1]}** — ${cap(rest)}`}));
     S("Impact",ulS(impact));S("Risques",ulS(risk.filter(r=>!impact.includes(AG.short(r,110)))));S("Mesures immédiates",ulS(A.meas));S("Actions correctives",actTab(acts));break}
   case"croquis":L.push("# Croquis — "+title,sub,"","{{dessin}}");break;
-  default:L.push("# "+title,sub);S("Résumé",first?[first]:[]);S("À retenir",long?ulS(pts):[]);S("Décisions",ulS(dec));S("Risques",ulS(risk));S("Questions ouvertes",ulS(qs.map(q=>q.q)));S("Actions",actTab(acts))}
+  default:L.push("# "+title,sub);S("Résumé",first?[first]:[]);S("À retenir",ulS(long?pts:(A.fpt||[])));S("Décisions",ulS(dec));S("Risques",ulS(risk));S("Questions ouvertes",ulS(qs.map(q=>q.q)));S("Actions",actTab(acts))}
   if(L.length<=2&&!/^(?:carte|processus|plan|croquis)$/.test(p))L.push("","Pas assez de contenu dans l'enregistrement pour ce modèle.");
   return L.join("\n");
 }
@@ -1608,7 +1639,7 @@ async function analyse(t){
   const meta={mode,obj:$("m-obj").value.trim(),who:$("m-who").value.trim()};
   try{const r=await extract(t,meta);recText=t;
     const acts=(r.actions||[]).filter(a=>a&&a.summary&&a.date&&a.time).map(a=>({...a,type:TYPES[a.type]?a.type:"tache",on:!a.owner||a.owner==="Moi"}));
-    curH={t:Date.now(),...meta,titre:r.titre||"",points:(r.points||[]).map(String),dur:Math.round(elapsed()/6e4),text:t,resume:r.resume||"",decisions:(r.decisions||[]).map(String),risques:(r.risques||[]).map(String),questions:(r.questions||[]).map(q=>typeof q==="string"?{q,r:""}:{q:String(q.q||""),r:String(q.r||"")}).filter(q=>q.q),chrono:(r.chrono||[]).map(String),actions:acts};
+    curH={t:Date.now(),...meta,titre:r.titre||"",points:(r.points||[]).map(String),dur:Math.round(elapsed()/6e4),text:t,resume:r.resume||"",loc:!!r.loc,decisions:(r.decisions||[]).map(String),risques:(r.risques||[]).map(String),questions:(r.questions||[]).map(q=>typeof q==="string"?{q,r:""}:{q:String(q.q||""),r:String(q.r||"")}).filter(q=>q.q),chrono:(r.chrono||[]).map(String),actions:acts};
     showRes(curH);aiRewrite(false);$("rstate").textContent="Vérifiez puis inscrivez ce qui vous convient.";saveHist(curH);
     $("rres").scrollIntoView({behavior:"smooth",block:"start"});
     if(store.get("consigne-auto")!=="0"&&driveOK())saveDrive(curH);
@@ -1861,7 +1892,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="17";
+const VERSION="18";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
