@@ -1380,10 +1380,22 @@ const LEAD=new RegExp("^(?:(?:"+FILLW+")"+WB+"[\\s,:;.!-]*)+","i");
 const INL=R(/(?:^|[\s,])(?:euh+|heu+|hum+)\b[\s,]*/gi);
 const CLOSE=R(/^(?:voilà|c'est tout|c'est bon|merci|bonne journée|à bientôt|à demain|au revoir|bonne soirée|fin de)\b/i);
 const sp=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/’/g,"'");
+const BRK=R(/\s(?=(?:ensuite|puis|donc|alors|sinon|mais|par ailleurs|deuxièmement|troisièmement|enfin|également|en revanche|attention|question pour|est-ce qu(?:e|')|pourquoi|comment|combien|on a|on va|on est|il faut|il y a|il va|elle va|je vais|je dois|je suis|nous avons|nous allons|le risque|vous m'aviez|il me dit|elle me dit|elle a|il a|elle est|il est|elle dit|il dit|première chose|deuxième chose|pour l'instant|voilà|c'est tout|d'accord|merci|bonne journée|bonne soirée|\S+\s+(?:doit|doivent|devra|devront)|(?<!\b(?:de|d'|à|pour|pas|que|et|ou|doit|dois|faut|va|vais|peut|veut|pouvez|sans|me|te|nous|vous|le|la|les|lui|leur|y)\s)(?:réviser|préparer|envoyer|appeler|rappeler|commander|réparer|valider|transmettre|confirmer|vérifier|contacter|planifier|organiser|remplacer|installer|former|relire|signer))\b)/i);
+const CONJ=R(/\s(?=(?:et|que|qui|mais|parce que|pour|car|avec)\s)/i);
+const nw=x=>x.trim().split(/\s+/).length;
+function seg(s){
+  if(nw(s)<=28)return[s];
+  let parts=s.split(BRK),out=[];
+  for(const x of parts){if(out.length&&nw(out[out.length-1])<3)out[out.length-1]+=" "+x;else out.push(x)}
+  if(out.length>1&&nw(out[out.length-1])<3){const l=out.pop();out[out.length-1]+=" "+l}
+  const fin=[];
+  for(const x of out){let q=[x];while(nw(q[q.length-1])>26){const last=q.pop(),ps=last.split(CONJ);let a="",i=0;while(i<ps.length-1&&nw(a+" "+ps[i])<14){a+=" "+ps[i];i++}if(!a||i>=ps.length){q.push(last);break}q.push(a.trim(),ps.slice(i).join(" "));}fin.push(...q)}
+  return fin.map(x=>x.trim()).filter(Boolean);
+}
 function sentences(t){
   const raw=String(t||"").replace(/\r/g,"").replace(/’/g,"'").split(/(?<=[.!?…])\s+|\n+/);
   const out=[];
-  for(let s of raw){
+  for(let s of raw.flatMap(seg)){
     s=s.replace(INL," ").replace(/\s+/g," ").trim();
     for(let i=0;i<4;i++){const n=s.replace(LEAD,"").trim();if(n===s)break;s=n}
     s=s.replace(/^[,;:\-–\s]+/,"").replace(/[.!…]+$/,"").trim();
@@ -1398,7 +1410,7 @@ const MON="janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|
 const DL=new RegExp(WB+"(?:(?:avant|d'ici|pour|sous|jusqu'à|à partir de|dès)\\s+)?(?:le\\s+|la\\s+|l')?(?:demain|après-demain|aujourd'hui|ce soir|(?:"+DAY+")(?:\\s+prochain)?|\\d{1,2}\\s+(?:"+MON+")|\\d{1,2}[/.]\\d{1,2}(?:[/.]\\d{2,4})?|fin\\s+(?:de\\s+)?(?:la\\s+|le\\s+)?(?:semaine|mois|trimestre|année)|\\d+\\s*(?:heures?|jours?|semaines?))(?:\\s+(?:à\\s+)?\\d{1,2}\\s?h(?:\\s?\\d{2})?)?","i");
 const DL2=R(/\b(?:avant|d'ici|pour|sous)\s+(?:la\s+fin\s+du\s+(?:trimestre|mois|semaine)|\d+\s*(?:heures?|jours?))/i);
 const rx={
- qs:R(/^(?:est-ce que|pourquoi|comment|quand|combien|qui|quel(?:le)?s?)\b/i),
+ qs:R(/^(?:question|est-ce qu(?:e|')|pourquoi|comment|quand|combien|qui|quel(?:le)?s?)\b/i),
  dec:R(/\b(?:décid[ée]s?|décision|retenu|acté|il est convenu|on garde|on valide|validé|accord (?:pour|sur)|on opte|nous optons)\b/i),
  obl:R(/\b(?:doit|doivent|il faut)\b/i),
  past:R(/\b(?:hier|la semaine dernière|ce matin|il y a eu|a eu lieu|avait|m'aviez|promis)\b/i),
@@ -1431,7 +1443,9 @@ function mkAct(c0,full){
   let dl="";const m=c.match(DL2)||c.match(DL);if(m){dl=m[0].replace(/^\s+/,"");c=(c.slice(0,m.index)+c.slice(m.index+m[0].length)).replace(/\s{2,}/g," ").replace(/\s+([,.])/g,"$1").trim()}
   c=c.replace(R(/\s+(?:à|avant|pour|sous|d'ici)\s*$/i),"").trim();
   let owner="";const o=c.match(new RegExp("^("+NM+")\\s+(doit|doivent|va|devra|"+Object.keys(VB).join("|")+")"+WB+"\\s*(.*)$"));
-  if(o&&!PRON.test(o[1])){owner=o[1];const v=VB[o[2]];c=(["doit","doivent","va","devra"].includes(o[2])?o[3]:(v+" "+o[3]))}
+  const o2=!o&&c.match(/^([a-zéèêëîïôöûüç-]{3,})\s+(doit|doivent|devra)\b\s*(.*)$/);
+  if(o2&&!/^(?:il|elle|on|je|nous|vous|ils|elles|ce|cela|ça|qui|que|tout|tous|chacun|donc|alors)$/.test(o2[1])){owner=cap(o2[1]);c=o2[3]}
+  else if(o&&!PRON.test(o[1])){owner=o[1];const v=VB[o[2]];c=(["doit","doivent","va","devra"].includes(o[2])?o[3]:(v+" "+o[3]))}
   else if(R(/\b(?:je vais|je dois|dois|j'ai à)\b/i).test(c)){owner="Moi";c=c.replace(R(/^.*?\b(?:je vais|je dois|dois)\s+/i),"")}
   c=c.replace(R(/^(?:il|elle)\s+va\s+me\s+/i),"Me ");c=cap(c.replace(/\s+/g," ").trim());
   const a=localParse(full||c0);a.summary=c.length>3?c:a.summary;a.owner=owner;a.dl=dl;a.src=c0;return a;
@@ -1824,7 +1838,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="15";
+const VERSION="16";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
