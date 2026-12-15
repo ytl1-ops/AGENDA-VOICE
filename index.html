@@ -464,9 +464,10 @@ body{font-family:'Atkinson Hyperlegible',system-ui,sans-serif;letter-spacing:.00
 <section class="sheet" id="llm" hidden role="dialog" aria-modal="true" aria-labelledby="llmt" style="z-index:33">
   <h2 id="llmt">Rédaction par IA</h2>
   <p class="mute" style="margin:0">Sans IA, l'agent local reprend des phrases complètes de votre enregistrement : fidèle, mais il ne reformule pas. Avec une clé, un modèle de langage rédige des phrases courtes et fluides ; chaque nombre et nom propre est vérifié dans la transcription.</p>
-  <label for="llmprov">Fournisseur</label><select class="f" id="llmprov"><option value="gemini">Gemini (offre gratuite)</option><option value="anthropic">Anthropic</option><option value="openai">OpenAI</option></select>
+  <label for="llmprov">Fournisseur</label><select class="f" id="llmprov"><option value="gemini">Gemini (offre gratuite)</option><option value="groq">Groq (offre gratuite, données non conservées)</option><option value="anthropic">Anthropic</option><option value="openai">OpenAI</option></select>
   <details id="llmguide" open style="margin-top:8px"><summary>Guide pas à pas</summary>
   <ol class="mute" id="gd-gemini" style="margin:6px 0 0;padding-left:20px"><li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Ouvrir Google AI Studio</a> et vous connecter avec votre compte Google.</li><li>Toucher « Créer une clé API » (accepter les conditions si demandé).</li><li>Toucher la clé qui commence par « AIza », puis l'icône de copie.</li><li>Revenir ici, coller dans « Clé d'API », toucher « Tester et activer ».</li></ol>
+  <ol class="mute" id="gd-groq" hidden style="margin:6px 0 0;padding-left:20px"><li><a href="https://console.groq.com/keys" target="_blank" rel="noopener">Ouvrir la console Groq</a> et créer un compte (e-mail ou Google).</li><li>Toucher « Create API Key », nommer la clé, la copier tout de suite.</li><li>Coller ici et toucher « Tester et activer ». Limite gratuite : environ 1 000 requêtes et 200 000 jetons par jour, soit quelques dizaines de synthèses ; une réunion très longue peut dépasser la limite par minute.</li></ol>
   <ol class="mute" id="gd-anthropic" hidden style="margin:6px 0 0;padding-left:20px"><li><a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Ouvrir la console Anthropic</a> (compte payant, crédit à ajouter).</li><li>Toucher « Create Key », nommer la clé, copier-la tout de suite (elle ne s'affiche qu'une fois).</li><li>Coller ici et toucher « Tester et activer ».</li></ol>
   <ol class="mute" id="gd-openai" hidden style="margin:6px 0 0;padding-left:20px"><li><a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">Ouvrir la page des clés OpenAI</a> (compte payant, crédit à ajouter).</li><li>Toucher « Create new secret key », copier-la tout de suite.</li><li>Coller ici et toucher « Tester et activer ».</li></ol></details>
   <label for="llmkey">Clé d'API</label><input class="f" id="llmkey" type="password" autocomplete="off" spellcheck="false">
@@ -1765,14 +1766,14 @@ if(location.hash==="#debug")window.__dbg={verify,AG,genMd,TPLS};
 
 /* ---- modèle de langage externe (facultatif, clé personnelle gardée sur l'appareil) ---- */
 const LLM={get(){try{const c=JSON.parse(store.get("consigne-llm")||"null");return c&&c.key?c:null}catch(e){return null}},set(c){store.set("consigne-llm",JSON.stringify(c))},del(){try{localStorage.removeItem("consigne-llm")}catch(e){}}};
-const LLMDEF={anthropic:{url:"https://api.anthropic.com/v1/messages",model:"claude-sonnet-5-5"},openai:{url:"https://api.openai.com/v1/chat/completions",model:"gpt-4o-mini"},gemini:{base:"https://generativelanguage.googleapis.com/v1beta/models/",model:"gemini-2.5-flash"}};
+const LLMDEF={anthropic:{url:"https://api.anthropic.com/v1/messages",model:"claude-sonnet-5-5"},openai:{url:"https://api.openai.com/v1/chat/completions",model:"gpt-4o-mini"},groq:{url:"https://api.groq.com/openai/v1/chat/completions",model:"openai/gpt-oss-120b",alts:["openai/gpt-oss-20b","qwen/qwen3.8-27b"]},gemini:{base:"https://generativelanguage.googleapis.com/v1beta/models/",model:"gemini-2.5-flash"}};
 function llmShim(c){
   return{json:async(prompt,o)=>{
     let r,t;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),90000);
     try{
       if(c.prov==="anthropic")r=await fetch(LLMDEF.anthropic.url,{signal:ac.signal,method:"POST",headers:{"content-type":"application/json","x-api-key":c.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:c.model||LLMDEF.anthropic.model,max_tokens:4096,temperature:0.1,messages:[{role:"user",content:prompt}]})});
       else if(c.prov==="gemini")r=await fetch(LLMDEF.gemini.base+encodeURIComponent(c.model||LLMDEF.gemini.model)+":generateContent",{signal:ac.signal,method:"POST",headers:{"content-type":"application/json","x-goog-api-key":c.key},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.1,responseMimeType:"application/json"}})});
-      else r=await fetch(c.url||LLMDEF.openai.url,{signal:ac.signal,method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+c.key},body:JSON.stringify({model:c.model||LLMDEF.openai.model,temperature:0.1,response_format:{type:"json_object"},messages:[{role:"user",content:prompt}]})});
+      else{const G=c.prov==="groq",body={model:c.model||(G?LLMDEF.groq.model:LLMDEF.openai.model),temperature:0.1,response_format:{type:"json_object"},messages:[{role:"user",content:prompt}]};if(G)body.reasoning_effort="low";const call=b=>fetch(G?LLMDEF.groq.url:(c.url||LLMDEF.openai.url),{signal:ac.signal,method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+c.key},body:JSON.stringify(b)});r=await call(body);if(G&&r.status===400){delete body.reasoning_effort;r=await call(body)}}
     }catch(e){clearTimeout(to);throw new Error("réseau")}clearTimeout(to);
     if(r.status===400&&c.prov==="gemini"){const e=new Error("clé ou requête refusée");e.code="not_granted";throw e}
     if(r.status===401||r.status===403){const e=new Error("clé refusée");e.code="not_granted";throw e}
@@ -1787,7 +1788,7 @@ async function llmModels(key){try{const r=await fetch("https://generativelanguag
   const rank=n=>(/lite/i.test(n)?1:0)+(/latest/i.test(n)?-0.5:0);return ms.sort((a,b)=>rank(a)-rank(b)||b.localeCompare(a))}catch(e){return[]}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function quotaKind(e){const b=String(e.body||"");return /limit:\s*0\b/.test(b)||/free_tier[^"]*"?\s*,?[^]{0,200}limit:\s*0/i.test(b)?"zero":"rate"}
-function guideSet(){for(const k of["gemini","anthropic","openai"])$("gd-"+k).hidden=$("llmprov").value!==k}
+function guideSet(){for(const k of["gemini","groq","anthropic","openai"])$("gd-"+k).hidden=$("llmprov").value!==k}
 function llmOpen(){const c=LLM.get()||{};$("llmprov").value=c.prov||"gemini";$("llmkey").value=c.key||"";$("llmmodel").value=c.model||"";$("llmmodel").placeholder=LLMDEF[$("llmprov").value].model;$("llm-del").hidden=!c.key;$("llmst").textContent=c.key?"IA activée sur cet appareil.":"";guideSet();$("llmguide").open=!c.key;$("llm").hidden=false}
 $("sh-llm").onclick=llmOpen;
 $("llmprov").onchange=()=>{$("llmmodel").placeholder=LLMDEF[$("llmprov").value].model;guideSet()};
@@ -1795,11 +1796,11 @@ $("llm-close").onclick=()=>{$("llm").hidden=true};
 $("llm-save").onclick=async()=>{const key=$("llmkey").value.trim(),st=$("llmst"),b=$("llm-save");if(key.length<12){st.textContent="Collez d'abord une clé valide.";return}
   const c={prov:$("llmprov").value,key,model:$("llmmodel").value.trim()};b.disabled=true;
   const tryIt=async m=>{const s=llmShim({...c,model:m});const r=await s.json('Réponds uniquement avec le JSON {"ok":true}.');if(!r||(r.ok!==true&&r.ok!=="true"))throw new Error("réponse inattendue")};
-  const done=m=>{c.model=m||c.model;LLM.set(c);llmApply();st.textContent="Clé valide"+(m&&c.prov==="gemini"?" (modèle "+m+")":"")+". IA activée.";toast("IA activée sur cet appareil.");$("llm").hidden=true;if(curH)renderDoc()};
+  const done=m=>{c.model=m||c.model;LLM.set(c);llmApply();st.textContent="Clé valide"+(m&&(c.prov==="gemini"||c.prov==="groq")?" (modèle "+m+")":"")+". IA activée.";toast("IA activée sur cet appareil.");$("llm").hidden=true;if(curH)renderDoc()};
   try{
-    if(c.prov!=="gemini"){st.textContent="Test de la clé…";await tryIt(c.model||undefined);done();return}
+    if(c.prov!=="gemini"&&c.prov!=="groq"){st.textContent="Test de la clé…";await tryIt(c.model||undefined);done();return}
     st.textContent="Test de la clé…";
-    let cand=c.model?[c.model]:[LLMDEF.gemini.model];const notes=[];let tried=new Set(),listed=false,first=true;
+    let cand=c.model?[c.model]:c.prov==="groq"?[LLMDEF.groq.model,...LLMDEF.groq.alts]:[LLMDEF.gemini.model];const notes=[];let tried=new Set(),listed=false,first=true;
     for(let n=0;n<cand.length&&n<8;n++){const m=cand[n];if(tried.has(m))continue;tried.add(m);
       if(!first)await sleep(1200);first=false;
       st.textContent="Test du modèle "+m+"…";
@@ -1807,10 +1808,10 @@ $("llm-save").onclick=async()=>{const key=$("llmkey").value.trim(),st=$("llmst")
       catch(e){
         if(e.code==="not_granted")throw e;
         if(e.status===429)notes.push(m+" : "+(quotaKind(e)==="zero"?"pas de quota gratuit":"limite atteinte, réessayez dans une minute"));
-        else if(e.status===404)notes.push(m+" : indisponible");
+        else if(e.status===404||e.status===400)notes.push(m+" : indisponible");
         else if(e.message==="réseau")throw e;
         else notes.push(m+" : erreur "+(e.status||e.message));
-        if(!listed){listed=true;const l=await llmModels(key);if(l.length)cand=[...cand.slice(0,n+1),...l.filter(x=>x!==m)]}
+        if(!listed&&c.prov==="gemini"){listed=true;const l=await llmModels(key);if(l.length)cand=[...cand.slice(0,n+1),...l.filter(x=>x!==m)]}
         st.textContent=notes[notes.length-1]+(n+1<cand.length?". J'essaie le suivant…":".")}}
     throw Object.assign(new Error("aucun modèle"),{notes})
   }catch(e){
@@ -2172,7 +2173,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="25";
+const VERSION="26";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
