@@ -973,7 +973,7 @@ function drawMap(h){
   let items=[...rsx.map(t=>({k:"fait",t})),...g("decisions").map(t=>({k:"dec",t})),...g("actions").map(a=>({k:"act",t:a.summary,o:a.owner,src:a.src})),...g("risques").map(t=>({k:"risk",t})),...g("questions").map(q=>({k:"q",t:q.q||q})),...g("points").slice(0,4).map(t=>({k:"pt",t}))];
   items.forEach(it=>{it.i=idx(it.src||it.t);it.l=fullL(it.t)+(it.k==="act"&&it.o&&it.o!=="Moi"?" ("+it.o+")":"")});
   items=items.filter((it,n,a)=>a.findIndex(z=>z.l===it.l)===n).slice(0,16);
-  if(!items.length&&h.resume)items=String(h.resume).split(/(?<=[.!?])\s+/).slice(0,4).map(t=>({k:"pt",t,l:AG.label(t,8),i:-1}));
+  if(!items.length&&h.resume)items=String(h.resume).split(/(?<=[.!?])\s+/).slice(0,4).map(t=>({k:"pt",t,l:fullL(t),i:-1}));
   const T=AG.topics(A);let BR;
   if(T.length>=3&&(A.ss||[]).length>=14&&items.every(it=>it.i>=0)){const pal=["#2f5bd3","#0b8043","#d8432f","#6a4fb3","#b8860b","#00897b"];
     BR=T.map((t,n)=>({n:t.titre,c:pal[n%pal.length],l:items.filter(it=>t.i.includes(it.i))})).filter(b=>b.l.length)}
@@ -999,7 +999,7 @@ function drawMap(h){
 function drawPlan(h){
   const A=byDate(h.actions||[]),days=[...new Set(A.map(a=>a.date))];if(!A.length)return null;
   const PER=4,CW=270,G=20,PAD=30,W=PAD*2+PER*CW+(PER-1)*G,[tmp,t]=mkC(10,10);t.font="500 21px "+FONT;
-  const card=a=>{const L=wrapL(t,(a.done?"✓ ":"")+a.summary,CW-34,3);return{a,L,h:14+28+L.length*27+(a.owner?26:0)+12}};
+  const card=a=>{const L=wrapL(t,(a.done?"✓ ":"")+a.summary,CW-34,8);return{a,L,h:14+28+L.length*27+(a.owner?26:0)+12}};
   const rows=[];for(let i=0;i<days.length;i+=PER)rows.push(days.slice(i,i+PER).map(d=>A.filter(a=>a.date===d).map(card)));
   const rh=r=>56+Math.max(...r.map(col=>col.reduce((s,c)=>s+c.h+14,0)))+20;
   const H=PAD+rows.reduce((s,r)=>s+rh(r),0)+60,[c,x]=mkC(W,H);
@@ -1023,15 +1023,16 @@ function drawProc(h){
 }
 function drawSteps(S){
   if(!S.length)return null;
-  const PER=3,BW=340,BH=160,GX=70,GY=70,PAD=40,W=PAD*2+PER*BW+(PER-1)*GX,R=Math.ceil(S.length/PER),H=PAD*2+R*BH+(R-1)*GY,[c,x]=mkC(W,H);
-  const pos=i=>{const r=Math.floor(i/PER),k=i%PER,col=r%2?PER-1-k:k;return[PAD+col*(BW+GX),PAD+r*(BH+GY)]};
-  const arrow=(x1,y1,x2,y2)=>{x.strokeStyle="#5d6270";x.fillStyle="#5d6270";x.lineWidth=5;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();const a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-18*Math.cos(a-.45),y2-18*Math.sin(a-.45));x.lineTo(x2-18*Math.cos(a+.45),y2-18*Math.sin(a+.45));x.closePath();x.fill()};
-  for(let i=0;i<S.length-1;i++){const[a,b]=pos(i),[a2,b2]=pos(i+1);
-    if(b===b2){const dir=a2>a?1:-1;arrow(dir>0?a+BW+6:a-6,b+BH/2,dir>0?a2-6:a2+BW+6,b2+BH/2)}else arrow(a+BW/2,b+BH+6,a2+BW/2,b2-6)}
-  S.forEach((s,i)=>{const[px,py]=pos(i);x.fillStyle="#fff";rrect(x,px,py,BW,BH,16);x.fill();x.fillStyle=s.c+"18";x.fill();x.strokeStyle=s.c;x.lineWidth=4;rrect(x,px,py,BW,BH,16);x.stroke();
-    x.fillStyle=s.c;x.beginPath();x.arc(px+34,py+34,22,0,7);x.fill();x.fillStyle=s.c===COL.tache?"#2b2200":"#fff";x.font="700 24px "+FONT;x.textAlign="center";x.textBaseline="middle";x.fillText(String(i+1),px+34,py+35);
-    x.textAlign="left";x.textBaseline="top";x.fillStyle="#1d1f23";x.font="700 22px "+FONT;const L=wrapL(x,s.t,BW-100,3);L.forEach((l,j)=>x.fillText(l,px+70,py+16+j*28));
-    if(s.s){x.fillStyle="#5d6270";x.font="500 18px "+FONT;x.fillText(s.s,px+20,py+BH-34,BW-36)}});
+  const W=1000,PAD=40,BW=W-2*PAD,TX=96,GAP=56,[tmp,t]=mkC(10,10);t.font="700 30px "+FONT;
+  const bx=S.map(s=>{const L=wrapL(t,s.t,BW-TX-24,8);return{s,L,h:Math.max(100,26+L.length*40+(s.s?40:0)+18)}});
+  let H=PAD*2+bx.reduce((a,b)=>a+b.h,0)+GAP*(bx.length-1);const[c,x]=mkC(W,H);let y=PAD;
+  bx.forEach((b,i)=>{const s=b.s,px=PAD;
+    x.fillStyle="#fff";rrect(x,px,y,BW,b.h,18);x.fill();x.fillStyle=s.c+"18";x.fill();x.strokeStyle=s.c;x.lineWidth=4;rrect(x,px,y,BW,b.h,18);x.stroke();
+    x.fillStyle=s.c;x.beginPath();x.arc(px+48,y+50,26,0,7);x.fill();x.fillStyle=s.c===COL.tache?"#2b2200":"#fff";x.font="700 28px "+FONT;x.textAlign="center";x.textBaseline="middle";x.fillText(String(i+1),px+48,y+51);
+    x.textAlign="left";x.textBaseline="top";x.fillStyle="#1d1f23";x.font="700 30px "+FONT;b.L.forEach((l,k)=>x.fillText(l,px+TX,y+22+k*40));
+    if(s.s){x.fillStyle="#5d6270";x.font="500 24px "+FONT;x.fillText(s.s,px+TX,y+22+b.L.length*40+4,BW-TX-24)}
+    if(i<bx.length-1){const ax=px+48,a1=y+b.h+6,a2=y+b.h+GAP-6;x.strokeStyle="#5d6270";x.fillStyle="#5d6270";x.lineWidth=5;x.beginPath();x.moveTo(ax,a1);x.lineTo(ax,a2);x.stroke();x.beginPath();x.moveTo(ax,a2+4);x.lineTo(ax-14,a2-14);x.lineTo(ax+14,a2-14);x.closePath();x.fill()}
+    y+=b.h+GAP});
   return c;
 }
 /* dessin à main levée : traits [{c,w,p:[[x,y]…]}] sur 1200 x 800 */
@@ -1345,22 +1346,22 @@ function parseIndent(lines){const root={t:"",k:[]},st=[[-1,root]];
     while(st.length>1&&st[st.length-1][0]>=d)st.pop();const n={t,k:[]};st[st.length-1][1].k.push(n);st.push([d,n])}
   return root.k.length===1?root.k[0]:root}
 function drawTree(root){
-  const NW=210,NH=78,GX=26,GY=64,cnt=n=>{let c=1;n.k.forEach(k=>c+=cnt(k));return c};if(cnt(root)>40)throw new Error("trop d'éléments (40 au maximum)");
+  const NW=250,NH=130,GX=26,GY=64,cnt=n=>{let c=1;n.k.forEach(k=>c+=cnt(k));return c};if(cnt(root)>40)throw new Error("trop d'éléments (40 au maximum)");
   const wd=n=>n.k.length?Math.max(1,n.k.reduce((a,k)=>a+wd(k),0)):1,dp=n=>1+(n.k.length?Math.max(...n.k.map(dp)):0);
   const U=NW+GX,W=Math.max(700,wd(root)*U+40),H=dp(root)*(NH+GY)+20,[c,x]=mkC(W,H),PAL=["#2f5bd3","#6a4fb3","#0b8043","#b8860b"];
   const place=(n,l,d)=>{const w=wd(n);n.x=20+(l+w/2)*U;n.y=20+d*(NH+GY);let o=l;for(const k of n.k){place(k,o,d+1);o+=wd(k)}};place(root,0,0);
   const edges=n=>{for(const k of n.k){x.strokeStyle="#9aa3b5";x.lineWidth=3;x.beginPath();x.moveTo(n.x,n.y+NH);x.lineTo(n.x,n.y+NH+GY/2);x.lineTo(k.x,n.y+NH+GY/2);x.lineTo(k.x,k.y);x.stroke();edges(k)}};edges(root);
   const nodes=(n,d)=>{const col=PAL[Math.min(d,PAL.length-1)];x.fillStyle=d?col+"20":col;rrect(x,n.x-NW/2,n.y,NW,NH,14);x.fill();x.strokeStyle=col;x.lineWidth=3;x.stroke();
-    x.font="700 21px "+FONT;x.fillStyle=d?"#1d1f23":"#fff";x.textAlign="center";x.textBaseline="top";const L=wrapL(x,n.t||"…",NW-20,2);L.forEach((s,i)=>x.fillText(s,n.x,n.y+(NH-L.length*26)/2+i*26+2));n.k.forEach(k=>nodes(k,d+1))};nodes(root,0);
+    x.font="700 21px "+FONT;x.fillStyle=d?"#1d1f23":"#fff";x.textAlign="center";x.textBaseline="top";const L=wrapL(x,n.t||"—",NW-20,4);L.forEach((s,i)=>x.fillText(s,n.x,n.y+(NH-L.length*26)/2+i*26+2));n.k.forEach(k=>nodes(k,d+1))};nodes(root,0);
   return c}
 function drawCycle(items){
-  const n=items.length,W=1200,H=800,[c,x]=mkC(W,H),cx=W/2,cy=H/2,rx=440,ry=280,NW=250,NH=90;
+  const n=items.length,W=1300,H=1000,[c,x]=mkC(W,H),cx=W/2,cy=H/2,rx=470,ry=340,NW=300,NH=150;
   const ang=i=>-Math.PI/2+i*2*Math.PI/n,pt=a=>[cx+rx*Math.cos(a),cy+ry*Math.sin(a)];
   for(let i=0;i<n;i++){const a1=ang(i)+.32,a2=ang(i+1)-.32;if(n===1)break;x.strokeStyle="#5d6270";x.lineWidth=5;x.beginPath();x.ellipse(cx,cy,rx,ry,0,a1,a2);x.stroke();
     const[ex,ey]=pt(a2),tx=-rx*Math.sin(a2),ty=ry*Math.cos(a2),t=Math.atan2(ty,tx);x.fillStyle="#5d6270";x.beginPath();x.moveTo(ex,ey);x.lineTo(ex-20*Math.cos(t-.45),ey-20*Math.sin(t-.45));x.lineTo(ex-20*Math.cos(t+.45),ey-20*Math.sin(t+.45));x.closePath();x.fill()}
   const PAL=["#2f5bd3","#0b8043","#6a4fb3","#d8432f","#b8860b","#2f5bd3","#0b8043","#6a4fb3"];
   items.forEach((t,i)=>{const[px,py]=pt(ang(i)),col=PAL[i%PAL.length];x.fillStyle="#fff";rrect(x,px-NW/2,py-NH/2,NW,NH,16);x.fill();x.fillStyle=col+"20";x.fill();x.strokeStyle=col;x.lineWidth=4;x.stroke();
-    x.font="700 22px "+FONT;x.fillStyle="#1d1f23";x.textAlign="center";x.textBaseline="top";const L=wrapL(x,t,NW-24,2);L.forEach((s,k)=>x.fillText(s,px,py-L.length*14+k*28+1))});
+    x.font="700 22px "+FONT;x.fillStyle="#1d1f23";x.textAlign="center";x.textBaseline="top";const L=wrapL(x,t,NW-24,5);L.forEach((s,k)=>x.fillText(s,px,py-L.length*14+k*28+1))});
   return c}
 function genLocal(inst){
   let s=inst.trim(),kind="flux";const head=s.match(/^([^:\n]{0,60}):\s*([\s\S]+)$/),key=(head?head[1]:s.slice(0,40)).toLowerCase();
@@ -2173,7 +2174,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="26";
+const VERSION="27";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
