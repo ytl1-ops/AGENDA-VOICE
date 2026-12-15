@@ -237,6 +237,19 @@ details.adv .cc{border-style:dashed}
 .doc h5.tp{margin:14px 0 4px}
 .ask{display:flex;gap:8px;margin:6px 0}.ask .f{flex:1;margin:0}#askr:empty{display:none}#askr{margin:4px 0 10px}
 .rcl{display:grid;gap:6px;margin:4px 0}.rcl label{display:flex;gap:10px;align-items:center;font-size:15px;min-height:40px;margin:0}.rcl input{width:22px;height:22px}
+.nai{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.nai small{display:block;color:var(--mute)}
+.dock{flex-direction:column;align-items:stretch;gap:8px}
+.tabbar{display:flex;align-items:flex-end;justify-content:space-between;background:var(--bg2);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:6px 8px 4px}
+.tb{flex:1;position:relative;min-height:54px;display:grid;justify-items:center;align-content:center;gap:2px;background:none;border:0;color:var(--mute);font:600 11px Figtree,system-ui,sans-serif;padding:0}
+.tb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tb[aria-current=page]{color:var(--acc)}.tb[aria-current=page] svg{stroke-width:2.4}
+.tabbar .mic{width:62px;height:62px;border-radius:50%;margin:-30px 4px 0;border:5px solid var(--bg)}
+.bdg{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--now);color:#fff;font:700 11px/18px Figtree,system-ui,sans-serif;text-align:center;padding:0 4px;font-style:normal}
+.qk{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;border-bottom:1px solid var(--line);scrollbar-width:none}.qk::-webkit-scrollbar{display:none}
+.qk button{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:var(--bg2);color:inherit;font:600 13px Figtree,system-ui,sans-serif}
+.qk svg{width:18px;height:18px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nsi{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.nso{flex:1;text-align:left;background:none;border:0;color:inherit;padding:8px 0;font:14px Figtree,system-ui,sans-serif}.nso b{display:block}.nso small{display:block;color:var(--mute);margin-top:2px}
+main{padding-bottom:170px}.live{bottom:calc(150px + env(safe-area-inset-bottom))}
 .snm{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}.snm button{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;background:none;color:inherit;font:13px Figtree,system-ui,sans-serif}
 [hidden]{display:none!important}
 @media(max-width:460px){.sync{display:none}}
@@ -252,6 +265,7 @@ details.adv .cc{border-style:dashed}
   <button class="ico" id="next" aria-label="Période suivante"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
   <button class="ico" id="tdy" aria-label="Revenir à aujourd'hui"><span class="today" id="tdyn">1</span></button>
 </header>
+<div class="qk" id="qk" role="toolbar" aria-label="Raccourcis"><button type="button" id="qk-reu"><svg viewBox="0 0 24 24"><path d="M17 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM21 20v-2a4 4 0 0 0-3-3.9"/></svg>Réunion</button><button type="button" id="qk-ecr"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>Écrire</button><button type="button" id="qk-last"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 13h7M9 17h5"/></svg>Dernière synthèse</button><button type="button" id="qk-ics"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>Exporter .ics</button></div>
 <main id="main" tabindex="-1"></main>
 
 <div class="dock">
@@ -259,7 +273,13 @@ details.adv .cc{border-style:dashed}
     <input id="qtxt" enterkeyhint="send" aria-label="Saisie rapide" placeholder="Ex. : appeler Koné demain 9 h">
     <button class="ico" id="qgo" aria-label="Préparer la fiche"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   </form>
-  <button class="mic" id="mic" aria-label="Dicter une consigne"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <nav class="tabbar" aria-label="Navigation principale">
+    <button type="button" class="tb" id="tb-agenda" data-nav="agenda" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4"/></svg><span>Agenda</span></button>
+    <button type="button" class="tb" id="tb-notes" data-nav="notes" aria-current="false"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></svg><span>Notes</span></button>
+    <button class="mic" id="mic" aria-label="Dicter une consigne"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button type="button" class="tb" id="tb-alarm" data-nav="alarm" aria-current="false"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M5 4 3 6M19 4l2 2M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"/></svg><span>Alarmes</span><i class="bdg" id="alb" hidden></i></button>
+    <button type="button" class="tb" id="tb-more" data-nav="more" aria-current="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+  </nav>
 </div>
 <div class="live" id="live" hidden aria-live="polite"></div>
 
@@ -326,6 +346,12 @@ details.adv .cc{border-style:dashed}
     <h3>Résumé</h3><div class="resume" id="rsum"></div>
     <h3 id="rh">Actions repérées</h3><div id="ritems"></div>
     <div class="acts"><button class="btn p" id="rsave">Inscrire la sélection</button></div>
+    <h3>Alarme sur cette note</h3>
+    <div class="chips" id="naopts"><button type="button" data-m="30">Dans 30 min</button><button type="button" data-m="120">Dans 2 h</button><button type="button" data-m="tom">Demain 8 h</button><button type="button" data-m="pick">Choisir…</button></div>
+    <input class="f" type="datetime-local" id="napick" hidden aria-label="Date et heure de l'alarme">
+    <div id="nalist"></div>
+    <label class="rcl" style="margin-top:6px"><span style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="naauto"> Alarme automatique pour chaque échéance citée dans une note</span></label>
+    <p class="mute" style="margin:4px 2px">L'alarme sonne tant que l'appli est ouverte ou installée. Pour sonner téléphone fermé, inscrivez l'action dans Google Agenda.</p>
     </div>
     <div id="tabS" hidden>
     <button type="button" class="tpbtn" id="tpbtn" aria-haspopup="dialog"><span>Modèle</span><b id="tpname">Complet</b><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -432,6 +458,25 @@ details.adv .cc{border-style:dashed}
     <button class="btn" id="dr-er" aria-pressed="false">Gomme</button><button class="btn" id="dr-undo">Annuler le trait</button><button class="btn" id="dr-clear">Tout effacer</button>
   </div>
 </section>
+<section class="sheet" id="notes" hidden role="dialog" aria-modal="true" aria-labelledby="nst" style="z-index:33">
+  <h2 id="nst">Mes notes</h2>
+  <input class="f" id="nsq" type="search" placeholder="Rechercher dans mes notes" aria-label="Rechercher dans mes notes">
+  <div id="nslist"></div>
+  <div class="acts stick"><button class="btn g" id="ns-close">Fermer</button></div>
+</section>
+<section class="sheet" id="als" hidden role="dialog" aria-modal="true" aria-labelledby="alt2" style="z-index:33">
+  <h2 id="alt2">Alarmes</h2>
+  <h3>À venir</h3><div id="allist"></div>
+  <h3>Nouvelle alarme</h3>
+  <input class="f" id="altxt" maxlength="80" placeholder="Ex. : relire le compte rendu" aria-label="Texte de l'alarme">
+  <div class="chips" id="alopts" style="margin-top:8px"><button type="button" data-m="30">Dans 30 min</button><button type="button" data-m="120">Dans 2 h</button><button type="button" data-m="tom">Demain 8 h</button><button type="button" data-m="pick">Choisir…</button></div>
+  <input class="f" type="datetime-local" id="alpick" hidden aria-label="Date et heure">
+  <label class="rcl" style="margin-top:8px"><span style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="alauto"> Alarme automatique pour chaque échéance citée dans une note</span></label>
+  <p class="mute" id="alnotif" role="status" style="margin:6px 2px"></p>
+  <button class="btn g" id="alperm" hidden>Activer les notifications</button>
+  <p class="mute" style="margin:6px 2px">Pour sonner téléphone fermé, inscrivez l'action dans Google Agenda.</p>
+  <div class="acts stick"><button class="btn g" id="al-close">Fermer</button></div>
+</section>
 <div class="alarm" id="alarm" hidden role="alertdialog" aria-labelledby="alt">
   <span class="k" id="alk"></span><h3 id="alt"></h3><p class="mute" id="alw" style="margin:0"></p>
   <div class="acts"><button class="btn g" id="snz">Dans 5 min</button><button class="btn p" id="aok">J'ai vu</button></div>
@@ -495,7 +540,7 @@ const narrow=()=>innerWidth<700;
 let tt;const toast=t=>{const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,4200)};
 let lastFocus=null;
 const open=id=>{const el=$(id);if(!el.hidden&&!$("scrim").hidden)return;lastFocus=document.activeElement;$("scrim").hidden=false;el.hidden=false;el.setAttribute("tabindex","-1");try{el.focus({preventScroll:true})}catch(e){}};
-const closeAll=()=>{for(const id of["scrim","drawer","card","det","rec","gadd","gen","cm","tp","llm","rc"])$(id).hidden=true};
+const closeAll=()=>{for(const id of["scrim","drawer","card","det","rec","gadd","gen","cm","tp","llm","rc","notes","als"])$(id).hidden=true};
 const stopRec=()=>{if(listening&&dict){userStop=true;dict.stop().catch(()=>{})}};
 $("scrim").onclick=()=>{if(!$("rec").hidden)stopRec();closeAll()};$("menu").onclick=()=>open("drawer");
 addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("rec").hidden)stopRec();closeAll()}});
@@ -1394,7 +1439,7 @@ $("sh-cmedit").onclick=()=>openCm(tpl.slice(2));
 
 /* ---- onglets, choix du modèle, transcription ---- */
 let tab="A";
-function setTab(k){tab=k;for(const id of["A","S","T"])$("tab"+id).hidden=id!==k;for(const b of $("tabs").children)b.setAttribute("aria-selected",b.dataset.t===k);if(k==="T")updateTr();if(k==="S"&&curH)renderDoc()}
+function setTab(k){tab=k;if(k==="A")try{renderNA()}catch(e){}for(const id of["A","S","T"])$("tab"+id).hidden=id!==k;for(const b of $("tabs").children)b.setAttribute("aria-selected",b.dataset.t===k);if(k==="T")updateTr();if(k==="S"&&curH)renderDoc()}
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.t)};
 const RLAB={dec:"Décision",act:"Action",risk:"Risque",q:"Question",def:"Définition",pt:"Point clé",resume:"Résumé",pos:"Atout",vig:"Vigilance",meas:"Mesure",ign:"Ignorée"};
 const RMENU=[["dec","Décision"],["act","Action"],["risk","Risque"],["q","Question"],["pt","Point clé"],["ign","Ignorer"],["auto","Auto"]];
@@ -1717,9 +1762,76 @@ async function ask(){const q=$("askq").value.trim();if(!curH||q.length<3)return;
       el.innerHTML="<b>Réponse :</b> "+esc(t)+(v.bad.length?` <span class="mute">(à vérifier : ${esc(v.bad.join(", "))})</span>`:"")}catch(e){const el=$("askai");if(el)el.textContent=""}}}
 $("ask-go").onclick=ask;$("askq").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();ask()}};
 
+/* ---- alarmes sur les notes dictées ou écrites ---- */
+let NA=[];try{NA=JSON.parse(store.get("consigne-alarmes-notes")||"[]");if(!Array.isArray(NA))NA=[]}catch(e){NA=[]}
+const saveNA=()=>store.set("consigne-alarmes-notes",JSON.stringify(NA.slice(-150)));
+const naAutoOn=()=>store.get("consigne-naauto")!=="0";
+const naPseudo=a=>({id:"na"+a.id,ty:TYPES[a.ty]?a.ty:"tache",title:a.title,start:new Date(a.at),rems:[0],loc:"",allDay:false});
+function naTick(){const now=Date.now();let ch=0;
+  for(const a of NA){if(a.fired||a.off)continue;if(now>=a.at){a.fired=1;ch=1;if(now-a.at<6*36e5)queue.push([naPseudo(a),0])}}
+  if(ch)saveNA()}
+function naAdd(a){NA.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),...a});saveNA();
+  if(SA&&"Notification" in window&&Notification.permission==="default")Notification.requestPermission().then(()=>{try{initCx()}catch(e){}});renderNA()}
+function naWhen(at){const d=new Date(at),n=new Date(),same=d.toDateString()===n.toDateString();return(same?"aujourd'hui":JOURS[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()])+" à "+fh(d)}
+function renderNA(){if(!curH)return;const l=NA.filter(a=>a.t===curH.t&&!a.off);
+  $("nalist").innerHTML=l.length?l.map(a=>`<div class="nai"><span>⏰ ${esc(naWhen(a.at))}<small>${esc(a.title)}${a.fired?" · sonnée":""}</small></span><button type="button" class="btn g" data-d="${a.id}" aria-label="Supprimer l'alarme">Supprimer</button></div>`).join(""):"";
+  $("naauto").checked=naAutoOn()}
+function naAuto(h){if(!naAutoOn()||!h||!h.t)return;const now=Date.now();let n=0;
+  for(const a of(h.actions||[])){const dl=a.dl||"";if(!R(/\b(?:demain|après-demain|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|\d{1,2}[\/.]\d{1,2}|\d{1,2}\s?h|\d{1,2}\s+(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre))\b/i).test(dl)||!a.date||!a.time)continue;const k=h.t+"|"+a.summary;if(NA.some(x=>x.k===k))continue;
+    const ev=new Date(a.date+"T"+a.time+":00").getTime();if(!(ev>now))continue;const at=ev-now>45*6e4?ev-30*6e4:ev;
+    NA.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),k,t:h.t,ty:a.type,title:(/^appel/i.test(a.summary)?"":(a.type==="appel"?"Appel : ":"À faire : "))+a.summary+" ("+dl+")",at});n++}
+  if(n){saveNA();renderNA();if(SA&&"Notification" in window&&Notification.permission==="default")Notification.requestPermission()}}
+$("naopts").onclick=e=>{const b=e.target.closest("button");if(!b||!curH)return;const m=b.dataset.m;
+  if(m==="pick"){$("napick").hidden=!$("napick").hidden;if(!$("napick").hidden)$("napick").focus();return}
+  let at;if(m==="tom"){const d=new Date();d.setDate(d.getDate()+1);d.setHours(8,0,0,0);at=d.getTime()}else at=Date.now()+(+m)*6e4;
+  naAdd({t:curH.t,ty:"tache",title:"Relire la note : "+docTitle(curH).slice(0,60),at});toast("Alarme réglée : "+naWhen(at)+".")};
+$("napick").onchange=()=>{const v=$("napick").value;if(!v||!curH)return;const at=new Date(v).getTime();if(!(at>Date.now())){toast("Choisissez une heure à venir.");return}
+  naAdd({t:curH.t,ty:"tache",title:"Relire la note : "+docTitle(curH).slice(0,60),at});$("napick").hidden=true;$("napick").value="";toast("Alarme réglée : "+naWhen(at)+".")};
+$("nalist").onclick=e=>{const b=e.target.closest("[data-d]");if(!b)return;const a=NA.find(x=>x.id===b.dataset.d);if(a){a.off=1;saveNA();renderNA()}};
+$("naauto").onchange=()=>{store.set("consigne-naauto",$("naauto").checked?"1":"0");toast($("naauto").checked?"Alarmes automatiques activées.":"Alarmes automatiques désactivées.")};
+setInterval(naTick,20e3);setTimeout(naTick,1800);
+
+/* ---- navigation : barre d'accès, notes, alarmes, raccourcis ---- */
+const fmtIn=at=>{const m=Math.round((at-Date.now())/6e4);return m<=0?"maintenant":m<60?"dans "+m+" min":m<1440?"dans "+Math.round(m/60)+" h":"dans "+Math.round(m/1440)+" j"};
+function alList(){const L=[];
+  for(const a of NA)if(!a.off&&!a.fired)L.push({at:a.at,t:a.title,ty:a.ty||"tache",id:a.id,note:1});
+  for(const e of(upcoming||[])){if(e.allDay)continue;for(const m of e.rems){const at=e.start.getTime()-m*6e4;if(at>Date.now()&&at<Date.now()+48*36e5)L.push({at,t:e.title,ty:e.ty,ag:1})}}
+  return L.sort((a,b)=>a.at-b.at)}
+function alBadge(){const n=alList().filter(x=>x.at<Date.now()+24*36e5).length;const b=$("alb");b.hidden=!n;b.textContent=n>9?"9+":n}
+function renderAls(){const L=alList().slice(0,12);
+  $("allist").innerHTML=L.length?L.map(x=>`<div class="nai"><span>⏰ ${esc(naWhen(x.at))} <small>${esc(x.t)} · ${fmtIn(x.at)}${x.ag?" · Agenda":""}</small></span>${x.note?`<button type="button" class="btn g" data-d="${x.id}">Supprimer</button>`:""}</div>`).join(""):`<p class="mute">Aucune alarme à venir.</p>`;
+  $("alauto").checked=naAutoOn();
+  const ok="Notification" in window;$("alnotif").textContent=!SA?"Dans Claude, les alarmes sonnent pendant que la page est ouverte.":!ok?"Ce navigateur n'affiche pas de notifications : l'alarme sonne dans l'appli.":Notification.permission==="granted"?"Notifications du téléphone activées.":Notification.permission==="denied"?"Notifications refusées dans le navigateur : l'alarme sonne dans l'appli.":"Notifications non activées.";
+  $("alperm").hidden=!(SA&&ok&&Notification.permission==="default");alBadge()}
+function renderNotes(){const q=AG.sp($("nsq").value||""),l=hist().filter(h=>!q||AG.sp((h.obj||"")+" "+(h.titre||"")+" "+(h.resume||"")+" "+(h.text||"")).includes(q));
+  $("nslist").innerHTML=l.length?l.map(h=>{const d=new Date(h.t),n=(h.actions||[]).length;return`<div class="nsi"><button type="button" class="nso" data-t="${h.t}"><b>${esc((h.obj||h.titre||h.resume||h.text||"Note").slice(0,70))}</b><small>${h.mode==="reunion"?"Réunion · ":"Note · "}${JC[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} · ${fh(d)} · ${n} action${n>1?"s":""}${h.drive?" · Drive":""}</small></button><button type="button" class="btn g" data-x="${h.t}" aria-label="Supprimer la note">Supprimer</button></div>`}).join(""):`<p class="mute">${q?"Aucune note ne correspond.":"Aucune note enregistrée pour l'instant."}</p>`}
+function openNote(h){closeAll();curH=h;recText=h.text;$("rtxt").value=h.text;setMode(h.mode||"note");$("m-obj").value=h.obj||"";$("m-who").value=h.who||"";showRes(h);$("timer").textContent=mmss((h.dur||0)*6e4);$("rstate").textContent="Note du "+new Date(h.t).toLocaleDateString("fr-FR");open("rec");setTab("S")}
+function setNav(k){for(const b of document.querySelectorAll(".tabbar .tb"))b.setAttribute("aria-current",b.dataset.nav===k?"page":"false")}
+$("tb-agenda").onclick=()=>{closeAll();setNav("agenda");try{$("main").scrollTo({top:0,behavior:"smooth"})}catch(e){}};
+$("tb-notes").onclick=()=>{closeAll();renderNotes();open("notes");setNav("notes")};
+$("tb-alarm").onclick=()=>{closeAll();renderAls();open("als");setNav("alarm")};
+$("tb-more").onclick=()=>{closeAll();open("drawer");setNav("more")};
+$("scrim").addEventListener("click",()=>setNav("agenda"));
+$("nsq").oninput=renderNotes;$("ns-close").onclick=()=>{closeAll();setNav("agenda")};$("al-close").onclick=()=>{closeAll();setNav("agenda")};
+$("nslist").onclick=e=>{const o=e.target.closest(".nso");if(o){const h=hist().find(x=>String(x.t)===o.dataset.t);if(h)openNote(h);return}
+  const x=e.target.closest("[data-x]");if(x){store.set("consigne-notes",JSON.stringify(hist().filter(h=>String(h.t)!==x.dataset.x)));try{showHist()}catch(e){}renderNotes();toast("Note supprimée.")}};
+$("allist").onclick=e=>{const b=e.target.closest("[data-d]");if(b){const a=NA.find(x=>x.id===b.dataset.d);if(a){a.off=1;saveNA();renderAls()}}};
+$("alauto").onchange=()=>{store.set("consigne-naauto",$("alauto").checked?"1":"0");toast($("alauto").checked?"Alarmes automatiques activées.":"Alarmes automatiques désactivées.")};
+$("alperm").onclick=()=>Notification.requestPermission().then(()=>{renderAls();try{initCx()}catch(e){}});
+function alNew(at){const t=$("altxt").value.trim()||"Alarme";if(!(at>Date.now())){toast("Choisissez une heure à venir.");return}naAdd({t:0,ty:"tache",title:t.slice(0,80),at});$("altxt").value="";$("alpick").hidden=true;$("alpick").value="";renderAls();toast("Alarme réglée : "+naWhen(at)+".")}
+$("alopts").onclick=e=>{const b=e.target.closest("button");if(!b)return;const m=b.dataset.m;if(m==="pick"){$("alpick").hidden=!$("alpick").hidden;return}
+  let at;if(m==="tom"){const d=new Date();d.setDate(d.getDate()+1);d.setHours(8,0,0,0);at=d.getTime()}else at=Date.now()+(+m)*6e4;alNew(at)};
+$("alpick").onchange=()=>{if($("alpick").value)alNew(new Date($("alpick").value).getTime())};
+setInterval(alBadge,30e3);setTimeout(alBadge,2000);
+/* raccourcis */
+$("qk-reu").onclick=()=>{closeAll();resetRec();setMode("reunion");open("rec");recStart()};
+$("qk-ecr").onclick=()=>{closeAll();resetRec();setMode("note");open("rec");setTimeout(()=>$("rtxt").focus(),200)};
+$("qk-last").onclick=()=>{const l=hist();if(l.length)openNote(l[0]);else toast("Aucune note enregistrée pour l'instant.")};
+$("qk-ics").onclick=()=>$("icsall").click();
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
-  recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);setTab(h.mode==="reunion"?"S":"A");
+  recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);setTab(h.mode==="reunion"?"S":"A");naAuto(h);
 }
 async function analyse(t){
   t=t.trim();if(!t){$("rstate").textContent="Rien à analyser : enregistrez ou écrivez d'abord.";return}
@@ -1908,7 +2020,7 @@ function tick(){
     for(const m of e.rems){const at=e.start.getTime()-m*6e4,key=e.id+"|"+e.start.getTime()+"|"+m;
       if(now>=at&&now-at<15*6e4&&!fired.has(key)){fired.add(key);queue.push([e,m])}}}
   store.set("consigne-vus",JSON.stringify([...fired].slice(-200)));
-  if($("alarm").hidden&&queue.length)ring(...queue.shift());
+  naTick();if($("alarm").hidden&&queue.length)ring(...queue.shift());
 }
 let alEv=null;
 function ring(e,m){
@@ -1980,7 +2092,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="19";
+const VERSION="20";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
