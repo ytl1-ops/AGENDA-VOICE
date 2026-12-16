@@ -455,7 +455,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
     <p class="mute" id="shnote" style="margin:6px 2px 0"></p>
   </div>
   <div id="tabT" hidden>
-    <p class="mute" id="trmeta" style="margin:4px 2px"></p>
+    <p class="mute" id="trmeta" style="margin:4px 2px"></p><div class="doc" id="trorig" hidden><b>Transcription originale (anglais)</b><p id="trorig-t" style="white-space:pre-wrap;margin:6px 0"></p><p class="mute" style="margin:0">Ci-dessous : version française traduite, utilisée pour la synthèse.</p></div>
     <div class="ask"><input class="f" id="askq" placeholder="Demander : qui doit valider le devis ?" enterkeyhint="search" aria-label="Poser une question sur l'enregistrement"><button class="btn p" id="ask-go">Demander</button></div><div class="doc" id="askr" role="status"></div><p class="mute" id="trsum" style="margin:2px"></p><div class="doc" id="trtxt"></div><details style="margin-top:10px"><summary>Texte brut</summary><div class="doc" id="trraw" style="white-space:pre-wrap"></div></details>
     <div class="acts"><button class="btn g" id="tr-copy">Copier la transcription</button></div>
   </div>
@@ -1551,7 +1551,7 @@ const nrm=t=>AG.sp(String(t).replace(/\*\*/g,"")).replace(/\s+/g," ");
 function shownSet(h){const A=AG.of(h),md=nrm(genMd(h,AIT(tpl)?tpl:"complet"));return A.ss.map((s,i)=>{if(md.includes(nrm(s).slice(0,24)))return true;
   if(A.role[i]==="act")return(A.actions||[]).some(a=>a.src&&s.includes(a.src.slice(0,20))&&md.includes(nrm(a.summary).slice(0,18)));return false})}
 function recapStat(h){const A=AG.of(h);if(!A.ss.length)return null;const sh=shownSet(h);let kept=0,warn=0,sec=0;A.ss.forEach((s,i)=>{const r=A.role[i];if(sh[i])kept++;else if(r&&r!=="ign")sec++;if(!sh[i]&&r!=="ign"&&/\d/.test(s))warn++});return{A,sh,kept,warn,sec,n:A.ss.length}}
-function updateTr(){if(!curH)return;const t=String(curH.text||"");const n=t.trim()?t.trim().split(/\s+/).length:0;$("trmeta").textContent=fdate(curH.t)+" · "+n+" mots";
+function updateTr0(){if(!curH)return;const t=String(curH.text||"");const n=t.trim()?t.trim().split(/\s+/).length:0;$("trmeta").textContent=fdate(curH.t)+" · "+n+" mots";
   const st=recapStat(curH);$("trraw").textContent=t;
   if(!st){$("trtxt").textContent=t||"Aucune transcription.";$("trsum").textContent="";return}
   $("trsum").textContent=`Récap : ${st.kept} phrases reprises dans le compte rendu, ${st.sec} secondaires, ${st.n-st.kept-st.sec} ignorées, sur ${st.n}. `+(st.warn?`${st.warn} phrase(s) avec un chiffre ou une date ne sont pas reprises : à vérifier (en jaune). `:"Aucun chiffre ni date laissé de côté. ")+"Touchez une phrase pour la classer.";
@@ -1569,7 +1569,7 @@ $("trtxt").onclick=e=>{const m=e.target.closest(".snm");
   const d=e.target.closest(".sn");if(!d)return;const open=$("trtxt").querySelector(".snm");const same=open&&open.dataset.i===d.dataset.i;if(open)open.remove();if(same)return;
   const mm=document.createElement("div");mm.className="snm";mm.dataset.i=d.dataset.i;mm.innerHTML=RMENU.map(([k,n])=>`<button type="button" data-r="${k}">${n}</button>`).join("");d.after(mm)};
 $("recapbtn").onclick=()=>setTab("T");
-$("tr-copy").onclick=()=>curH&&copyTxt(String(curH.text||""),"Transcription copiée.");
+
 $("tpbtn").onclick=()=>{$("tp").hidden=false};
 $("tp-close").onclick=()=>{$("tp").hidden=true};
 const _ue=uiExtra;uiExtra=function(){_ue();const d=allTpls().find(t=>t[0]===tpl);$("tpname").textContent=d?d[1]:"Complet";$("sh-llm").hidden=!SA;const st=curH&&recapStat(curH);$("recapbtn").hidden=!st;if(st)$("recapbtn").textContent=`Récap de contrôle : ${st.kept}/${st.n} phrases reprises`+(st.warn?` · ${st.warn} à vérifier`:" · rien d'oublié")};
@@ -1941,7 +1941,7 @@ function renderAls(){const L=alList().slice(0,12);
   $("alperm").hidden=!(SA&&ok&&Notification.permission==="default");alBadge()}
 function renderNotes(){const q=AG.sp($("nsq").value||""),l=hist().filter(h=>!q||AG.sp((h.obj||"")+" "+(h.titre||"")+" "+(h.resume||"")+" "+(h.text||"")).includes(q));
   $("nslist").innerHTML=l.length?l.map(h=>{const d=new Date(h.t),n=(h.actions||[]).length;return`<div class="nsi"><button type="button" class="nso" data-t="${h.t}"><b>${esc((h.obj||h.titre||h.resume||h.text||"Note").slice(0,70))}</b><small>${h.mode==="reunion"?"Réunion · ":"Note · "}${JC[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} · ${fh(d)} · ${n} action${n>1?"s":""}${h.drive?" · Drive":""}</small></button><button type="button" class="btn g" data-x="${h.t}" aria-label="Supprimer la note">Supprimer</button></div>`}).join(""):`<p class="mute">${q?"Aucune note ne correspond.":"Aucune note enregistrée pour l'instant."}</p>`}
-function openNote(h){closeAll();curH=h;recText=h.text;$("rtxt").value=h.text;setMode(h.mode||"note");$("m-obj").value=h.obj||"";$("m-who").value=h.who||"";showRes(h);$("timer").textContent=mmss((h.dur||0)*6e4);$("rstate").textContent="Note du "+new Date(h.t).toLocaleDateString("fr-FR");open("rec");setTab("S")}
+function openNote(h){closeAll();curH=h;recText=h.text;$("rtxt").value=h.orig||h.text;setMode(h.mode||"note");$("m-obj").value=h.obj||"";$("m-who").value=h.who||"";showRes(h);$("timer").textContent=mmss((h.dur||0)*6e4);$("rstate").textContent="Note du "+new Date(h.t).toLocaleDateString("fr-FR");open("rec");setTab("S")}
 function setNav(k){for(const b of document.querySelectorAll(".tabbar .tb"))b.setAttribute("aria-current",b.dataset.nav===k?"page":"false")}
 $("tb-agenda").onclick=()=>{closeAll();setNav("agenda");try{$("main").scrollTo({top:0,behavior:"smooth"})}catch(e){}};
 $("tb-notes").onclick=()=>{closeAll();renderNotes();open("notes");setNav("notes")};
@@ -1989,7 +1989,7 @@ function alarmMic(){closeAll();resetRec();setMode("alarme");
   $("rt").textContent="Alarme vocale";$("rdesc").textContent="Dites ce qu'il faut vous rappeler et quand. Exemples : « rappelle-moi d'appeler M. Kouassi demain à 9 h », « alarme dans 30 minutes pour relire le rapport ».";
   $("rtxt").placeholder="Ce que je comprends s'affiche ici. Vous pouvez aussi écrire.";open("rec");recStart()}
 $("al-mic").onclick=alarmMic;$("qk-alm").onclick=alarmMic;
-async function analyse(t){const en=looksEnglish(t);let fr=await autoFr(t);if(fr===null)return;if(mode!=="alarme"&&!en)fr=await corrFr(fr);fromVoice=false;if(fr!==String(t||"").trim())$("rtxt").value=fr;if(mode==="alarme")return voiceAlarm(fr);return analyse0(fr)}
+async function analyse(t){const orig=String(t||"").trim(),en=looksEnglish(t);let fr=await autoFr(t);if(fr===null)return;if(mode!=="alarme"&&!en)fr=await corrFr(fr);fromVoice=false;if(!en&&fr!==orig)$("rtxt").value=fr;if(mode==="alarme")return voiceAlarm(fr);await analyse0(fr);if(en&&curH){curH.orig=orig;curH.lang="en";saveHist(curH);if(!$("tabT").hidden)updateTr();$("rstate").textContent="Langue détectée : anglais. Transcription gardée en anglais ; synthèse construite sur une version française."}else if(curH&&curH.lang){delete curH.orig;delete curH.lang}}
 $("mic").addEventListener("click",()=>{if(mode==="alarme")setMode("note")},true);
 
 /* ---- sécurité des données ---- */
@@ -2203,13 +2203,13 @@ function numsOf(s){return(String(s).match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.repl
 async function autoFr(t){
   t=String(t||"").trim();showOrig("");
   if(!t||!looksEnglish(t))return t;
-  if(!sample){$("rstate").textContent="Texte en anglais détecté. Pour le traduire en français, activez votre clé IA (Menu, Rédaction IA) ; le texte est gardé dans la zone ci-dessus.";return null}
-  $("rstate").textContent="Texte en anglais : traduction en français…";
+  if(!sample){$("rstate").textContent="Anglais détecté. Pour construire la synthèse, activez votre clé IA (Menu, Rédaction IA) ; la transcription anglaise est gardée dans la zone ci-dessus.";return null}
+  $("rstate").textContent="Anglais détecté : la transcription reste en anglais, traduction pour la synthèse…";
   try{
     const r=await sample.json(`Traduis fidèlement en français le texte suivant, écrit ou dicté en anglais (accent africain possible, erreurs de reconnaissance vocale possibles). Règles : ne résume pas, n'ajoute rien, ne corrige pas le sens ; garde tels quels les noms propres, sigles, chiffres, dates et heures ; garde les phrases complètes. Réponds uniquement en JSON : {"fr":"<traduction>"}.\nTexte : """${t}"""`,{modelTier:"quick"});
     const fr=String(r&&r.fr||"").trim();if(!fr)throw new Error("vide");
     const miss=numsOf(t).filter(n=>!numsOf(fr).includes(n));
-    showOrig(t,"Texte original (anglais)");
+    showOrig(fr,"Version française (traduite pour la synthèse)");
     if(miss.length)$("rstate").textContent="Traduit en français. Vérifiez ces chiffres, absents de la traduction : "+[...new Set(miss)].join(", ")+".";
     return fr}
   catch(e){$("rstate").textContent="Traduction impossible"+(navigator.onLine?"":" (pas d'Internet)")+" : le texte anglais est gardé. Réessayez avec « Extraire les actions ».";return null}}
@@ -2262,6 +2262,14 @@ $("out-fr").onclick=()=>outSet("fr");$("out-en").onclick=()=>outSet("en");
 outSync();
 window.__dbg&&(window.__dbg.outLang=outLang);
 
+/* ---- transcription dans la langue d'origine + langue détectée ---- */
+const LNAME={fr:"français",en:"anglais"};
+function trOrig(){if(!curH)return;const en=curH.lang==="en"&&curH.orig;
+  $("trmeta").textContent+=" · Langue détectée : "+(en?"anglais":"français");
+  const b=$("trorig");b.hidden=!en;if(en){$("trorig-t").textContent=curH.orig}}
+function updateTr(){updateTr0();trOrig()}
+$("tr-copy").onclick=()=>curH&&copyTxt(String(curH.orig||curH.text||""),"Transcription copiée.");
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
   recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);setTab(h.mode==="reunion"?"S":"A");naAuto(h);
@@ -2298,7 +2306,7 @@ function hist(){try{return JSON.parse(store.get("consigne-notes")||"[]")}catch(e
 function saveHist(h){const l=hist().filter(x=>x.t!==h.t&&x.text!==h.text);l.unshift(h);store.set("consigne-notes",JSON.stringify(l.slice(0,15)));showHist()}
 function showHist(){const l=hist();if(!l.length)return;$("hist").innerHTML=l.slice(0,6).map((h,i)=>{const d=new Date(h.t);return`<button class="hist" data-h="${i}">${esc((h.obj||h.resume||h.text).slice(0,70))}<small>${h.mode==="reunion"?"Réunion · ":""}${JC[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} · ${fh(d)} · ${(h.actions||[]).length} action${(h.actions||[]).length>1?"s":""}${h.drive?" · sur Drive":""}</small></button>`}).join("")}
 $("hist").onclick=e=>{const b=e.target.closest("[data-h]");if(!b)return;const h=hist()[+b.dataset.h];if(!h)return;closeAll();
-  curH=h;recText=h.text;$("rtxt").value=h.text;setMode(h.mode||"note");$("m-obj").value=h.obj||"";$("m-who").value=h.who||"";showRes(h);$("timer").textContent=mmss((h.dur||0)*6e4);$("rstate").textContent="Enregistrement du "+new Date(h.t).toLocaleDateString("fr-FR");open("rec")};
+  curH=h;recText=h.text;$("rtxt").value=h.orig||h.text;setMode(h.mode||"note");$("m-obj").value=h.obj||"";$("m-who").value=h.who||"";showRes(h);$("timer").textContent=mmss((h.dur||0)*6e4);$("rstate").textContent="Enregistrement du "+new Date(h.t).toLocaleDateString("fr-FR");open("rec")};
 showHist();setMode(store.get("consigne-mode")||"note");
 
 /* ---------- Google Drive : stockage compact ---------- */
@@ -2314,7 +2322,7 @@ function compact(h){
   if((h.decisions||[]).length)L.push("","DÉCISIONS",...h.decisions.map(x=>"- "+x));
   if((h.risques||[]).length)L.push("","RISQUES",...h.risques.map(x=>"- "+x));
   if((h.actions||[]).length)L.push("","ACTIONS",...h.actions.map(a=>`- [${TYPES[a.type]?TYPES[a.type][0]:"Tâche"}] ${a.date} ${a.time} ${a.summary}${a.owner?" (resp. "+a.owner+")":""}${a.done?" ✓ agenda":""}`));
-  L.push("","TRANSCRIPTION",String(h.text||"").replace(/\s+/g," ").trim());
+  if(h.orig)L.push("","TRANSCRIPTION (langue d'origine : anglais)",String(h.orig).replace(/\s+/g," ").trim(),"","VERSION FRANÇAISE (utilisée pour la synthèse)",String(h.text||"").replace(/\s+/g," ").trim());else L.push("","TRANSCRIPTION",String(h.text||"").replace(/\s+/g," ").trim());
   return L.join("\n");
 }
 async function gzipB64(txt){
@@ -2525,7 +2533,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="43";
+const VERSION="44";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
