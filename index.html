@@ -614,7 +614,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
 <script>
 {
 const $=id=>document.getElementById(id);
-if(!window.claude){try{const m=document.createElement("meta");m.httpEquiv="Content-Security-Policy";m.content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' blob: data: https://www.googleapis.com https://accounts.google.com https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com https://api.groq.com; frame-src https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";document.head.appendChild(m)}catch(e){}}
+if(!window.claude){try{const m=document.createElement("meta");m.httpEquiv="Content-Security-Policy";m.content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' blob: data: https://www.googleapis.com https://accounts.google.com https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com https://api.groq.com; media-src 'self' blob:; frame-src https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";document.head.appendChild(m)}catch(e){}}
 const SRV="Google Calendar";
 const TYPES={appel:["Appel","9","var(--appel)","var(--appel-i)"],tache:["Tâche","5","var(--tache)","var(--tache-i)"],rdv:["Rendez-vous","10","var(--rdv)","var(--rdv-i)"],autre:["Événement","","var(--autre)","var(--autre-i)"]};
 const REMS=[[0,"À l'heure"],[5,"5 min"],[10,"10 min"],[15,"15 min"],[30,"30 min"],[60,"1 h"],[1440,"La veille"]];
@@ -2099,7 +2099,7 @@ const audMB=n=>n<1048576?Math.max(1,Math.round(n/1024))+" Ko":(n/1048576).toFixe
 function audRender(){
   const L=audGet(),el=$("aud-list");if(!el)return;
   el.innerHTML=L.length?`<p class="mute" style="margin:8px 0 4px">Enregistrements gardés sur ce téléphone (${L.length})</p>`+L.slice().reverse().map(x=>{const d=new Date(x.at);
-    return`<div class="nai"><span>🎙 ${esc(ymd(d))} ${esc(hm(d))} <small>${esc(mmss(x.dur))} · ${esc(audMB(x.size))}${x.txt?" · transcrit":""}</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn g" data-ap="${x.id}">Écouter</button><button type="button" class="btn g" data-at="${x.id}">Transcrire</button><button type="button" class="btn g" data-ad="${x.id}">Télécharger</button><button type="button" class="btn g" data-ax="${x.id}">Supprimer</button></span></div>`}).join(""):"";
+    return`<div class="nai"><span>🎙 ${esc(ymd(d))} ${esc(hm(d))} <small>${esc(mmss(x.dur))} · ${esc(audMB(x.size))}${x.txt?" · transcrit":" · en attente de transcription"}</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn g" data-ap="${x.id}">Écouter</button><button type="button" class="btn g" data-at="${x.id}">Transcrire</button><button type="button" class="btn g" data-ad="${x.id}">Télécharger</button><button type="button" class="btn g" data-ax="${x.id}">Supprimer</button></span></div>`}).join(""):"";
   $("aud-rec").textContent=mr&&mr.state==="recording"?"Arrêter l'enregistrement audio":"Enregistrer l'audio (sans Internet)"}
 async function audStart(){
   if(!window.MediaRecorder||!navigator.mediaDevices){$("rstate").textContent="Ce navigateur ne sait pas enregistrer l'audio. Ouvrez Consigne dans Chrome.";return}
@@ -2120,24 +2120,49 @@ async function audDone(){
   let L=audGet();L.push({id,at:Date.now(),dur,mime:blob.type,size:blob.size});
   while(L.length>20){const o=L.shift();idb("del","aud:"+o.id).catch(()=>{})}
   audSet(L);$("timer").textContent=mmss(dur);
-  $("rstate").textContent="Enregistrement gardé ("+mmss(dur)+"). Touchez « Transcrire » dès que vous avez Internet.";audRender()}
+  $("rstate").textContent="Enregistrement gardé ("+mmss(dur)+")."+(navigator.onLine?"":" Il sera transcrit tout seul dès que vous aurez Internet.");audRender();if(navigator.onLine)setTimeout(()=>audAuto("saved"),800)}
 const audGetBlob=id=>idb("get","aud:"+id);
 function b64(blob){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=ko;r.readAsDataURL(blob)})}
+let audAutoBusy=false,audWarned=false;
+const audPending=()=>audGet().filter(x=>!x.txt);
+function audGem(){const c=LLM.get();return c&&c.prov==="gemini"?c:null}
+/* envoie l'audio à Gemini : renvoie le texte, ou lève une erreur avec .msg lisible */
+async function audTxt(id){
+  const c=audGem(),blob=await audGetBlob(id);
+  if(!blob){const e=new Error("x");e.msg="Enregistrement introuvable.";throw e}
+  if(blob.size>14e6){const e=new Error("x");e.msg="Enregistrement trop long pour la transcription en ligne (limite environ 14 Mo). Téléchargez-le.";e.perm=1;throw e}
+  const data=await b64(blob);let r;
+  try{r=await fetch(LLMDEF.gemini.base+encodeURIComponent(c.model||LLMDEF.gemini.model)+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":c.key},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Transcris fidèlement cet enregistrement en français. Écris uniquement ce qui est dit, sans résumer, sans ajouter, sans commentaire. Si un passage est inaudible, écris [inaudible]."},{inline_data:{mime_type:(blob.type||"audio/webm").split(";")[0],data}}]}],generationConfig:{temperature:0}})})}
+  catch(x){const e=new Error("net");e.msg="Pas de réseau : nouvel essai au retour d'Internet.";e.net=1;throw e}
+  if(!r.ok){const e=new Error("http");e.msg="Transcription refusée (code "+r.status+")."+(r.status===429?" Quota atteint : nouvel essai plus tard.":"");e.stop=1;throw e}
+  const j=await r.json(),t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(x=>x.text||"").join("").trim();
+  if(!t){const e=new Error("vide");e.msg="Aucun texte reconnu dans cet enregistrement.";e.perm=1;throw e}
+  return t}
+const audMark=id=>{const L=audGet(),o=L.find(x=>x.id===id);if(o){o.txt=1;audSet(L)}};
+/* transcription d'un seul enregistrement, à la demande */
 async function audTranscribe(id){
-  const c=LLM.get();
-  if(!navigator.onLine){toast("Pas d'Internet : la transcription se fera dès le retour du réseau.");return}
-  if(!c||c.prov!=="gemini"){toast("Transcription en ligne : activez votre clé Gemini (Menu, Rédaction IA). La transcription hors ligne arrive avec le modèle Whisper.");return}
-  const blob=await audGetBlob(id);if(!blob){toast("Enregistrement introuvable.");return}
-  if(blob.size>14e6){toast("Enregistrement trop long pour la transcription en ligne (limite environ 14 Mo). Téléchargez-le.");return}
+  if(!audGem()){toast("Activez votre clé Gemini (Menu, Rédaction IA) : la transcription se fera alors toute seule dès que vous avez Internet.");return}
+  if(!navigator.onLine){toast("Pas d'Internet : la transcription se fera toute seule au retour du réseau.");return}
   $("rstate").textContent="Transcription en cours…";
-  try{const data=await b64(blob);
-    const r=await fetch(LLMDEF.gemini.base+encodeURIComponent(c.model||LLMDEF.gemini.model)+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":c.key},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Transcris fidèlement cet enregistrement en français. Écris uniquement ce qui est dit, sans résumer, sans ajouter, sans commentaire. Si un passage est inaudible, écris [inaudible]."},{inline_data:{mime_type:(blob.type||"audio/webm").split(";")[0],data}}]}],generationConfig:{temperature:0}})});
-    if(!r.ok){$("rstate").textContent="Transcription refusée (code "+r.status+")."+(r.status===429?" Quota atteint : réessayez plus tard.":"");return}
-    const j=await r.json(),t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(x=>x.text||"").join("").trim();
-    if(!t){$("rstate").textContent="Aucun texte reconnu dans cet enregistrement.";return}
-    const L=audGet(),o=L.find(x=>x.id===id);if(o){o.txt=1;audSet(L)}
-    base="";$("rtxt").value=t;audRender();analyse(t)}
-  catch(e){$("rstate").textContent="Transcription impossible : "+(navigator.onLine?"erreur réseau.":"pas d'Internet.")}}
+  try{const t=await audTxt(id);audMark(id);base="";$("rtxt").value=t;audRender();analyse(t)}
+  catch(e){$("rstate").textContent=e.msg||"Transcription impossible."}}
+/* transcription automatique de tout ce qui attend, dès que le réseau est là */
+async function audAuto(why){
+  if(audAutoBusy||!navigator.onLine||(mr&&mr.state==="recording"))return;
+  const q=audPending();if(!q.length)return;
+  if(!audGem()){if(!audWarned){audWarned=true;toast(q.length+" enregistrement"+(q.length>1?"s":"")+" en attente. Activez votre clé Gemini (Menu, Rédaction IA) pour la transcription automatique.")}return}
+  audAutoBusy=true;let ok=0,last="";
+  try{
+    toast("Internet est là : transcription de "+q.length+" enregistrement"+(q.length>1?"s":"")+"…");
+    try{setMode("note")}catch(e){}
+    for(const x of q){
+      try{const t=await audTxt(x.id);audMark(x.id);ok++;base="";$("rtxt").value=t;await analyse(t);last=t;audRender()}
+      catch(e){if(e.perm){audMark(x.id);continue}toast(e.msg||"Transcription interrompue.");break}}
+  }finally{audAutoBusy=false}
+  if(ok){const idle=$("scrim").hidden;toast(ok+" enregistrement"+(ok>1?"s transcrits":" transcrit")+" : retrouvez-"+(ok>1?"les":"le")+" dans Notes.");if(idle)open("rec")}}
+window.addEventListener("online",()=>setTimeout(()=>audAuto("online"),2500));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(()=>audAuto("visible"),2500)});
+setTimeout(()=>audAuto("start"),6000);
 $("aud-rec").onclick=()=>{if(mr&&mr.state==="recording")audStop();else audStart()};
 $("aud-list").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const id=b.dataset.ap||b.dataset.at||b.dataset.ad||b.dataset.ax;
   if(b.dataset.ap){const bl=await audGetBlob(id);if(!bl)return toast("Enregistrement introuvable.");if(auPlay){auPlay.pause();URL.revokeObjectURL(auPlay.src)}auPlay=new Audio(URL.createObjectURL(bl));auPlay.play().catch(()=>toast("Lecture impossible."))}
@@ -2146,7 +2171,6 @@ $("aud-list").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
   else if(b.dataset.ax){if(b.dataset.c!==id){b.dataset.c=id;b.textContent="Confirmer";setTimeout(()=>{if(b.isConnected){b.dataset.c="";b.textContent="Supprimer"}},3000);return}
     await idb("del","aud:"+id).catch(()=>{});audSet(audGet().filter(x=>x.id!==id));audRender()}};
 $("rclose").addEventListener("click",()=>{audStop()});
-window.addEventListener("online",()=>{if(audGet().length&&!$("rec").hidden)$("rstate").textContent="Internet est revenu : touchez « Transcrire » sur un enregistrement."});
 $("aud").hidden=!window.MediaRecorder;audRender();
 window.__dbg&&(window.__dbg.aud={audGet});
 
@@ -2413,7 +2437,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="38";
+const VERSION="39";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
