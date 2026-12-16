@@ -566,7 +566,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
   <label class="rcl" style="margin-top:8px"><span style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="alauto"> Alarme automatique pour chaque échéance citée dans une note</span></label>
   <p class="mute" id="alnotif" role="status" style="margin:6px 2px"></p>
   <button class="btn g" id="alperm" hidden>Activer les notifications</button>
-  <p class="mute" style="margin:6px 2px">Pour sonner téléphone fermé, inscrivez l'action dans Google Agenda.</p>
+  <p class="mute" style="margin:6px 2px"><b>Important :</b> l'alarme de l'appli ne sonne que si Consigne reste ouverte et l'écran allumé. Pour sonner téléphone verrouillé, touchez « Horloge du téléphone » (alarme Samsung) ou « Inscrire dans Agenda » (notification Google).</p><button class="btn g" id="al-test" type="button">Tester le son et la vibration</button>
   <div class="acts stick"><button class="btn g" id="al-close">Fermer</button></div>
 </section>
 <div class="alarm" id="alarm" hidden role="alertdialog" aria-labelledby="alt">
@@ -1930,7 +1930,7 @@ function alList(){const L=[];
   return L.sort((a,b)=>a.at-b.at)}
 function alBadge(){const n=alList().filter(x=>x.at<Date.now()+24*36e5).length;const b=$("alb");b.hidden=!n;b.textContent=n>9?"9+":n}
 function renderAls(){const L=alList().slice(0,12);
-  $("allist").innerHTML=L.length?L.map(x=>`<div class="nai"><span>⏰ ${esc(naWhen(x.at))} <small>${esc(x.t)} · ${fmtIn(x.at)}${x.ag?" · Agenda":""}</small></span>${x.note?`<span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn g" data-g="${x.id}">Inscrire dans Agenda</button><button type="button" class="btn g" data-d="${x.id}">Supprimer</button></span>`:""}</div>`).join(""):`<p class="mute">Aucune alarme à venir.</p>`;
+  $("allist").innerHTML=L.length?L.map(x=>`<div class="nai"><span>⏰ ${esc(naWhen(x.at))} <small>${esc(x.t)} · ${fmtIn(x.at)}${x.ag?" · Agenda":""}</small></span>${x.note?`<span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn g" data-h="${x.id}">Horloge du téléphone</button><button type="button" class="btn g" data-g="${x.id}">Inscrire dans Agenda</button><button type="button" class="btn g" data-d="${x.id}">Supprimer</button></span>`:""}</div>`).join(""):`<p class="mute">Aucune alarme à venir.</p>`;
   $("alauto").checked=naAutoOn();
   const ok="Notification" in window;$("alnotif").textContent=!SA?"Dans Claude, les alarmes sonnent pendant que la page est ouverte.":!ok?"Ce navigateur n'affiche pas de notifications : l'alarme sonne dans l'appli.":Notification.permission==="granted"?"Notifications du téléphone activées.":Notification.permission==="denied"?"Notifications refusées dans le navigateur : l'alarme sonne dans l'appli.":"Notifications non activées.";
   $("alperm").hidden=!(SA&&ok&&Notification.permission==="default");alBadge()}
@@ -1946,7 +1946,7 @@ $("scrim").addEventListener("click",()=>setNav("agenda"));
 $("nsq").oninput=renderNotes;$("ns-close").onclick=()=>{closeAll();setNav("agenda")};$("al-close").onclick=()=>{closeAll();setNav("agenda")};
 $("nslist").onclick=e=>{const o=e.target.closest(".nso");if(o){const h=hist().find(x=>String(x.t)===o.dataset.t);if(h)openNote(h);return}
   const x=e.target.closest("[data-x]");if(x){store.set("consigne-notes",JSON.stringify(hist().filter(h=>String(h.t)!==x.dataset.x)));try{showHist()}catch(e){}renderNotes();toast("Note supprimée.")}};
-$("allist").onclick=e=>{const g=e.target.closest("[data-g]");if(g){const a=NA.find(x=>x.id===g.dataset.g);if(a){const d=new Date(a.at);closeAll();resetCard();editIdx=null;fill({type:a.ty==="appel"?"appel":"tache",summary:a.ty==="appel"?a.title.replace(/^appel(?:er|le)\s+(?:à\s+)?/i,""):a.title,date:ymd(d),time:hm(d),duration:15,reminders:[0,10],notes:""},a.title);setNav("agenda")}return}const b=e.target.closest("[data-d]");if(b){const a=NA.find(x=>x.id===b.dataset.d);if(a){a.off=1;saveNA();renderAls()}}};
+$("allist").onclick=e=>{const hb=e.target.closest("[data-h]");if(hb){const a=NA.find(x=>x.id===hb.dataset.h);if(a)clockAlarm(a);return}const g=e.target.closest("[data-g]");if(g){const a=NA.find(x=>x.id===g.dataset.g);if(a){const d=new Date(a.at);closeAll();resetCard();editIdx=null;fill({type:a.ty==="appel"?"appel":"tache",summary:a.ty==="appel"?a.title.replace(/^appel(?:er|le)\s+(?:à\s+)?/i,""):a.title,date:ymd(d),time:hm(d),duration:15,reminders:[0,10],notes:""},a.title);setNav("agenda")}return}const b=e.target.closest("[data-d]");if(b){const a=NA.find(x=>x.id===b.dataset.d);if(a){a.off=1;saveNA();renderAls()}}};
 $("alauto").onchange=()=>{store.set("consigne-naauto",$("alauto").checked?"1":"0");toast($("alauto").checked?"Alarmes automatiques activées.":"Alarmes automatiques désactivées.")};
 $("alperm").onclick=()=>Notification.requestPermission().then(()=>{renderAls();try{initCx()}catch(e){}});
 function alNew(at){const t=$("altxt").value.trim()||"Alarme";if(!(at>Date.now())){toast("Choisissez une heure à venir.");return}naAdd({t:0,ty:"tache",title:t.slice(0,80),at});$("altxt").value="";$("alpick").hidden=true;$("alpick").value="";renderAls();toast("Alarme réglée : "+naWhen(at)+".")}
@@ -2017,6 +2017,22 @@ $("sec-exp").onclick=()=>{const o={app:"consigne",v:1,t:Date.now(),d:{}};for(con
 $("sec-imp").onchange=async()=>{const f=$("sec-imp").files[0];$("sec-imp").value="";if(!f)return;
   try{if(f.size>8e6)throw 0;const o=JSON.parse(await f.text());if(!o||o.app!=="consigne"||typeof o.d!=="object")throw 0;let n=0;for(const[k,v]of Object.entries(o.d)){if(!/^consigne-[a-z0-9-]+$/.test(k)||NOEXP.has(k)||typeof v!=="string"||v.length>6e6)continue;store.set(k,v);n++}
     toast(n+" élément(s) restauré(s). Rechargement…");setTimeout(()=>location.reload(),900)}catch(e){toast("Fichier de sauvegarde non reconnu.")}};
+
+/* ---- sonnerie, vibration et alarme de l'Horloge du téléphone ---- */
+let AC=null,ringIv=null,ringTo=null,vibIv=null;
+function unlockAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}}
+["pointerdown","touchstart","keydown"].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
+function beep(f,d){if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(.35,AC.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+.02)}catch(e){}}
+function ringStop(){clearInterval(ringIv);clearInterval(vibIv);clearTimeout(ringTo);ringIv=vibIv=ringTo=null;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
+function ringStart(){ringStop();unlockAudio();let n=0;const go=()=>{beep(n%2?988:784,.22);n++;if(n%4===0)setTimeout(()=>beep(1175,.3),260)};go();ringIv=setInterval(go,650);
+  const vb=()=>{try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}};vb();vibIv=setInterval(vb,2500);ringTo=setTimeout(ringStop,60000)}
+function clockUrl(a){const d=new Date(a.at);return"intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR="+d.getHours()+";i.android.intent.extra.alarm.MINUTES="+d.getMinutes()+";S.android.intent.extra.alarm.MESSAGE="+encodeURIComponent(String(a.title||"Consigne").slice(0,60))+";end"}
+function clockAlarm(a){
+  if(!/Android/i.test(navigator.userAgent)){toast("L'Horloge du téléphone n'est disponible que sur Android. Utilisez « Inscrire dans Agenda ».");return}
+  if(a.at-Date.now()>24*36e5){toast("L'Horloge ne règle que les 24 prochaines heures. Utilisez « Inscrire dans Agenda ».");return}
+  toast("J'ouvre l'Horloge : touchez OK pour valider l'alarme.");setTimeout(()=>{location.href=clockUrl(a)},400)}
+if(window.__dbg)window.__dbg.clockUrl=clockUrl;
+$("al-test").onclick=()=>{unlockAudio();ringStart();setTimeout(ringStop,3000);toast("Test : vous devez entendre un son et sentir une vibration. Sinon, vérifiez le volume « Sonnerie » et le mode silencieux.")};
 
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
@@ -2215,10 +2231,10 @@ let alEv=null;
 function ring(e,m){
   alEv=e;$("alarm").style.cssText=sty(e.ty);$("alk").textContent=TYPES[e.ty][0];$("alt").textContent=e.title;
   $("alw").textContent=(m?"Dans "+(m>=1440?"1 jour":m>=60?m/60+" h":m+" min"):"Maintenant")+" · "+fh(e.start)+(e.loc?" · "+e.loc:"");
-  $("alarm").hidden=false;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}
+  $("alarm").hidden=false;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}ringStart();
   document.title="Rappel : "+e.title;if(document.hidden)notify(e,m);
 }
-const dismiss=()=>{$("alarm").hidden=true;document.title="Consigne vocale";setTimeout(tick,300)};
+const dismiss=()=>{ringStop();$("alarm").hidden=true;document.title="Consigne vocale";setTimeout(tick,300)};
 $("aok").onclick=dismiss;
 $("snz").onclick=()=>{const e=alEv;dismiss();setTimeout(()=>{queue.push([e,0]);tick()},5*6e4);toast("Je vous le rappelle dans 5 minutes.")};
 
@@ -2281,7 +2297,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="32";
+const VERSION="33";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
@@ -2384,7 +2400,7 @@ async function loadCals(){
 async function notify(e,m){
   if(!SA||!("Notification" in window)||Notification.permission!=="granted")return;
   const body=(m?"Dans "+(m>=60?m/60+" h":m+" min"):"Maintenant")+" · "+fh(e.start)+(e.loc?" · "+e.loc:"");
-  try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)reg.showNotification(TYPES[e.ty][0]+" : "+e.title,{body,tag:e.id+m,icon:"icon-192.png",vibrate:[200,100,200]});else new Notification(TYPES[e.ty][0]+" : "+e.title,{body})}catch(x){}
+  try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)reg.showNotification(TYPES[e.ty][0]+" : "+e.title,{body,tag:e.id+m,icon:"icon-192.png",vibrate:[400,200,400,200,600],requireInteraction:true,renotify:true});else new Notification(TYPES[e.ty][0]+" : "+e.title,{body})}catch(x){}
 }
 if(SA&&"serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 
