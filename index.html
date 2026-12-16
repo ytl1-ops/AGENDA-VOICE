@@ -915,11 +915,12 @@ $("mic").onclick=()=>{closeAll();resetRec();open("rec");recStart()};
 $("rbtn").onclick=()=>{if(listening){userStop=true;dict.stop().catch(()=>{});return}recStart()};
 $("rclose").onclick=()=>{if(listening){userStop=true;dict.stop().catch(()=>{})}closeAll()};
 $("ranal").onclick=()=>analyse($("rtxt").value);
-function onDictState({state,reason}){
+function onDictState({state,reason,err}){
   const was=listening;listening=state==="listening";$("rec").classList.toggle("on",listening);$("mic").classList.toggle("on",listening);
   $("rbtn").setAttribute("aria-label",listening?"Arrêter l'enregistrement":"Démarrer l'enregistrement");
   if(listening&&!was){recT0=Date.now();clearInterval(recIv);recIv=setInterval(()=>$("timer").textContent=mmss(elapsed()),500);$("rstate").textContent=mode==="reunion"?"Réunion en cours… gardez l'écran allumé":"J'enregistre… touchez pour arrêter"}
   if(!listening&&was){recAcc+=Date.now()-recT0;recT0=0;clearInterval(recIv);$("timer").textContent=mmss(recAcc);
+    if(reason==="silent"&&mode!=="reunion"){$("rstate").textContent="Je n'ai rien entendu"+(err&&err!=="no-speech"?" (code : "+err+")":"")+". Touchez le micro et parlez dès que « J'enregistre » s'affiche. Si cela recommence, fermez les autres applis qui utilisent le micro, ou utilisez le micro du clavier.";return}
     if(reason==="hidden"){$("rstate").textContent="Enregistrement interrompu (écran éteint ou page masquée). Touchez pour reprendre.";return}
     if(mode==="reunion"&&!userStop&&!$("rec").hidden){base=$("rtxt").value.trim()+" ";dict.start().catch(()=>{$("rstate").textContent="Pause de la dictée : touchez le bouton pour reprendre la réunion."});return}
     if(lock){lock.release().catch(()=>{});lock=null}
@@ -2023,9 +2024,8 @@ $("sec-imp").onchange=async()=>{const f=$("sec-imp").files[0];$("sec-imp").value
 /* ---- sonnerie, vibration et alarme de l'Horloge du téléphone ---- */
 let AC=null,ringIv=null,ringTo=null,vibIv=null;
 function unlockAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}}
-["pointerdown","touchstart","keydown"].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
 function beep(f,d){if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(.35,AC.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+.02)}catch(e){}}
-function ringStop(){clearInterval(ringIv);clearInterval(vibIv);clearTimeout(ringTo);ringIv=vibIv=ringTo=null;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
+function ringStop(){try{AC&&AC.close()}catch(e){}AC=null;clearInterval(ringIv);clearInterval(vibIv);clearTimeout(ringTo);ringIv=vibIv=ringTo=null;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
 function ringStart(){ringStop();unlockAudio();let n=0;const go=()=>{beep(n%2?988:784,.22);n++;if(n%4===0)setTimeout(()=>beep(1175,.3),260)};go();ringIv=setInterval(go,650);
   const vb=()=>{try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}};vb();vibIv=setInterval(vb,2500);ringTo=setTimeout(ringStop,60000)}
 function clockUrl(a){const d=new Date(a.at);return"intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR="+d.getHours()+";i.android.intent.extra.alarm.MINUTES="+d.getMinutes()+";S.android.intent.extra.alarm.MESSAGE="+encodeURIComponent(String(a.title||"Consigne").slice(0,60))+";end"}
@@ -2311,7 +2311,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="35";
+const VERSION="36";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
@@ -2383,20 +2383,20 @@ const saMcp={
 };
 function saDictation(){
   const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;
-  let rec=null,cb={},stopping=false,hidden=false,lastFinal="";
-  const mk=()=>{const r=new R();r.lang="fr-FR";r.continuous=true;r.interimResults=true;lastFinal="";
-    r.onresult=e=>{let part="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];
+  let rec=null,cb={},stopping=false,hidden=false,lastFinal="",heard=false,lastErr="";
+  const mk=()=>{const r=new R();r.lang="fr-FR";r.continuous=true;r.interimResults=true;lastFinal="";heard=false;lastErr="";
+    r.onresult=e=>{heard=true;let part="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];
       if(x.isFinal){let t=x[0].transcript.trim();const lf=lastFinal;lastFinal=t;
         /* Chrome Android renvoie parfois tout le texte déjà dicté : on ne garde que la suite */
         if(lf&&t.toLowerCase().startsWith(lf.toLowerCase()))t=t.slice(lf.length).trim();else if(lf&&lf.toLowerCase().endsWith(t.toLowerCase()))t="";
         if(t)cb.f&&cb.f({text:t})}else part+=x[0].transcript}cb.p&&cb.p({text:part})};
-    r.onend=()=>{rec=null;cb.s&&cb.s({state:"idle",reason:hidden?"hidden":stopping?"stopped":"ended"});stopping=false;hidden=false};
+    r.onend=()=>{rec=null;cb.s&&cb.s({state:"idle",reason:hidden?"hidden":stopping?"stopped":(!heard?"silent":"ended"),err:lastErr});stopping=false;hidden=false};
     return r};
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&rec){hidden=true;try{rec.stop()}catch(e){}}});
   return{
     start:()=>new Promise((ok,ko)=>{if(rec)return ok();const r=mk();rec=r;let up=false;
       r.onstart=()=>{up=true;cb.s&&cb.s({state:"listening"});ok()};
-      r.onerror=e=>{const c=e.error==="not-allowed"||e.error==="service-not-allowed"?"not_granted":e.error;
+      r.onerror=e=>{lastErr=e.error||"";const c=e.error==="not-allowed"||e.error==="service-not-allowed"?"not_granted":e.error;
         if(c==="not_granted")ko(mkErr(c,"Micro refusé"));else if(c==="no-speech"||c==="aborted")return;
         else if(!up)ko(mkErr(c,c==="network"?"la dictée a besoin d'Internet":c==="audio-capture"?"aucun micro trouvé":c));
         else toast(c==="network"?"Dictée coupée : pas de réseau. Le texte déjà dicté est gardé.":"Dictée interrompue ("+c+").")};
