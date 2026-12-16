@@ -334,7 +334,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
   <button class="ico" id="next" aria-label="Période suivante"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
   <button class="ico" id="tdy" aria-label="Revenir à aujourd'hui"><span class="today" id="tdyn">1</span></button>
 </header>
-<div class="qk" id="qk" role="toolbar" aria-label="Raccourcis"><button type="button" id="qk-reu"><svg viewBox="0 0 24 24"><path d="M17 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM21 20v-2a4 4 0 0 0-3-3.9"/></svg>Réunion</button><button type="button" id="qk-ecr"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>Écrire</button><button type="button" id="qk-last"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 13h7M9 17h5"/></svg>Dernière synthèse</button><button type="button" id="qk-ics"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>Exporter .ics</button></div>
+<div class="qk" id="qk" role="toolbar" aria-label="Raccourcis"><button type="button" id="qk-reu"><svg viewBox="0 0 24 24"><path d="M17 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM21 20v-2a4 4 0 0 0-3-3.9"/></svg>Réunion</button><button type="button" id="qk-alm"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Alarme vocale</button><button type="button" id="qk-ecr"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>Écrire</button><button type="button" id="qk-last"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 13h7M9 17h5"/></svg>Dernière synthèse</button><button type="button" id="qk-ics"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>Exporter .ics</button></div>
 <main id="main" tabindex="-1"></main>
 
 <div class="dock">
@@ -541,6 +541,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
 </section>
 <section class="sheet" id="als" hidden role="dialog" aria-modal="true" aria-labelledby="alt2" style="z-index:33">
   <h2 id="alt2">Alarmes</h2>
+  <button class="btn p" id="al-mic" type="button" style="width:100%;display:flex;gap:10px;align-items:center;justify-content:center;background:var(--amb);color:var(--amb-i)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Dicter une alarme ou un rappel</button>
   <h3>À venir</h3><div id="allist"></div>
   <h3>Nouvelle alarme</h3>
   <input class="f" id="altxt" maxlength="80" placeholder="Ex. : relire le compte rendu" aria-label="Texte de l'alarme">
@@ -1941,11 +1942,36 @@ $("qk-ecr").onclick=()=>{closeAll();resetRec();setMode("note");open("rec");setTi
 $("qk-last").onclick=()=>{const l=hist();if(l.length)openNote(l[0]);else toast("Aucune note enregistrée pour l'instant.")};
 $("qk-ics").onclick=()=>$("icsall").click();
 
+/* ---- alarmes et rappels à la voix ---- */
+const ALCUE=/\b(?:\d{1,2}\s*(?:h|heures?|:)\s*\d{0,2}|dans\s+\d+|dans\s+(?:une|un|deux|trois)\b|demain|après-demain|ce soir|ce matin|cet après-midi|midi|minuit|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)/i;
+function alTitle(s,sum){let t=String(sum||s||"").trim();
+  t=t.replace(/^(?:s'il te plaît[,\s]*|stp[,\s]*)/i,"").replace(/^(?:rappelle[- ]moi|rappel(?:er)?[- ]moi|mets?[- ]moi|mettre|crée|programme|règle)\s+(?:une?\s+)?(?:alarme|rappel|réveil)?\s*(?:pour|à|de|d'|que|qu')?\s*/i,"").replace(/^(?:une?\s+)?(?:alarme|rappel|réveil)\s*(?:pour|à|de|d'|:)?\s*/i,"");
+  t=t.replace(/\s+/g," ").trim();return t?t.charAt(0).toUpperCase()+t.slice(1):"Rappel"}
+async function voiceAlarm(text){
+  text=String(text||"").trim();
+  if(!text){$("rstate").textContent="Je n'ai rien entendu. Touchez le micro et dites par exemple : rappelle-moi d'appeler M. Kouassi demain à 9 h.";return}
+  if(!ALCUE.test(text)){$("rstate").textContent="Il me manque le moment. Ajoutez-le, par exemple « demain à 8 h » ou « dans 30 minutes », puis touchez Créer l'alarme.";return}
+  $("rstate").textContent="Je règle l'alarme…";
+  let r;try{r=await parse(text)}catch(e){r=localParse(text)}
+  const at=new Date(r.date+"T"+r.time+":00").getTime();
+  if(!(at>Date.now())){$("rstate").textContent="Cette heure est déjà passée. Dites une heure à venir, par exemple « demain à 8 h ».";return}
+  const title=alTitle(text,r.summary);
+  naAdd({t:0,ty:r.type==="appel"?"appel":"tache",title:title.slice(0,80),at});
+  if(listening){userStop=true;dict.stop().catch(()=>{})}
+  closeAll();resetRec();renderAls();alBadge();open("als");
+  toast("Alarme réglée : "+naWhen(at)+" — "+title.slice(0,40))}
+function alarmMic(){closeAll();resetRec();setMode("alarme");
+  $("rt").textContent="Alarme vocale";$("rdesc").textContent="Dites ce qu'il faut vous rappeler et quand. Exemples : « rappelle-moi d'appeler M. Kouassi demain à 9 h », « alarme dans 30 minutes pour relire le rapport ».";
+  $("rtxt").placeholder="Ce que je comprends s'affiche ici. Vous pouvez aussi écrire.";open("rec");recStart()}
+$("al-mic").onclick=alarmMic;$("qk-alm").onclick=alarmMic;
+async function analyse(t){if(mode==="alarme")return voiceAlarm(t);return analyse0(t)}
+$("mic").addEventListener("click",()=>{if(mode==="alarme")setMode("note")},true);
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
   recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);setTab(h.mode==="reunion"?"S":"A");naAuto(h);
 }
-async function analyse(t){
+async function analyse0(t){
   t=t.trim();if(!t){$("rstate").textContent="Rien à analyser : enregistrez ou écrivez d'abord.";return}
   const b=$("ranal");b.disabled=true;b.textContent="Analyse…";$("rstate").textContent="Je résume et je repère les actions…";
   const meta={mode,obj:$("m-obj").value.trim(),who:$("m-who").value.trim()};
@@ -2204,7 +2230,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="29";
+const VERSION="30";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
