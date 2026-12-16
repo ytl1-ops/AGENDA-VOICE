@@ -106,6 +106,7 @@ main{flex:1;overflow:auto;position:relative;overscroll-behavior:contain;padding-
 .leg i{width:16px;height:16px;border-radius:4px;background:var(--c)}
 .seg{display:flex;gap:4px;padding:4px;margin:0 10px;background:var(--bg2);border-radius:12px}
 .seg button{flex:1;font-size:14px;min-height:40px}
+.tsg{display:flex;gap:10px;width:100%;text-align:left;padding:7px 4px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;cursor:pointer}.tsg span{flex:none;color:var(--acc);font-weight:600;min-width:46px}
 .seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 4px #0002;font-weight:600}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:20px 20px 0 0;z-index:31;padding:8px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:var(--shadow);max-width:640px;margin:0 auto}
 .sheet::before{content:"";display:block;width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
@@ -455,7 +456,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
     <p class="mute" id="shnote" style="margin:6px 2px 0"></p>
   </div>
   <div id="tabT" hidden>
-    <p class="mute" id="trmeta" style="margin:4px 2px"></p><div class="doc" id="trorig" hidden><b>Transcription originale (anglais)</b><p id="trorig-t" style="white-space:pre-wrap;margin:6px 0"></p><p class="mute" style="margin:0">Ci-dessous : version française traduite, utilisée pour la synthèse.</p></div>
+    <p class="mute" id="trmeta" style="margin:4px 2px"></p><div class="doc" id="trorig" hidden><b>Transcription originale (anglais)</b><p id="trorig-t" style="white-space:pre-wrap;margin:6px 0"></p><p class="mute" style="margin:0">Ci-dessous : version française traduite, utilisée pour la synthèse.</p></div><div class="doc" id="trseg" hidden></div>
     <div class="ask"><input class="f" id="askq" placeholder="Demander : qui doit valider le devis ?" enterkeyhint="search" aria-label="Poser une question sur l'enregistrement"><button class="btn p" id="ask-go">Demander</button></div><div class="doc" id="askr" role="status"></div><p class="mute" id="trsum" style="margin:2px"></p><div class="doc" id="trtxt"></div><details style="margin-top:10px"><summary>Texte brut</summary><div class="doc" id="trraw" style="white-space:pre-wrap"></div></details>
     <div class="acts"><button class="btn g" id="tr-copy">Copier la transcription</button></div>
   </div>
@@ -1989,7 +1990,7 @@ function alarmMic(){closeAll();resetRec();setMode("alarme");
   $("rt").textContent="Alarme vocale";$("rdesc").textContent="Dites ce qu'il faut vous rappeler et quand. Exemples : « rappelle-moi d'appeler M. Kouassi demain à 9 h », « alarme dans 30 minutes pour relire le rapport ».";
   $("rtxt").placeholder="Ce que je comprends s'affiche ici. Vous pouvez aussi écrire.";open("rec");recStart()}
 $("al-mic").onclick=alarmMic;$("qk-alm").onclick=alarmMic;
-async function analyse(t){const orig=String(t||"").trim(),en=looksEnglish(t);let fr=await autoFr(t);if(fr===null)return;if(mode!=="alarme"&&!en)fr=await corrFr(fr);fromVoice=false;if(!en&&fr!==orig)$("rtxt").value=fr;if(mode==="alarme")return voiceAlarm(fr);await analyse0(fr);if(en&&curH){curH.orig=orig;curH.lang="en";saveHist(curH);if(!$("tabT").hidden)updateTr();$("rstate").textContent="Langue détectée : anglais. Transcription gardée en anglais ; synthèse construite sur une version française."}else if(curH&&curH.lang){delete curH.orig;delete curH.lang}}
+async function analyse(t){const pa=pendAud;pendAud=null;const orig=String(t||"").trim(),en=looksEnglish(t);let fr=await autoFr(t);if(fr===null)return;if(mode!=="alarme"&&!en)fr=await corrFr(fr);fromVoice=false;if(!en&&fr!==orig)$("rtxt").value=fr;if(mode==="alarme")return voiceAlarm(fr);await analyse0(fr);if(pa&&curH){curH.aud=pa.id;curH.segs=pa.segs;saveHist(curH);if(!$("tabT").hidden)updateTr()}if(en&&curH){curH.orig=orig;curH.lang="en";saveHist(curH);if(!$("tabT").hidden)updateTr();$("rstate").textContent="Langue détectée : anglais. Transcription gardée en anglais ; synthèse construite sur une version française."}else if(curH&&curH.lang){delete curH.orig;delete curH.lang}}
 $("mic").addEventListener("click",()=>{if(mode==="alarme")setMode("note")},true);
 
 /* ---- sécurité des données ---- */
@@ -2138,23 +2139,28 @@ async function audTxt(id){
   const L0=selLang(),lg=L0==="auto"?"":L0.slice(0,2);let r;
   try{
     if(c.prov==="gemini"){const data=await b64(blob);
-      r=await fetch(LLMDEF.gemini.base+encodeURIComponent(c.model||LLMDEF.gemini.model)+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":c.key},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Transcris fidèlement cet enregistrement dans la langue parlée (français ou anglais). Le locuteur peut avoir un accent africain (Afrique de l'Ouest ou centrale, Côte d'Ivoire) : comprends-le. Écris uniquement ce qui est dit, sans résumer, sans ajouter, sans commentaire, sans traduire. Si un passage est inaudible, écris [inaudible]."},{inline_data:{mime_type:(blob.type||"audio/webm").split(";")[0],data}}]}],generationConfig:{temperature:0}})})}
+      r=await fetch(LLMDEF.gemini.base+encodeURIComponent(c.model||LLMDEF.gemini.model)+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":c.key},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Transcris fidèlement cet enregistrement dans la langue parlée (français ou anglais). Le locuteur peut avoir un accent africain (Afrique de l'Ouest ou centrale, Côte d'Ivoire) : comprends-le. Commence chaque phrase par son horodatage exact au format [mm:ss]. Écris uniquement ce qui est dit, sans résumer, sans ajouter, sans commentaire, sans traduire. Si un passage est inaudible, écris [inaudible]."},{inline_data:{mime_type:(blob.type||"audio/webm").split(";")[0],data}}]}],generationConfig:{temperature:0}})})}
     else{const G=c.prov==="groq",fd=new FormData(),ext=(blob.type||"").includes("mp4")?"m4a":(blob.type||"").includes("ogg")?"ogg":"webm";
-      fd.append("file",blob,"audio."+ext);fd.append("model",G?"whisper-large-v3-turbo":"whisper-1");if(lg)fd.append("language",lg);fd.append("temperature","0");fd.append("response_format","json");
+      fd.append("file",blob,"audio."+ext);fd.append("model",G?"whisper-large-v3-turbo":"whisper-1");if(lg)fd.append("language",lg);fd.append("temperature","0");fd.append("response_format","verbose_json");
       r=await fetch(G?"https://api.groq.com/openai/v1/audio/transcriptions":"https://api.openai.com/v1/audio/transcriptions",{method:"POST",headers:{authorization:"Bearer "+c.key},body:fd})}}
   catch(x){const e=E("Pas de réseau ou accès refusé : nouvel essai au retour d'Internet.");e.net=1;throw e}
   if(!r.ok){const e=E("Transcription refusée (code "+r.status+")."+(r.status===429?" Quota atteint : nouvel essai plus tard.":r.status===401||r.status===403?" Vérifiez votre clé (Menu, Rédaction IA).":""));e.stop=1;throw e}
-  const j=await r.json();let t="";
-  if(c.prov==="gemini")t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(x=>x.text||"").join("").trim();else t=String(j.text||"").trim();
+  const j=await r.json();let t="",segs=[];
+  if(c.prov==="gemini"){const raw=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(x=>x.text||"").join("").trim();
+    const re=/\[(\d{1,2}):(\d{2})\]\s*([^\[]*)/g;let m;while((m=re.exec(raw))){const tx=m[3].trim();if(tx)segs.push({s:+m[1]*60+ +m[2],t:tx})}
+    segs.forEach((x,i)=>x.e=i<segs.length-1?segs[i+1].s:x.s+5);
+    if(segs.length>=2)t=segs.map(x=>x.t).join(" ");else{segs=[];t=raw.replace(/\[\d{1,2}:\d{2}\]\s*/g,"").trim()}}
+  else{t=String(j.text||"").trim();segs=(j.segments||[]).map(s=>({s:+s.start||0,e:+s.end||0,t:String(s.text||"").trim()})).filter(x=>x.t)}
   if(!t){const e=E("Aucun texte reconnu dans cet enregistrement.");e.perm=1;throw e}
-  return t}
+  return{t,segs}}
+let pendAud=null;
 const audMark=id=>{const L=audGet(),o=L.find(x=>x.id===id);if(o){o.txt=1;audSet(L)}};
 /* transcription d'un seul enregistrement, à la demande */
 async function audTranscribe(id){
   if(!audGem()){toast("Activez votre clé IA (Menu, Rédaction IA : Gemini, Groq ou OpenAI) : la transcription se fera alors toute seule dès que vous avez Internet.");return}
   if(!navigator.onLine){toast("Pas d'Internet : la transcription se fera toute seule au retour du réseau.");return}
   $("rstate").textContent="Transcription en cours…";
-  try{const t=await audTxt(id);audMark(id);base="";$("rtxt").value=t;fromVoice=true;audRender();analyse(t)}
+  try{const rr=await audTxt(id),t=rr.t;pendAud={id,segs:rr.segs};audMark(id);base="";$("rtxt").value=t;fromVoice=true;audRender();analyse(t)}
   catch(e){$("rstate").textContent=e.msg||"Transcription impossible."}}
 /* transcription automatique de tout ce qui attend, dès que le réseau est là */
 async function audAuto(why){
@@ -2166,7 +2172,7 @@ async function audAuto(why){
     toast("Internet est là : transcription de "+q.length+" enregistrement"+(q.length>1?"s":"")+"…");
     try{setMode("note")}catch(e){}
     for(const x of q){
-      try{const t=await audTxt(x.id);audMark(x.id);ok++;base="";$("rtxt").value=t;fromVoice=true;await analyse(t);last=t;audRender()}
+      try{const rr=await audTxt(x.id),t=rr.t;pendAud={id:x.id,segs:rr.segs};audMark(x.id);ok++;base="";$("rtxt").value=t;fromVoice=true;await analyse(t);last=t;audRender()}
       catch(e){if(e.perm){audMark(x.id);continue}toast(e.msg||"Transcription interrompue.");break}}
   }finally{audAutoBusy=false}
   if(ok){const idle=$("scrim").hidden;toast(ok+" enregistrement"+(ok>1?"s transcrits":" transcrit")+" : retrouvez-"+(ok>1?"les":"le")+" dans Notes.");if(idle)open("rec")}}
@@ -2267,8 +2273,27 @@ const LNAME={fr:"français",en:"anglais"};
 function trOrig(){if(!curH)return;const en=curH.lang==="en"&&curH.orig;
   $("trmeta").textContent+=" · Langue détectée : "+(en?"anglais":"français");
   const b=$("trorig");b.hidden=!en;if(en){$("trorig-t").textContent=curH.orig}}
-function updateTr(){updateTr0();trOrig()}
 $("tr-copy").onclick=()=>curH&&copyTxt(String(curH.orig||curH.text||""),"Transcription copiée.");
+
+/* ---- transcription horodatée : toucher une ligne pour écouter l'audio à cet endroit ---- */
+let trAud=null,trAudId=null;
+async function trPlay(t0){
+  if(!curH||!curH.aud)return;
+  if(!trAud||trAudId!==curH.aud){
+    const bl=await audGetBlob(curH.aud);if(!bl){toast("L'enregistrement audio a été supprimé : écoute impossible.");return}
+    if(trAud){trAud.pause();URL.revokeObjectURL(trAud.src)}
+    trAud=new Audio(URL.createObjectURL(bl));trAudId=curH.aud;
+    await new Promise(ok=>{trAud.onloadedmetadata=ok;trAud.onerror=ok;setTimeout(ok,3000)});
+    if(trAud.duration===Infinity)await new Promise(ok=>{trAud.ontimeupdate=()=>{trAud.ontimeupdate=null;ok()};trAud.currentTime=1e101;setTimeout(ok,1500)})}
+  try{trAud.currentTime=t0}catch(e){}
+  trAud.play().catch(()=>toast("Lecture impossible."))}
+function trSegs(){const sg=$("trseg");if(!sg)return;
+  if(curH&&curH.segs&&curH.segs.length&&curH.aud){sg.hidden=false;
+    sg.innerHTML='<b>Transcription horodatée</b><p class="mute" style="margin:2px 0 6px">Touchez une ligne pour écouter l\'audio à cet endroit et vérifier.</p>'+curH.segs.map(x=>`<button type="button" class="tsg" data-s="${+x.s||0}"><span>${mmss((+x.s||0)*1000)}</span><em style="font-style:normal">${esc(x.t)}</em></button>`).join("")}
+  else sg.hidden=true}
+$("trseg").onclick=e=>{const b=e.target.closest(".tsg");if(b)trPlay(+b.dataset.s)};
+function updateTr(){updateTr0();trOrig();trSegs()}
+window.__dbg&&(window.__dbg.trAud=()=>trAud);
 
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
@@ -2533,7 +2558,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="44";
+const VERSION="45";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
