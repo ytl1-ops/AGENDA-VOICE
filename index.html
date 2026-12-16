@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head>
+<head><script>/* anti-cadre : l'appli autonome ne s'affiche pas dans un cadre étranger */try{if(!window.claude&&top!==self&&location.hostname.endsWith("github.io")){document.documentElement.style.display="none";top.location=self.location}}catch(e){document.documentElement.style.display="none"}</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#12232e"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#12232e"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <title>Consigne vocale</title>
 <meta name="claude:search" content="Consigne, agenda mobile en français relié à Google Agenda, à l'ergonomie familière d'un agenda classique : vues planning, jour, 3 jours, semaine et mois, bouton Aujourd'hui, menu latéral. On dicte ou tape un appel, une tâche ou un rendez-vous, la page prépare une fiche à vérifier puis l'inscrit. Enregistreur de notes et de réunions avec transcription, résumé, décisions et actions, rangé en texte compact sur Google Drive. Écran de connexion des services. Rappels en fenêtre pop-up, couleurs par type, mode clair et sombre.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -364,6 +365,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
   <div class="leg" style="--c:var(--tache)"><i></i>Tâche</div>
   <div class="leg" style="--c:var(--rdv)"><i></i>Rendez-vous</div>
   <div class="leg" style="--c:var(--autre)"><i></i>Autres événements</div>
+  <button class="nav" id="opensec"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6zM9 12l2 2 4-4"/></svg>Sécurité des données</button>
   <h2>Enregistrements</h2>
   <label class="opt" for="o-auto">Sauver chaque enregistrement sur Drive<input type="checkbox" id="o-auto"></label>
   <label class="opt" for="o-gz">Format ultra compact (.gz, illisible sans décompresser)<input type="checkbox" id="o-gz"></label>
@@ -539,6 +541,20 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
   <div id="nslist"></div>
   <div class="acts stick"><button class="btn g" id="ns-close">Fermer</button></div>
 </section>
+
+<section class="sheet" id="sec" hidden role="dialog" aria-modal="true" aria-labelledby="sect" style="z-index:33">
+  <h2 id="sect">Sécurité des données</h2>
+  <p class="mute" style="margin:0">Vos notes, consignes et alarmes restent sur ce téléphone. Rien n'est envoyé à un serveur de Consigne : il n'y en a pas.</p>
+  <h3>Stocké sur cet appareil</h3><div id="secrows"></div>
+  <h3>Ce qui quitte l'appareil, et seulement sur votre action</h3>
+  <ul class="mute" style="margin:4px 0 0;padding-left:20px"><li>Google Agenda et Drive : quand vous vous connectez et validez une fiche ou un enregistrement.</li><li>Rédaction par IA : la transcription part chez le fournisseur choisi (Gemini, Groq, Anthropic ou OpenAI) quand vous lancez la rédaction. Avec l'offre gratuite de Gemini, Google peut utiliser ces textes.</li><li>Polices : Google Fonts (votre adresse IP est visible de Google).</li></ul>
+  <h3>Protections</h3>
+  <ul class="mute" style="margin:4px 0 0;padding-left:20px"><li>La session Google dure 1 heure et n'est gardée que dans l'onglet ouvert.</li><li>Les appels sont limités à Google et aux fournisseurs d'IA par une politique de sécurité du navigateur.</li><li>Les textes saisis sont échappés avant affichage.</li></ul>
+  <p class="mute" style="margin:8px 0 0">© YORO, licence Apache 2.0 (voir le dépôt). Le code de cette appli est public : n'y saisissez jamais de mot de passe ni de clé.</p>
+  <p class="mute" style="margin:8px 0 0">Limite : les notes ne sont pas chiffrées sur le téléphone. Gardez le téléphone verrouillé, et évitez d'y dicter des informations très sensibles.</p>
+  <div style="display:grid;gap:8px;margin-top:12px"><button class="btn g" id="sec-out" type="button">Fermer la session Google</button><button class="btn g" id="sec-llm" type="button" hidden>Supprimer la clé IA</button><button class="btn g" id="sec-exp" type="button">Exporter une sauvegarde (sans clé ni session)</button><label class="btn g" for="sec-imp" style="display:grid;place-items:center;cursor:pointer">Restaurer une sauvegarde<input type="file" id="sec-imp" accept="application/json,.json" hidden></label><button class="btn d" id="sec-wipe" type="button">Effacer toutes les données de cet appareil</button></div>
+  <div class="acts stick"><button class="btn p" id="sec-close">Fermer</button></div>
+</section>
 <section class="sheet" id="als" hidden role="dialog" aria-modal="true" aria-labelledby="alt2" style="z-index:33">
   <h2 id="alt2">Alarmes</h2>
   <button class="btn p" id="al-mic" type="button" style="width:100%;display:flex;gap:10px;align-items:center;justify-content:center;background:var(--amb);color:var(--amb-i)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Dicter une alarme ou un rappel</button>
@@ -598,6 +614,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
 <script>
 {
 const $=id=>document.getElementById(id);
+if(!window.claude){try{const m=document.createElement("meta");m.httpEquiv="Content-Security-Policy";m.content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' blob: data: https://www.googleapis.com https://accounts.google.com https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com https://api.groq.com; frame-src https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";document.head.appendChild(m)}catch(e){}}
 const SRV="Google Calendar";
 const TYPES={appel:["Appel","9","var(--appel)","var(--appel-i)"],tache:["Tâche","5","var(--tache)","var(--tache-i)"],rdv:["Rendez-vous","10","var(--rdv)","var(--rdv-i)"],autre:["Événement","","var(--autre)","var(--autre-i)"]};
 const REMS=[[0,"À l'heure"],[5,"5 min"],[10,"10 min"],[15,"15 min"],[30,"30 min"],[60,"1 h"],[1440,"La veille"]];
@@ -608,6 +625,7 @@ const pad=n=>String(n).padStart(2,"0"),ymd=d=>d.getFullYear()+"-"+pad(d.getMonth
 const iso=d=>ymd(d)+"T"+hm(d)+":00",fh=d=>d.getHours()+" h"+(d.getMinutes()?" "+pad(d.getMinutes()):"");
 const day0=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x},addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tokStore={get:()=>{try{return sessionStorage.getItem("consigne-jeton")}catch(e){return null}},set:v=>{try{sessionStorage.setItem("consigne-jeton",v)}catch(e){}}};try{localStorage.removeItem("consigne-jeton")}catch(e){}
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 let mcp=null,sample=null,dict=null,listening=false,demo=false,events=[],cur=new Date(),view="liste";
 const narrow=()=>innerWidth<700;
@@ -1967,6 +1985,39 @@ $("al-mic").onclick=alarmMic;$("qk-alm").onclick=alarmMic;
 async function analyse(t){if(mode==="alarme")return voiceAlarm(t);return analyse0(t)}
 $("mic").addEventListener("click",()=>{if(mode==="alarme")setMode("note")},true);
 
+/* ---- sécurité des données ---- */
+const secKeys=()=>{const k=[];try{for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n&&n.startsWith("consigne-"))k.push(n)}}catch(e){}return k};
+function secRender(){
+  const llm=LLM.get();
+  const rows=[
+    ["Consignes sans connexion",(()=>{try{return JSON.parse(store.get("consigne-local")||"[]").length}catch(e){return 0}})()+" sur ce téléphone"],
+    ["Notes et transcriptions",hist().length+" sur ce téléphone"],
+    ["Alarmes",NA.filter(a=>!a.off).length+" sur ce téléphone"],
+    ["Clé IA",llm?"enregistrée ("+llm.prov+")":"aucune"],
+    ["Session Google",typeof tok!=="undefined"&&tok?"ouverte (1 h maximum)":"fermée"]];
+  $("secrows").innerHTML=rows.map(r=>`<div class="nai"><span>${esc(r[0])}<small>${esc(r[1])}</small></span></div>`).join("");
+  $("sec-wipe").textContent="Effacer toutes les données de cet appareil";$("sec-wipe").dataset.c="";
+  $("sec-llm").hidden=!llm}
+$("opensec").onclick=()=>{closeAll();secRender();$("sec").hidden=false;open("sec")};
+$("sec-close").onclick=()=>closeAll();
+$("sec-llm").onclick=()=>{LLM.del();llmApply();secRender();toast("Clé IA supprimée.")};
+$("sec-out").onclick=()=>{if(typeof signOut==="function"&&SA){signOut();toast("Session Google fermée.")}else toast("Aucune session Google ouverte.");secRender()};
+$("sec-wipe").onclick=async()=>{const b=$("sec-wipe");if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Confirmer : tout effacer définitivement";return}
+  b.disabled=true;
+  try{if(SA&&typeof signOut==="function"&&tok)signOut()}catch(e){}
+  try{for(const k of secKeys())localStorage.removeItem(k)}catch(e){}
+  try{sessionStorage.clear()}catch(e){}
+  try{await new Promise(r=>{const q=indexedDB.deleteDatabase("consigne");q.onsuccess=q.onerror=q.onblocked=()=>r()})}catch(e){}
+  try{if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){}
+  try{const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister()}catch(e){}
+  toast("Données effacées.");setTimeout(()=>location.reload(),600)};
+const NOEXP=new Set(["consigne-llm","consigne-jeton","consigne-etat","consigne-client-id"]);
+$("sec-exp").onclick=()=>{const o={app:"consigne",v:1,t:Date.now(),d:{}};for(const k of secKeys())if(!NOEXP.has(k))o.d[k]=store.get(k);
+  const b=new Blob([JSON.stringify(o)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="Consigne-sauvegarde-"+ymd(new Date())+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Sauvegarde exportée. Gardez-la en lieu sûr : elle contient vos notes en clair.")};
+$("sec-imp").onchange=async()=>{const f=$("sec-imp").files[0];$("sec-imp").value="";if(!f)return;
+  try{if(f.size>8e6)throw 0;const o=JSON.parse(await f.text());if(!o||o.app!=="consigne"||typeof o.d!=="object")throw 0;let n=0;for(const[k,v]of Object.entries(o.d)){if(!/^consigne-[a-z0-9-]+$/.test(k)||NOEXP.has(k)||typeof v!=="string"||v.length>6e6)continue;store.set(k,v);n++}
+    toast(n+" élément(s) restauré(s). Rechargement…");setTimeout(()=>location.reload(),900)}catch(e){toast("Fichier de sauvegarde non reconnu.")}};
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
   recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);setTab(h.mode==="reunion"?"S":"A");naAuto(h);
@@ -2230,15 +2281,15 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="31";
+const VERSION="32";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
-try{const t=JSON.parse(store.get("consigne-jeton")||"null");if(t&&t.exp>Date.now()+6e4)tok=t}catch(e){}
+try{const t=JSON.parse(tokStore.get()||"null");if(t&&t.exp>Date.now()+6e4)tok=t}catch(e){}
 let cfgId="",justIn=false,oauthErr="";
 if(SA&&/(?:^#|&)error=/.test(location.hash)){try{const q=new URLSearchParams(location.hash.slice(1));oauthErr=q.get("error")||"erreur";history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
 if(SA&&/access_token=/.test(location.hash)){try{const q=new URLSearchParams(location.hash.slice(1));
-  if(q.get("access_token")&&q.get("state")&&q.get("state")===store.get("consigne-etat")){tok={t:q.get("access_token"),exp:Date.now()+(+q.get("expires_in")||3600)*1e3};store.set("consigne-jeton",JSON.stringify(tok));justIn=true}
+  if(q.get("access_token")&&q.get("state")&&q.get("state")===store.get("consigne-etat")){tok={t:q.get("access_token"),exp:Date.now()+(+q.get("expires_in")||3600)*1e3};tokStore.set(JSON.stringify(tok));justIn=true}
   store.set("consigne-etat","");history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
 if(SA){const m=location.hash.match(/(?:^#|&)cid=([\w.\-]+\.apps\.googleusercontent\.com)/);if(m){store.set("consigne-client-id",m[1]);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}}
 const ID_OK=v=>/^\d{6,}-[a-z0-9]{8,}\.apps\.googleusercontent\.com$/i.test(v||"");
@@ -2248,7 +2299,7 @@ function gisLoad(){return new Promise((ok,ko)=>{if(window.google&&google.account
 async function gisInit(){
   if(!ID_OK(clientId()))return null;await gisLoad();
   tokenClient=google.accounts.oauth2.initTokenClient({client_id:clientId(),scope:SCOPES,callback:r=>{
-    if(r&&r.access_token){tok={t:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1e3};store.set("consigne-jeton",JSON.stringify(tok));onSignedIn()}
+    if(r&&r.access_token){tok={t:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1e3};tokStore.set(JSON.stringify(tok));onSignedIn()}
     else toast("Connexion Google refusée ou annulée.")},error_callback:e=>{const t=e&&e.type;if(t==="popup_failed_to_open"){signInRedirect();return}toast(t==="popup_closed"?"Fenêtre Google fermée. Si Google affichait une erreur, utilisez « Continuer sans connexion ».":"Connexion Google interrompue : "+(t||"erreur"))}});
   return tokenClient;
 }
@@ -2260,12 +2311,12 @@ function signInRedirect(){
   const q=new URLSearchParams({client_id:id,redirect_uri:redirectUri(),response_type:"token",scope:SCOPES,state:st,include_granted_scopes:"true",prompt:signedIn()?"":"consent"});
   location.href="https://accounts.google.com/o/oauth2/v2/auth?"+q;
 }
-function signOut(){if(tok&&window.google)try{google.accounts.oauth2.revoke(tok.t,()=>{})}catch(e){}tok=null;store.set("consigne-jeton","");demo=true;load();initCx()}
+function signOut(){if(tok&&window.google)try{google.accounts.oauth2.revoke(tok.t,()=>{})}catch(e){}tok=null;tokStore.set("");demo=true;load();initCx()}
 const mkErr=(code,message)=>Object.assign(new Error(message),{code,message});
 async function gapi(method,url,body,headers){
   if(!signedIn())throw mkErr(tok?"needs_reauth":"server_not_connected","Non connecté à Google");
   const r=await fetch(url,{method,headers:{Authorization:"Bearer "+tok.t,...(body&&!headers?{"Content-Type":"application/json"}:{}),...(headers||{})},body:body&&!headers?JSON.stringify(body):body});
-  if(r.status===401){tok=null;store.set("consigne-jeton","");throw mkErr("needs_reauth","Session Google expirée")}
+  if(r.status===401){tok=null;tokStore.set("");throw mkErr("needs_reauth","Session Google expirée")}
   if(r.status===204)return{};
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw mkErr(r.status===403?"blocked_by_policy":r.status>=500?"server_unavailable":"tool_error",(j.error&&j.error.message)||("Erreur "+r.status));
