@@ -1944,12 +1944,12 @@ setInterval(naTick,20e3);setTimeout(naTick,1800);
 /* ---- navigation : barre d'accès, notes, alarmes, raccourcis ---- */
 const fmtIn=at=>{const m=Math.round((at-Date.now())/6e4);return m<=0?"maintenant":m<60?"dans "+m+" min":m<1440?"dans "+Math.round(m/60)+" h":"dans "+Math.round(m/1440)+" j"};
 function alList(){const L=[];
-  for(const a of NA)if(!a.off&&!a.fired)L.push({at:a.at,t:a.title,ty:a.ty||"tache",id:a.id,note:1});
+  for(const a of NA)if(!a.off&&!a.fired)L.push({at:a.at,t:a.title,ty:a.ty||"tache",id:a.id,note:1,ag:a.ag?1:0});
   for(const e of(upcoming||[])){if(e.allDay)continue;for(const m of e.rems){const at=e.start.getTime()-m*6e4;if(at>Date.now()&&at<Date.now()+48*36e5)L.push({at,t:e.title,ty:e.ty,ag:1})}}
   return L.sort((a,b)=>a.at-b.at)}
 function alBadge(){const n=alList().filter(x=>x.at<Date.now()+24*36e5).length;const b=$("alb");b.hidden=!n;b.textContent=n>9?"9+":n}
 function renderAls(){const L=alList().slice(0,12);
-  $("allist").innerHTML=L.length?L.map(x=>`<div class="nai"><span>⏰ ${esc(naWhen(x.at))} <small>${esc(x.t)} · ${fmtIn(x.at)}${x.ag?" · Agenda":""}</small></span>${x.note?`<span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn g" data-h="${x.id}">Horloge du téléphone</button><button type="button" class="btn g" data-g="${x.id}">Inscrire dans Agenda</button><button type="button" class="btn g" data-d="${x.id}">Supprimer</button></span>`:""}</div>`).join(""):`<p class="mute">Aucune alarme à venir.</p>`;
+  $("allist").innerHTML=L.length?L.map(x=>`<div class="nai"><span>⏰ ${esc(naWhen(x.at))} <small>${esc(x.t)} · ${fmtIn(x.at)}${x.ag?" · Agenda":""}</small></span>${x.note?`<span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn g" data-h="${x.id}">Horloge du téléphone</button>${x.ag?"":`<button type="button" class="btn g" data-g="${x.id}">Inscrire dans Agenda</button>`}<button type="button" class="btn g" data-d="${x.id}">Supprimer</button></span>`:""}</div>`).join(""):`<p class="mute">Aucune alarme à venir.</p>`;
   $("alauto").checked=naAutoOn();
   const ok="Notification" in window;$("alnotif").textContent=!SA?"Dans Claude, les alarmes sonnent pendant que la page est ouverte.":!ok?"Ce navigateur n'affiche pas de notifications : l'alarme sonne dans l'appli.":Notification.permission==="granted"?"Notifications du téléphone activées.":Notification.permission==="denied"?"Notifications refusées dans le navigateur : l'alarme sonne dans l'appli.":"Notifications non activées.";
   $("alperm").hidden=!(SA&&ok&&Notification.permission==="default");alBadge()}
@@ -2546,6 +2546,28 @@ $("rcmem").value=memGet();
 $("rc-save").addEventListener("click",()=>{store.set("consigne-memoire",$("rcmem").value.slice(0,600))});
 $("sh-rc").addEventListener("click",()=>{$("rcmem").value=memGet()});
 
+/* ---- Tout rappel passe par Google Agenda (sonne écran verrouillé) ---- */
+let agQ=null,agChain=[];
+const _toA=toAgenda;toAgenda=function(a){agQ=a&&a.id;return _toA(a)};
+let _ins=inscribe;inscribe=async function(it){
+  const r=await _ins.apply(this,arguments);let ch=false;
+  if(agQ&&!demo){const a=NA.find(x=>x.id===agQ);if(a){a.ag=1;ch=true}agQ=null}
+  for(const a of NA){if(!demo&&!a.ag&&!a.off&&a.k&&it&&it.summary&&String(a.title).includes(it.summary)){a.ag=1;ch=true}}
+  if(ch){saveNA();try{renderAls()}catch(e){}}
+  if(agChain.length&&!demo)setTimeout(agNext,700);
+  return r};
+$("cancel").addEventListener("click",()=>{agQ=null;agChain=[]});
+const alPend=()=>NA.filter(a=>!a.off&&!a.fired&&!a.ag&&a.at>Date.now());
+function agNext(){const id=agChain.shift();if(!id)return;const a=NA.find(x=>x.id===id);if(!a||a.ag){agNext();return}
+  toast("Alarme dans Agenda : "+(agTotal-agChain.length)+" sur "+agTotal+". Validez ou annulez.");toAgenda(a)}
+let agTotal=0;
+const _ra=renderAls;renderAls=function(){_ra.apply(this,arguments);const n=alPend().length,el=$("allist");
+  const tip=`<details class="mute" style="margin-top:6px"><summary>Faire sonner Agenda écran verrouillé</summary><p style="margin:4px 0">Sur le téléphone : Paramètres, Applications, Agenda, Notifications, catégorie « Rappels » : son activé et importance élevée. Autorisez aussi « Alarmes et rappels » pour Agenda. Agenda affiche alors le rappel sur l'écran verrouillé avec son, même sans Internet pour les événements déjà synchronisés.</p></details>`;
+  el.insertAdjacentHTML("afterbegin",`<div style="padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px">${n?`<b>${n} alarme${n>1?"s":""} seulement dans l'appli</b><p class="mute" style="margin:2px 0 8px">Elle${n>1?"s":""} ne sonne${n>1?"nt":""} pas si l'écran est verrouillé. ${demo?"Votre session Google n'est pas connectée : exportez-les en un fichier .ics et ouvrez-le avec Agenda (Google ou celui du téléphone), il programmera les rappels.":"Inscrivez-les dans Google Agenda."}</p><button type="button" class="btn p" id="ag-all">${demo?"Exporter toutes les alarmes vers Agenda (.ics)":"Tout inscrire dans Google Agenda"}</button>`:`<b>Rappels dans Google Agenda</b><p class="mute" style="margin:2px 0 0">Toutes vos alarmes sont dans Agenda.</p>`}${tip}</div>`);
+  const b=$("ag-all");if(b)b.onclick=()=>{if(demo){const P=alPend();if(!P.length)return;const evs=P.map(a=>({id:a.id,summary:a.title,start:{dateTime:new Date(a.at)},end:{dateTime:new Date(a.at+15*6e4)},reminders:{useDefault:false,overrides:[{method:"popup",minutes:0},{method:"popup",minutes:10}]}}));dlFile("Consigne alarmes "+ymd(new Date())+".ics",icsText(evs),"text/calendar","Fichier .ics prêt : ouvrez-le avec Agenda pour programmer les rappels.");return}agChain=alPend().sort((x,y)=>x.at-y.at).map(a=>a.id);agTotal=agChain.length;agNext()}};
+const _an=alNew;alNew=function(at){const before=NA.length;_an.apply(this,arguments);if(NA.length>before){const a=NA[NA.length-1];if(a&&a.at>Date.now())setTimeout(()=>toAgenda(a),300)}};
+window.__dbg&&(window.__dbg.ag={alPend,agNext,setDemo:v=>{demo=v},stubIns:f=>{_ins=f}});
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
   recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);setTab(h.mode==="reunion"?"S":"A");naAuto(h);
@@ -2809,7 +2831,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="51";
+const VERSION="52";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
