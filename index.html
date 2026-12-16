@@ -187,7 +187,7 @@ textarea.f{min-height:64px;resize:vertical}
 .ga .k{display:inline-block;background:var(--c);color:var(--ci);font-size:12px;font-weight:700;border-radius:5px;padding:1px 6px;margin-right:6px}
 .ga b{font-weight:600}.ga small{display:block;color:var(--mute);font-size:13px}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-.ga a.btn{width:100%;gap:8px}.ga a.btn svg{width:18px;height:18px}
+.ga a.btn,.ga button.btn{width:100%;gap:8px}.ga a.btn svg{width:18px;height:18px}
 .ga.sent a.btn{background:none;color:var(--acc);border:1px solid var(--line)}
 .gacts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
 .gacts .btn{border:1px solid var(--line)}.gacts .btn.p{border-color:transparent}
@@ -2036,6 +2036,18 @@ function clockAlarm(a){
 if(window.__dbg)window.__dbg.clockUrl=clockUrl;
 $("al-test").onclick=()=>{unlockAudio();ringStart();setTimeout(ringStop,3000);toast("Test : vous devez entendre un son et sentir une vibration. Sinon, vérifiez le volume « Sonnerie » et le mode silencieux.")};
 
+/* ---- sonner avec l'appli Agenda du téléphone, sans Internet ni connexion Google ---- */
+const ANDR=/Android/i.test(navigator.userAgent);
+function calIntent(r){
+  const b=new Date(r.start.dateTime).getTime(),e=new Date(r.end.dateTime).getTime();
+  const rs=remsOf(r),det=(r.description||"")+(rs.length?"\nRappels souhaités : "+rs.map(remTxt).join(", ")+".":"")+"\nAjouté avec Consigne.";
+  return"intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/event;l.beginTime="+b+";l.endTime="+e+";S.title="+encodeURIComponent(r.summary||"Rappel")+";S.description="+encodeURIComponent(det.trim())+";B.hasAlarm=true;end"}
+$("galist").addEventListener("click",e=>{const x=e.target.closest("[data-gi]");if(!x)return;const r=gaList[+x.dataset.gi];if(!r)return;
+  let hid=false;const onh=()=>{if(document.hidden)hid=true};document.addEventListener("visibilitychange",onh);
+  location.href=calIntent(r);
+  setTimeout(()=>{document.removeEventListener("visibilitychange",onh);if(!hid)toast("L'appli Agenda ne s'est pas ouverte. Utilisez le fichier .ics ci-dessous.")},1800)});
+window.__dbg&&(window.__dbg.calIntent=calIntent);
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
   recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);setTab(h.mode==="reunion"?"S":"A");naAuto(h);
@@ -2280,9 +2292,9 @@ let gaList=[],gaBack="";
 const GICON='<svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M12 13v5M9.5 15.5h5"/></svg>';
 function renderGadd(){
   $("galist").innerHTML=gaList.map((r,i)=>{const t=typeOf(r.summary||"",r.colorId||""),d=new Date(r.start.dateTime);
-    return`<div class="ga${r.sent?" sent":""}" style="${sty(t)}"><div>${t!=="autre"?`<span class="k">${TYPES[t][0]}</span>`:""}<b>${esc(String(r.summary).replace(/^(Appel|Rendez-vous|Tâche)\s*:\s*/i,""))}</b><small>${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} · ${fh(d)}${remsOf(r).length?" · rappel "+remsOf(r).map(remTxt).join(", "):""}${r.sent?" · ouvert dans Google Agenda":""}</small></div><a class="btn p" href="${esc(gcalUrl(r))}" target="_blank" rel="noopener" data-ga="${i}">${GICON}${r.sent?"Rouvrir dans Google Agenda":"Ouvrir dans Google Agenda"}</a></div>`}).join("");
+    return`<div class="ga${r.sent?" sent":""}" style="${sty(t)}"><div>${t!=="autre"?`<span class="k">${TYPES[t][0]}</span>`:""}<b>${esc(String(r.summary).replace(/^(Appel|Rendez-vous|Tâche)\s*:\s*/i,""))}</b><small>${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} · ${fh(d)}${remsOf(r).length?" · rappel "+remsOf(r).map(remTxt).join(", "):""}${r.sent?" · ouvert dans Google Agenda":""}</small></div><a class="btn p" href="${esc(gcalUrl(r))}" target="_blank" rel="noopener" data-ga="${i}">${GICON}${r.sent?"Rouvrir dans Google Agenda":"Ouvrir dans Google Agenda"}</a>${/Android/i.test(navigator.userAgent)?`<button type="button" class="btn p" data-gi="${i}">Sonner sans Internet : appli Agenda</button>`:""}</div>`}).join("");
   $("gat").textContent=gaList.length>1?`Ajouter ${gaList.length} consignes à Google Agenda`:"Ajouter à Google Agenda";
-  $("gaintro").textContent=gaList.length>1?"C'est gardé sur ce téléphone. Touchez chaque bouton, puis « Enregistrer » dans Google. Ou prenez le fichier .ics pour tout ajouter d'un coup.":"C'est gardé sur ce téléphone. Touchez « Ouvrir dans Google Agenda », puis « Enregistrer » dans Google.";
+  $("gaintro").textContent=gaList.length>1?"C'est gardé sur ce téléphone. Touchez chaque bouton, puis « Enregistrer » dans Google. Ou prenez le fichier .ics pour tout ajouter d'un coup.":"Pour que ça sonne même sans Internet : touchez « Sonner sans Internet : appli Agenda », puis « Enregistrer » dans l'appli Agenda du téléphone (le rappel de l'appli Agenda s'applique). Sinon, « Ouvrir dans Google Agenda » (Internet requis).";
   $("gaics").textContent=gaList.length>1?`Tout en un fichier .ics (${gaList.length})`:"Fichier .ics (rappels inclus)";
 }
 function showGadd(list,back){gaList=list.filter(Boolean);gaBack=back||"";if(!gaList.length)return;closeAll();renderGadd();
@@ -2299,7 +2311,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="34";
+const VERSION="35";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
