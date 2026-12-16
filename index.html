@@ -270,7 +270,7 @@ body{font-family:'Atkinson Hyperlegible',system-ui,sans-serif;letter-spacing:.00
 .day>:first-child{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
 .ev{background:var(--bg2);color:var(--ink);border-radius:6px;border:1px solid var(--line);border-left:6px solid var(--c);box-shadow:0 1px 0 var(--line)}
 .ev small{color:var(--mute);opacity:1}
-.qk{background:var(--bg);border-bottom:1px solid var(--line)}
+.qk{background:var(--bg);border-bottom:1px solid var(--line)}.qk .bdg{position:static;display:inline-block;margin-left:2px}.qk .bdg[hidden]{display:none}.nai.late{border-left:4px solid var(--now);padding-left:8px}
 .qk button{border-radius:8px;border:1px solid var(--ink);background:var(--bg2);font-family:inherit;font-weight:700}
 .qk svg{stroke:var(--acc)}
 .chips button,.snm button{border-radius:8px;font-family:inherit}
@@ -336,7 +336,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
   <button class="ico" id="next" aria-label="Période suivante"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
   <button class="ico" id="tdy" aria-label="Revenir à aujourd'hui"><span class="today" id="tdyn">1</span></button>
 </header>
-<div class="qk" id="qk" role="toolbar" aria-label="Raccourcis"><button type="button" id="qk-reu"><svg viewBox="0 0 24 24"><path d="M17 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM21 20v-2a4 4 0 0 0-3-3.9"/></svg>Réunion</button><button type="button" id="qk-alm"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Alarme vocale</button><button type="button" id="qk-ecr"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>Écrire</button><button type="button" id="qk-last"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 13h7M9 17h5"/></svg>Dernière synthèse</button><button type="button" id="qk-ics"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>Exporter .ics</button></div>
+<div class="qk" id="qk" role="toolbar" aria-label="Raccourcis"><button type="button" id="qk-reu"><svg viewBox="0 0 24 24"><path d="M17 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM21 20v-2a4 4 0 0 0-3-3.9"/></svg>Réunion</button><button type="button" id="qk-alm"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Alarme vocale</button><button type="button" id="qk-ecr"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>Écrire</button><button type="button" id="qk-last"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 13h7M9 17h5"/></svg>Dernière synthèse</button><button type="button" id="qk-suivi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9"/></svg>Suivi<i class="bdg" id="suivi-n" hidden></i></button><button type="button" id="qk-ics"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>Exporter .ics</button></div>
 <main id="main" tabindex="-1"></main>
 
 <div class="dock">
@@ -571,7 +571,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
   <p class="mute" style="margin:6px 2px"><b>Sonnerie :</b> les alarmes vocales s'inscrivent dans Google Agenda, qui sonne et notifie même téléphone verrouillé (rappel à l'heure et 10 min avant). Touchez « Inscrire dans Agenda » pour une alarme déjà créée. Le son de l'appli ne sert que de secours quand Consigne est ouverte.</p><button class="btn g" id="al-test" type="button">Tester le son et la vibration</button>
   <div class="acts stick"><button class="btn g" id="al-close">Fermer</button></div>
 </section>
-<section class="sheet" id="mdiag" hidden role="dialog" aria-modal="true" aria-labelledby="mdt" style="z-index:34"><h2 id="mdt">Test du micro</h2><p class="mute" style="margin:0">Ce test vérifie le navigateur, l'accès au micro et la dictée, puis dit quoi faire.</p><pre id="md-out" style="white-space:pre-wrap;font:inherit;font-size:14px;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:6px;min-height:90px">Touchez « Lancer le test ».</pre><div style="display:grid;gap:8px"><button class="btn p" id="md-run" type="button">Lancer le test</button><button class="btn g" id="md-chrome" type="button" hidden>Ouvrir dans Chrome</button><button class="btn g" id="md-close" type="button">Fermer</button></div></section><div class="alarm" id="alarm" hidden role="alertdialog" aria-labelledby="alt">
+<section class="sheet" id="mdiag" hidden role="dialog" aria-modal="true" aria-labelledby="mdt" style="z-index:34"><h2 id="mdt">Test du micro</h2><p class="mute" style="margin:0">Ce test vérifie le navigateur, l'accès au micro et la dictée, puis dit quoi faire.</p><pre id="md-out" style="white-space:pre-wrap;font:inherit;font-size:14px;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:6px;min-height:90px">Touchez « Lancer le test ».</pre><div style="display:grid;gap:8px"><button class="btn p" id="md-run" type="button">Lancer le test</button><button class="btn g" id="md-chrome" type="button" hidden>Ouvrir dans Chrome</button><button class="btn g" id="md-close" type="button">Fermer</button></div></section><section class="sheet" id="suivi" hidden role="dialog" aria-modal="true" aria-labelledby="svt" style="z-index:33"><h2 id="svt">Suivi des actions</h2><p class="mute" style="margin:0">Les actions repérées dans vos notes dictées, tant qu'elles ne sont pas faites. Les 15 dernières notes sont suivies.</p><div id="suivi-l"></div><div class="acts stick"><button class="btn g" id="suivi-close">Fermer</button></div></section><div class="alarm" id="alarm" hidden role="alertdialog" aria-labelledby="alt">
   <span class="k" id="alk"></span><h3 id="alt"></h3><p class="mute" id="alw" style="margin:0"></p>
   <div class="acts"><button class="btn g" id="snz">Dans 5 min</button><button class="btn p" id="aok">J'ai vu</button></div>
 </div>
@@ -2306,6 +2306,42 @@ window.__dbg&&(window.__dbg.trAud=()=>trAud);
     else{if(granted)$("mic").click();else{closeAll();resetRec();open("rec");$("rstate").textContent="Touchez le micro pour commencer."}}
   },1300)}}
 
+/* ---- suivi des actions : ce qui a été dicté et n'est pas fait ---- */
+function suiviAll(){const out=[];for(const h of hist()){(h.actions||[]).forEach((a,i)=>{if(!a||!a.summary||!a.date)return;const at=new Date(a.date+"T"+(a.time||"09:00")+":00").getTime();if(isNaN(at))return;out.push({h,i,a,at})})}return out}
+const suiviOpen=()=>suiviAll().filter(x=>!x.a.fait);
+const suiviLate=()=>{const n=Date.now();return suiviOpen().filter(x=>x.at<n)};
+function suiviBadge(){const n=suiviLate().length,b=$("suivi-n");if(b){b.hidden=!n;b.textContent=n>9?"9+":n}}
+function histEdit(t,i,fn){const L=hist(),h=L.find(x=>x.t===t);if(h&&h.actions&&h.actions[i])fn(h.actions[i]);store.set("consigne-notes",JSON.stringify(L));
+  if(typeof curH!=="undefined"&&curH&&curH.t===t&&curH.actions&&curH.actions[i])fn(curH.actions[i])}
+const dayKey=ms=>new Date(ms).toDateString();
+function suiviRow(x,late){const a=x.a,when=naWhen(x.at),ti=x.h.obj||x.h.titre||x.h.resume||"Note";
+  return`<div class="nai${late?" late":""}"><span><b>${esc(a.summary)}</b><small>${a.owner&&a.owner!=="Moi"?esc(a.owner)+" · ":""}${late?"en retard · ":""}${esc(when)} · ${esc(String(ti).slice(0,40))}</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn p" data-sf="${x.h.t}:${x.i}">Fait</button><button type="button" class="btn g" data-sr="${x.h.t}:${x.i}">Reporter à demain</button><button type="button" class="btn g" data-so="${x.h.t}">Voir la note</button></span></div>`}
+function suiviRender(){
+  const all=suiviAll(),open=all.filter(x=>!x.a.fait).sort((a,b)=>a.at-b.at),n=Date.now(),td=dayKey(n);
+  const late=open.filter(x=>x.at<n),today=open.filter(x=>x.at>=n&&dayKey(x.at)===td),next=open.filter(x=>x.at>=n&&dayKey(x.at)!==td),done=all.filter(x=>x.a.fait).sort((a,b)=>b.at-a.at).slice(0,10);
+  const sec=(t,l,cls)=>l.length?`<h3 style="margin:12px 0 4px">${t} (${l.length})</h3>`+l.map(x=>suiviRow(x,cls)).join(""):"";
+  $("suivi-l").innerHTML=(open.length?sec("En retard",late,true)+sec("Aujourd'hui",today,false)+sec("À venir",next,false):`<p class="mute">Aucune action en attente. Les actions repérées dans vos notes dictées apparaissent ici.</p>`)
+   +(done.length?`<details style="margin-top:12px"><summary class="mute">Faites récemment (${done.length})</summary>${done.map(x=>`<div class="nai"><span><b style="text-decoration:line-through">${esc(x.a.summary)}</b></span><button type="button" class="btn g" data-su="${x.h.t}:${x.i}">Rouvrir</button></div>`).join("")}</details>`:"");
+  suiviBadge()}
+function suiviOpenSheet(){closeAll();suiviRender();open("suivi")}
+$("qk-suivi").onclick=suiviOpenSheet;
+$("suivi-close").onclick=()=>closeAll();
+$("suivi-l").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  const sp=s=>{const k=s.lastIndexOf(":");return[+s.slice(0,k),+s.slice(k+1)]};
+  if(b.dataset.sf){const[t,i]=sp(b.dataset.sf);histEdit(t,i,a=>{a.fait=true;a.faitAt=Date.now()});suiviRender();toast("Action marquée faite.")}
+  else if(b.dataset.su){const[t,i]=sp(b.dataset.su);histEdit(t,i,a=>{delete a.fait;delete a.faitAt});suiviRender()}
+  else if(b.dataset.sr){const[t,i]=sp(b.dataset.sr);const d=new Date();d.setDate(d.getDate()+1);histEdit(t,i,a=>{a.date=ymd(d)});suiviRender();toast("Reportée à demain.")}
+  else if(b.dataset.so){const h=hist().find(x=>x.t===+b.dataset.so);if(h)openNote(h)}};
+/* relance : à l'ouverture, puis toutes les 30 min si l'appli est ouverte */
+let suiviLast=-1;
+function suiviRelance(){suiviBadge();const L=suiviLate(),n=L.length;if(n&&n!==suiviLast){suiviLast=n;
+  toast(n+" action"+(n>1?"s":"")+" en retard : touchez « Suivi » pour les voir.");
+  try{if(SA&&"Notification" in window&&Notification.permission==="granted"&&store.get("consigne-suivi-d")!==ymd(new Date())){store.set("consigne-suivi-d",ymd(new Date()));
+    navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification("Actions en retard",{body:L.slice(0,3).map(x=>x.a.summary).join(" · "),tag:"suivi",icon:"icon-192.png"}))}}catch(e){}}
+  if(!n)suiviLast=0}
+setTimeout(suiviRelance,4000);setInterval(suiviRelance,30*60*1000);
+const _sv=window.__dbg;window.__dbg&&(window.__dbg.suivi={suiviAll,suiviLate,suiviRender});
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
   recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);setTab(h.mode==="reunion"?"S":"A");naAuto(h);
@@ -2569,7 +2605,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="46";
+const VERSION="47";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
