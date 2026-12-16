@@ -270,7 +270,7 @@ body{font-family:'Atkinson Hyperlegible',system-ui,sans-serif;letter-spacing:.00
 .day>:first-child{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
 .ev{background:var(--bg2);color:var(--ink);border-radius:6px;border:1px solid var(--line);border-left:6px solid var(--c);box-shadow:0 1px 0 var(--line)}
 .ev small{color:var(--mute);opacity:1}
-.qk{background:var(--bg);border-bottom:1px solid var(--line)}.qk .bdg{position:static;display:inline-block;margin-left:2px}.qk .bdg[hidden]{display:none}@media print{body.print-reg *{visibility:hidden}body.print-reg #reg,body.print-reg #reg *{visibility:visible}body.print-reg #reg{position:absolute;left:0;top:0;width:100%;max-height:none;overflow:visible;background:#fff;color:#000}body.print-reg .acts{display:none}}.nai.late{border-left:4px solid var(--now);padding-left:8px}
+.qk{background:var(--bg);border-bottom:1px solid var(--line)}.qk .bdg{position:static;display:inline-block;margin-left:2px}.qk .bdg[hidden]{display:none}#rctl[hidden]{display:none!important}@media print{body.print-reg *{visibility:hidden}body.print-reg #reg,body.print-reg #reg *{visibility:visible}body.print-reg #reg{position:absolute;left:0;top:0;width:100%;max-height:none;overflow:visible;background:#fff;color:#000}body.print-reg .acts{display:none}}.nai.late{border-left:4px solid var(--now);padding-left:8px}
 .qk button{border-radius:8px;border:1px solid var(--ink);background:var(--bg2);font-family:inherit;font-weight:700}
 .qk svg{stroke:var(--acc)}
 .chips button,.snm button{border-radius:8px;font-family:inherit}
@@ -408,7 +408,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
   <div class="wave" aria-hidden="true" id="wave"></div>
   <div class="timer" id="timer">00:00</div>
   <button class="big" id="rbtn" aria-label="Démarrer l'enregistrement"><svg class="mc2" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><svg class="sq" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg></button>
-  <p class="mute rstate" id="rstate">Touchez pour enregistrer</p><div id="rlang-w" style="margin:6px 0"><label class="mute" for="rlang" style="display:block;margin-bottom:2px">Langue parlée</label><select id="rlang" style="width:100%"></select><label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="rcorr"> Corriger les erreurs de transcription (IA)</label><label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:4px" id="rprec-w"><input type="checkbox" id="rprec"> Dictée précise : enregistrer puis transcrire avec votre clé IA (accents, noms)</label></div><div style="margin-top:8px"><label class="mute" for="rout" style="display:block;margin-bottom:2px">Langue du rendu</label><select id="rout" style="width:100%"></select></div><details id="orig" hidden style="margin:6px 0"><summary class="mute">Texte original (anglais)</summary><p id="orig-t" class="mute" style="margin:4px 0;white-space:pre-wrap"></p></details><button type="button" class="btn g" id="mdiag-open" style="margin:4px auto 0">Le micro ne marche pas ? Tester</button><div id="aud" style="margin-top:10px"><button type="button" class="btn p" id="aud-rec" style="width:100%">Enregistrer l'audio (sans Internet)</button><div id="aud-list"></div></div>
+  <div id="rctl" hidden style="display:flex;gap:8px;justify-content:center;margin:8px 0"><button type="button" class="btn g" id="rpause" aria-pressed="false" style="flex:1;max-width:150px">Pause</button><button type="button" class="btn p" id="rfin" style="flex:1;max-width:150px">Fin</button></div><p class="mute rstate" id="rstate">Touchez pour enregistrer</p><div id="rlang-w" style="margin:6px 0"><label class="mute" for="rlang" style="display:block;margin-bottom:2px">Langue parlée</label><select id="rlang" style="width:100%"></select><label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="rcorr"> Corriger les erreurs de transcription (IA)</label><label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:4px" id="rprec-w"><input type="checkbox" id="rprec"> Dictée précise : enregistrer puis transcrire avec votre clé IA (accents, noms)</label></div><div style="margin-top:8px"><label class="mute" for="rout" style="display:block;margin-bottom:2px">Langue du rendu</label><select id="rout" style="width:100%"></select></div><details id="orig" hidden style="margin:6px 0"><summary class="mute">Texte original (anglais)</summary><p id="orig-t" class="mute" style="margin:4px 0;white-space:pre-wrap"></p></details><button type="button" class="btn g" id="mdiag-open" style="margin:4px auto 0">Le micro ne marche pas ? Tester</button><div id="aud" style="margin-top:10px"><button type="button" class="btn p" id="aud-rec" style="width:100%">Enregistrer l'audio (sans Internet)</button><div id="aud-list"></div></div>
   <label for="rtxt">Transcription</label>
   <textarea class="f" id="rtxt" style="min-height:110px" placeholder="La transcription s'affiche ici. Vous pouvez aussi écrire ou coller un texte, ou utiliser le micro du clavier."></textarea>
   <div class="acts"><button class="btn g" id="rclose">Fermer</button><button class="btn p" id="ranal">Extraire les actions</button></div>
@@ -928,7 +928,7 @@ function onDictState({state,reason,err}){
     if(reason==="hidden"){$("rstate").textContent="Enregistrement interrompu (écran éteint ou page masquée). Touchez pour reprendre.";return}
     if(mode==="reunion"&&!userStop&&!$("rec").hidden){base=$("rtxt").value.trim()+" ";dict.start().catch(()=>{$("rstate").textContent="Pause de la dictée : touchez le bouton pour reprendre la réunion."});return}
     if(lock){lock.release().catch(()=>{});lock=null}
-    if($("rtxt").value.trim()&&!$("rec").hidden)analyse($("rtxt").value);else $("rstate").textContent="Touchez pour enregistrer"}
+    if(window.rPausedFlag&&window.rPausedFlag()){$("rstate").textContent="En pause. Touchez « Reprendre » pour continuer.";return}if($("rtxt").value.trim()&&!$("rec").hidden)analyse($("rtxt").value);else $("rstate").textContent="Touchez pour enregistrer"}
 }
 function localExtract(t){return AG.extract(t)}
 async function extract(t,meta){
@@ -2389,6 +2389,28 @@ $("reg-b").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   else if(b.dataset.ri){regEdit(+b.dataset.ri,g=>{g.ign=true});regRender();toast("Retiré du registre.")}};
 window.__dbg&&(window.__dbg.reg={regAll,regCsv,regCat});
 
+/* ---- Pause / Reprendre et Fin dans l'enregistreur ---- */
+let rPaused=false,rPauseAt=0;window.rPausedFlag=()=>rPaused;
+const audOn=()=>!!(mr&&(mr.state==="recording"||mr.state==="paused"));
+function ctlRefresh(){const on=listening||audOn()||rPaused;$("rctl").hidden=!on;
+  $("rpause").textContent=rPaused?"Reprendre":"Pause";$("rpause").setAttribute("aria-pressed",rPaused?"true":"false")}
+function rPause(){
+  if(audOn()){try{mr.pause()}catch(e){return}rPaused=true;rPauseAt=Date.now();clearInterval(mIv);$("timer").textContent=mmss(rPauseAt-mT0);$("rec").classList.remove("on");$("rstate").textContent="En pause. Touchez « Reprendre » pour continuer.";ctlRefresh();return}
+  if(listening){rPaused=true;userStop=true;dict.stop().catch(()=>{});$("rstate").textContent="En pause. Touchez « Reprendre » pour continuer.";ctlRefresh()}}
+function rResume(){
+  if(audOn()&&mr.state==="paused"){mT0+=Date.now()-rPauseAt;try{mr.resume()}catch(e){return}rPaused=false;clearInterval(mIv);mIv=setInterval(()=>$("timer").textContent=mmss(Date.now()-mT0),500);$("rec").classList.add("on");$("rstate").textContent="J'enregistre l'audio sur le téléphone. Touchez « Fin » à la fin.";ctlRefresh();return}
+  rPaused=false;recStart();ctlRefresh()}
+function rFin(){
+  if(audOn()){if(mr.state==="paused"){mT0+=Date.now()-rPauseAt}rPaused=false;audStop();ctlRefresh();return}
+  if(rPaused){rPaused=false;ctlRefresh();if($("rtxt").value.trim())analyse($("rtxt").value);else $("rstate").textContent="Touchez pour enregistrer";return}
+  if(listening){userStop=true;dict.stop().catch(()=>{})}ctlRefresh()}
+$("rpause").onclick=()=>rPaused?rResume():rPause();
+$("rfin").onclick=rFin;
+new MutationObserver(ctlRefresh).observe($("rec"),{attributes:true,attributeFilter:["class","hidden"]});
+$("rclose").addEventListener("click",()=>{rPaused=false;ctlRefresh()});
+$("mic").addEventListener("click",()=>{rPaused=false;ctlRefresh()});
+window.__dbg&&(window.__dbg.pf={rPause,rResume,rFin});
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
   recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);setTab(h.mode==="reunion"?"S":"A");naAuto(h);
@@ -2652,7 +2674,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="48";
+const VERSION="49";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
