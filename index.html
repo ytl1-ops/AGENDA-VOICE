@@ -432,7 +432,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
     <div class="doc" id="rdoc"></div>
     <button type="button" class="btn g" id="recapbtn" hidden style="margin-top:6px"></button>
     <textarea class="f" id="redit" hidden spellcheck="true" aria-label="Texte de la synthèse" style="min-height:280px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace"></textarea>
-    <div class="chips" id="ins" hidden style="margin-top:8px"><button type="button" data-k="carte">+ Carte mentale</button><button type="button" data-k="processus">+ Processus</button><button type="button" data-k="plan">+ Plan d'actions</button></div>
+    <div class="chips" id="ins" hidden style="margin-top:8px"><button type="button" data-k="infographie">+ Infographie</button><button type="button" data-k="carte">+ Carte mentale</button><button type="button" data-k="processus">+ Processus</button><button type="button" data-k="plan">+ Plan d'actions</button></div>
     <div class="gacts" style="justify-content:flex-start"><button class="btn g" id="sh-edit">Modifier le texte</button><button class="btn g" id="sh-reset" hidden>Rétablir le modèle</button><button class="btn g" id="sh-ai" hidden>Rédiger avec l'IA</button><button class="btn g" id="sh-copyai" hidden>Copier la consigne pour une IA</button><button class="btn g" id="sh-paste" hidden>Coller la synthèse</button><button class="btn g" id="sh-cmedit" hidden>Modifier mon modèle</button><button class="btn g" id="sh-rc">Réglages du rendu</button><button class="btn g" id="sh-llm" hidden>Modèle IA externe (facultatif)</button></div>
     <h3>Ajouter une image</h3>
     <div class="share" id="addimg">
@@ -957,6 +957,8 @@ const TPLS=[
  ["appel","Compte rendu d'appel","Interlocuteur, motif, engagements, à faire, à rappeler."],
  ["entretien","Entretien","Profil, synthèse de l'échange, points forts, points de vigilance, suites."],
  ["cours","Cours / formation","Notions clés, à retenir, questions de révision."],
+ ["infographie","Infographie","Résumé visuel à partager en image : en bref, chiffres, décisions, actions, risques."],
+ ["presentation","Présentation","Diapositives : couverture illustrée, en bref, infographie, décisions, actions, risques."],
  ["carte","Carte mentale","Schéma des idées : points clés, décisions, actions, risques, questions."],
  ["processus","Processus","Schéma en étapes : les actions dans l'ordre, reliées par des flèches."],
  ["plan","Plan d'actions","Tableau par jour des actions, avec le détail en tableau."],
@@ -984,7 +986,7 @@ const docMd=(h,p)=>outEn(docMd0(h,p),h,p);
 const docText=(h,p)=>docMd(h,p).replace(/^\{\{\w+\}\}\s*$/gm,"").replace(/\n{3,}/g,"\n\n").trim()+"\n\nCompte rendu généré avec Consigne";
 const docWa=(h,p)=>docText(h,p).replace(/^#{1,6}\s+(.*)$/gm,"*$1*").replace(/\*\*(.+?)\*\*/g,"*$1*");
 const docPlain=(h,p)=>docText(h,p).replace(/^#{1,6}\s+/gm,"").replace(/\*\*(.+?)\*\*/g,"$1");
-const IMGK="carte|plan|processus|dessin|visuel\\d+";
+const IMGK="infographie|carte|plan|processus|dessin|visuel\\d+";
 function parseMd(md){
   const B=[];let ul=null,tb=null;
   for(const raw of String(md).split(/\r?\n/)){
@@ -1105,12 +1107,12 @@ function diag(kind,h){
   const key=kind+"|"+h.t+"|"+JSON.stringify([h.man,store.get("consigne-gloss"),h.obj,h.titre,h.resume,h.points,h.decisions,h.risques,h.questions,(h.actions||[]).map(a=>[a.summary,a.date,a.time,a.owner,a.type,a.done]),h.dessin&&h.dessin.strokes&&h.dessin.strokes.length,h.dessin&&h.dessin.strokes&&h.dessin.strokes.reduce((s,k)=>s+k.p.length,0)]);
   if(key in dcache)return dcache[key];
   if(Object.keys(dcache).length>8)for(const k in dcache)delete dcache[k];
-  const c=({carte:drawMap,plan:drawPlan,processus:drawProc,dessin:drawDessin})[kind](h);
+  const c=({carte:drawMap,plan:drawPlan,processus:drawProc,dessin:drawDessin,infographie:drawInfo,couverture:drawCover})[kind](h);
   if(!c)return dcache[key]=null;
   const png=b64u8(c.toDataURL("image/png").split(",")[1]);
   return dcache[key]={w:c.width,h:c.height,bytes:png,ext:"png",jpg:b64u8(c.toDataURL("image/jpeg",.93).split(",")[1]),url:c.toDataURL("image/png")};
 }
-const IMGN={carte:"Carte mentale",plan:"Plan d'actions",processus:"Processus",dessin:"Dessin"};
+const IMGN={infographie:"Infographie",carte:"Carte mentale",plan:"Plan d'actions",processus:"Processus",dessin:"Dessin"};
 const imgName=(k,h)=>{if(IMGN[k])return IMGN[k];const v=h&&(h.visuels||[])[+k.slice(6)-1];return v&&v.nom||"Image"};
 function mdHtml(md,h){
   let o="";for(const b of parseMd(md)){switch(b.t){
@@ -1196,7 +1198,10 @@ function makePptx(h,p){
   const rct=(id,x,y,w,hh,fill)=>`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Forme ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>${xf(x,y,w,hh)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${fill}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/><a:p><a:endParaRPr lang="fr-FR"/></a:p></p:txBody></p:sp>`;
   const head=(t,n,N)=>rct(2,E(.6),E(1.32),E(1.2),E(.06),"2F5BD3")+tbx(3,E(.5),E(.35),E(12.3),E(.95),tp(t,{sz:30,b:1}),"ctr")+tbx(4,E(.5),E(7.05),E(9),E(.35),tp("Consigne · "+deck,{sz:10,c:"8A90A0"}),"ctr")+tbx(5,E(11.3),E(7.05),E(1.55),E(.35),tp(n+" / "+N,{sz:10,c:"8A90A0",al:"r"}),"ctr");
   const lines=s=>Math.max(1,Math.ceil(String(s).length/78));
-  slides.push((n,N)=>({sp:rct(2,0,0,SW,SH,"1D1F23")+rct(3,0,0,E(.3),SH,"2F5BD3")+tbx(4,E(.9),E(2.3),E(11.4),E(2),tp(deck,{sz:40,b:1,c:"FFFFFF"}),"b")+tbx(5,E(.9),E(4.4),E(11.4),E(1.2),tp(meta,{sz:18,c:"C9D6FF"}),"t")+tbx(6,E(.9),E(6.6),E(6),E(.4),tp("Consigne",{sz:12,c:"8FB0FF"}),"ctr"),imgs:[]}));
+  {const cov=(()=>{try{return diag("couverture",h)}catch(e){return null}})();
+  slides.push((n,N)=>{const tw=cov?E(5.6):E(11.4),pw=cov?SH*cov.w/cov.h:0;
+    return{sp:rct(2,0,0,SW,SH,"1D1F23")+rct(3,0,0,E(.3),SH,"2F5BD3")+tbx(4,E(.9),E(1.8),tw,E(2.8),tp(deck,{sz:cov?34:40,b:1,c:"FFFFFF"}),"b")+tbx(5,E(.9),E(4.8),tw,E(1.2),tp(meta,{sz:cov?16:18,c:"C9D6FF"}),"t")+tbx(6,E(.9),E(6.6),E(6),E(.4),tp("Consigne",{sz:12,c:"8FB0FF"}),"ctr")
+     +(cov?`<p:pic><p:nvPicPr><p:cNvPr id="7" name="Illustration" descr="Illustration de couverture"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${xf(SW-pw,0,pw,SH)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`:""),imgs:cov?[cov]:[]}})}
   for(const s of secs){
     let acc=[],cnt=0,part=0;
     const flush=()=>{if(!acc.length)return;const items=acc,sz=items.reduce((a,i)=>a+lines(i.x),0)>9?18:20,t=s.title+(part++?" (suite)":"");acc=[];cnt=0;
@@ -1299,11 +1304,11 @@ function makePdf(h,p){
 /* ---- interface : modèles, aperçu, modification, dessin, images, génération, partage ---- */
 async function copyTxt(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||"Copié.")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}a.remove();toast(ok?(msg||"Copié."):"Copie refusée : sélectionnez le texte à la main.")}}
 let tpl=store.get("consigne-tpl2")||"complet";if(!allTpls().some(t=>t[0]===tpl))tpl="complet";
-let fmt=store.get("consigne-fmt")||"pdf";if(!["pdf","docx","pptx","md"].includes(fmt))fmt="pdf";
+let fmt=store.get("consigne-fmt")||"pdf";if(!["pdf","docx","pptx","png","md"].includes(fmt))fmt="pdf";
 let editing=false,svt;
 renderTplChips();
-$("fmt").innerHTML=[["pdf","PDF"],["docx","Word"],["pptx","PowerPoint"],["md","Texte"]].map(([k,n])=>`<button type="button" data-f="${k}" aria-pressed="${k===fmt}">${n}</button>`).join("");
-const MIMES={pdf:"application/pdf",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",pptx:"application/vnd.openxmlformats-officedocument.presentationml.presentation",md:"text/markdown"};
+$("fmt").innerHTML=[["pdf","PDF"],["docx","Word"],["pptx","PowerPoint"],["png","Image"],["md","Texte"]].map(([k,n])=>`<button type="button" data-f="${k}" aria-pressed="${k===fmt}">${n}</button>`).join("");
+const MIMES={pdf:"application/pdf",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",pptx:"application/vnd.openxmlformats-officedocument.presentationml.presentation",png:"image/png",md:"text/markdown"};
 function renderDoc(){
   if(!curH)return;
   const md=docMd(curH,tpl);
@@ -1329,6 +1334,7 @@ $("ins").onclick=e=>{const b=e.target.closest("[data-k]");if(b){addBlock("{{"+b.
 const outName=ext=>{const n=(allTpls().find(t=>t[0]===tpl)||[])[1]||"Synthèse";return fname(docTitle(curH).slice(0,50)+" - "+n+" "+ymd(new Date(curH.t))).slice(0,90)+"."+ext};
 async function buildFile(){
   await loadVisuels(curH);
+  if(fmt==="png"){const d=diag("infographie",curH);if(!d)throw{message:"Rien à illustrer : ajoutez une décision, une action ou un risque."};return new Blob([d.bytes],{type:"image/png"})}
   if(fmt==="md")return new Blob([docText(curH,tpl)],{type:"text/markdown"});
   return ({pdf:makePdf,docx:makeDocx,pptx:makePptx})[fmt](curH,tpl);
 }
@@ -1475,7 +1481,7 @@ cours:"Cours : # titre ; ## Notions clés (terme en gras : définition) ; ## À 
 qr:"Questions-réponses : # titre ; pour chaque question « ## Question » puis la réponse donnée, ou « Sans réponse ».",
 incident:"Rapport d'incident : # titre ; ## Faits ; ## Chronologie (tableau Heure | Événement) ; ## Impact ; ## Risques (niveau) ; ## Mesures prises ; ## Actions correctives (tableau) ; ## Suivi."
 };
-const AIT=k=>!["carte","processus","plan","croquis"].includes(k);
+const AIT=k=>!["infographie","presentation","carte","processus","plan","croquis"].includes(k);
 function specOf(k){if(k.startsWith("m:")){const m=CM.find(x=>"m:"+x.id===k);return"Respecte à la lettre cette consigne de l'utilisateur pour la forme et le contenu : "+(m?m.consigne:"")}return SPEC[k]||SPEC.complet}
 function aiPrompt(h,k){
   const d=allTpls().find(t=>t[0]===k)||[];
@@ -1748,7 +1754,7 @@ function genMd(h,p){
   const acts=has("actions")?h.actions:(A.actions||[]).map(a=>{const o=(h.actions||[]).find(x=>x.summary===a.summary);return o?{...a,done:o.done}:a});
   const pts0=has("points")?h.points:A.points,dec=has("decisions")?h.decisions:A.decisions,risk=has("risques")?h.risques:A.risques;
   const qs=has("questions")?h.questions:A.questions,resume=(L0?"":h.resume)||A.resume||"",chrono=has("chrono")?h.chrono:A.chrono;
-  const title=docTitle(h);
+  const title=docTitle(h);const D0=(p==="infographie")?infoData(h):null;
   const d0=new Date(h.t),p2=n=>String(n).padStart(2,"0");const sub=[p2(d0.getDate())+"/"+p2(d0.getMonth()+1)+"/"+d0.getFullYear()+(h.dur?" · "+h.dur+" min":""),h.who?"Participants : "+h.who:""].filter(Boolean).join(" · ");
   const L=[];const S=(t,a)=>{a=(a||[]).filter(x=>x!=null&&String(x).trim()!==""&&x!=="-");if(a.length)L.push("","## "+t,...a)};
   const dlt=a=>a.dl!==undefined?a.dl:(dmy(a)+" "+tmS(a));
@@ -1796,6 +1802,8 @@ function genMd(h,p){
     S("Points abordés",ulS(allp));S("Décisions",dec.map((d,i)=>`- D${i+1} — ${d}`));S("Actions à suivre",actTab(acts));break}
   case"reunion":{L.push("# "+title,sub);S("Confirmé",ulS(dec));S("À vérifier",ulS([...qs.map(q=>q.q),...risk]));S("Mon suivi",acts.filter(a=>!a.owner||a.owner==="Moi").map(chk));S("À transmettre",acts.filter(a=>a.owner&&a.owner!=="Moi").map(a=>`- ${a.owner} : ${a.summary}${dlt(a)?" — "+dlt(a):""}`));
     break}
+  case"infographie":L.push("# Infographie — "+title,sub,"",(D0.acts.length||D0.dec.length||D0.risk.length||D0.qs.length||D0.resume)?"{{infographie}}":"Rien à illustrer : l'enregistrement ne contient ni décision, ni action, ni risque.");break;
+  case"presentation":{L.push("# "+title,sub);S("En bref",first?[first]:[]);L.push("","## Infographie","","{{infographie}}");S("Décisions",ulS(dec));S("Actions",actTab(sorted));S("Risques",ulS(risk));S("À vérifier",ulS(qs.map(q=>q.q)));break}
   case"carte":L.push("# Carte mentale — "+title,sub,"","{{carte}}");break;
   case"processus":L.push("# Processus — "+title,sub,"","{{processus}}");break;
   case"plan":L.push("# Plan d'actions — "+title,sub,"",acts.length?"{{plan}}":"Aucune action n'a été formulée dans l'enregistrement.");S("Détail",actTab(sorted));break;
@@ -1813,7 +1821,7 @@ function genMd(h,p){
     if(SC.dec)S("Décisions",ulS(sl(dec,N.dec).map(srcN)));if(SC.risk)S("Risques",ulS(sl(risk,N.risk).map(srcN)));
     if(SC.q)S("Questions ouvertes",ulS(sl(qs,N.q).map(q=>srcN(q.q))));if(SC.act)S("Actions",actTab(sl(acts,N.act)))
   }
-  if(L.length<=2&&!/^(?:carte|processus|plan|croquis)$/.test(p))L.push("","Pas assez de contenu dans l'enregistrement pour ce modèle.");
+  if(L.length<=2&&!/^(?:carte|processus|plan|croquis|infographie)$/.test(p))L.push("","Pas assez de contenu dans l'enregistrement pour ce modèle.");
   let out=L.join("\n");
   if(RC.bold)out=out.split("\n").map((l,k)=>k<2||/^#|^\|/.test(l)||/\*\*/.test(l)?l:l.replace(R(/(\d[\d  .,]*\d|\d)(\s?(?:FCFA|€|%|h\d{0,2}|heures?|jours?|semaines?|mois|mètres?|km|min|minutes?|ans?|agents?|caméras?))?\b/g),"**$1$2**")).join("\n");
   return out;
@@ -2411,6 +2419,62 @@ $("rclose").addEventListener("click",()=>{rPaused=false;ctlRefresh()});
 $("mic").addEventListener("click",()=>{rPaused=false;ctlRefresh()});
 window.__dbg&&(window.__dbg.pf={rPause,rResume,rFin});
 
+/* ---- Infographie (image à partager) et illustration de couverture ---- */
+function infoData(h){
+  const A=AG.of(h),L0=h.loc||(h.man&&Object.keys(h.man).length),has=k=>!L0&&h[k]&&h[k].length;
+  const acts=(has("actions")?h.actions:(A.actions||[])).filter(a=>a&&a.summary);
+  const dec=(has("decisions")?h.decisions:(A.decisions||[])).filter(Boolean),risk=(has("risques")?h.risques:(A.risques||[])).filter(Boolean);
+  const qs=(has("questions")?h.questions:(A.questions||[])).map(q=>q&&q.q||q).filter(Boolean);
+  const rs=String((L0?"":h.resume)||A.resume||"").replace(/\s+/g," ").trim();
+  return{acts,dec,risk,qs,resume:(rs.split(/(?<=[.!?])\s+/)[0]||"")}}
+function drawInfo(h){
+  const D=infoData(h);if(!D.acts.length&&!D.dec.length&&!D.risk.length&&!D.qs.length&&!D.resume)return null;
+  const W=1080,P=44,IW=W-2*P,[tmp,t]=mkC(10,10);
+  const d0=new Date(h.t),dd=String(d0.getDate()).padStart(2,"0")+"/"+String(d0.getMonth()+1).padStart(2,"0")+"/"+d0.getFullYear();
+  let title=docTitle(h);if(/^(?:Note vocale|Compte rendu de réunion)$/.test(title))title=(h.mode==="reunion"?"Réunion":"Note")+" du "+d0.getDate()+" "+MOIS[d0.getMonth()];
+  const meta=[dd,h.dur?h.dur+" min":"",h.who?h.who:""].filter(Boolean).join(" · ");
+  t.font="700 48px "+FONT;const TL=wrapL(t,title,IW-64,2);t.font="500 24px "+FONT;const ML=wrapL(t,meta,IW-64,1);
+  const hdrH=36+TL.length*58+(meta?38:0)+34;
+  t.font="500 34px "+FONT;const BL=D.resume?wrapL(t,fullL(D.resume),IW-64,4):[];const briefH=BL.length?34+BL.length*46+30:0;
+  const SEC=[["Décisions","#0b8043","✓",D.dec.slice(0,4).map(x=>({l:fullL(x)}))],["Actions","#2f5bd3","→",D.acts.slice(0,5).map(a=>({l:fullL(a.summary),m:[a.owner&&a.owner!=="Moi"?a.owner:"",a.date?dmy(a)+(a.time?" à "+tmS(a):""):""].filter(Boolean).join(" · ")}))],["Risques","#c0392b","!",D.risk.slice(0,3).map(x=>({l:fullL(x)}))],["À vérifier","#a06a00","?",D.qs.slice(0,3).map(x=>({l:fullL(x)}))]].filter(s=>s[3].length);
+  const KP=[["Décisions",D.dec.length,"#0b8043"],["Actions",D.acts.length,"#2f5bd3"],["Risques",D.risk.length,"#c0392b"],["À vérifier",D.qs.length,"#a06a00"]].filter(k=>k[1]>0);
+  const kpH=KP.length>1?130:0;
+  t.font="500 30px "+FONT;
+  SEC.forEach(s=>s[3].forEach(it=>{it.L=wrapL(t,it.l,IW-130,3);it.h=it.L.length*40+(it.m?32:0)+30}));
+  let H=P+hdrH+24+(briefH?briefH+24:0)+(kpH?kpH+28:0);SEC.forEach(s=>{H+=70+s[3].reduce((a,it)=>a+it.h+14,0)+14});H+=70;
+  const[c,x]=mkC(W,H);x.fillStyle="#eef3f4";x.fillRect(0,0,W,H);x.textBaseline="top";x.textAlign="left";
+  let y=P;
+  x.fillStyle="#12232e";rrect(x,P,y,IW,hdrH,26);x.fill();
+  x.fillStyle="#ffb400";rrect(x,P+32,y+30,14,14,4);x.fill();x.font="700 20px "+FONT;x.fillStyle="#ffb400";x.fillText("Consigne",P+54,y+26);
+  x.fillStyle="#fff";x.font="700 48px "+FONT;TL.forEach((s,i)=>x.fillText(s,P+32,y+58+i*58));
+  if(meta){x.fillStyle="#9fb4bd";x.font="500 24px "+FONT;x.fillText(ML[0],P+32,y+58+TL.length*58+4)}
+  y+=hdrH+24;
+  if(briefH){x.fillStyle="#dcebea";rrect(x,P,y,IW,briefH,22);x.fill();x.fillStyle="#0b6e6d";x.font="700 22px "+FONT;x.fillText("En bref",P+32,y+22);x.fillStyle="#12232e";x.font="500 34px "+FONT;BL.forEach((s,i)=>x.fillText(s,P+32,y+58+i*46));y+=briefH+24}
+  if(kpH){const g=14,w=(IW-(KP.length-1)*g)/KP.length;KP.forEach((k,i)=>{const kx=P+i*(w+g);x.fillStyle="#fff";rrect(x,kx,y,w,kpH,20);x.fill();x.fillStyle=k[2];rrect(x,kx,y+kpH-10,w,10,5);x.fill();
+    x.textAlign="center";x.font="700 60px "+FONT;x.fillText(String(k[1]),kx+w/2,y+10);x.fillStyle="#4d5a63";x.font="600 22px "+FONT;x.fillText(k[0],kx+w/2,y+80);x.textAlign="left"});y+=kpH+28}
+  SEC.forEach(([n,col,ic,items])=>{
+    x.fillStyle=col;x.beginPath();x.arc(P+28,y+30,28,0,7);x.fill();x.fillStyle="#fff";x.font="700 32px "+FONT;x.textAlign="center";x.textBaseline="middle";x.fillText(ic,P+28,y+31);
+    x.textAlign="left";x.textBaseline="top";x.fillStyle="#12232e";x.font="700 36px "+FONT;x.fillText(n,P+72,y+12);y+=70;
+    items.forEach(it=>{x.fillStyle="#fff";rrect(x,P,y,IW,it.h,18);x.fill();x.fillStyle=col;rrect(x,P,y,10,it.h,5);x.fill();
+      x.fillStyle="#12232e";x.font="500 30px "+FONT;it.L.forEach((s,i)=>x.fillText(s,P+34,y+16+i*40));
+      if(it.m){x.fillStyle=col;x.font="600 24px "+FONT;x.fillText(it.m,P+34,y+16+it.L.length*40+2)}
+      y+=it.h+14});y+=14});
+  x.fillStyle="#5d6b74";x.font="500 20px "+FONT;x.textAlign="center";x.fillText("Fait avec Consigne d'après la transcription du "+dd+". À vérifier avant diffusion.",W/2,H-P-6);
+  return c}
+function drawCover(h){
+  const W=1000,H=1125,[c,x]=mkC(W,H);let sd=(Math.abs(Math.floor(h.t||1))%2147483647)||7;const rnd=()=>(sd=sd*48271%2147483647)/2147483647;
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#0d4a55");g.addColorStop(1,"#12232e");x.fillStyle=g;x.fillRect(0,0,W,H);
+  const gl=x.createRadialGradient(560,360,20,560,360,520);gl.addColorStop(0,"rgba(255,180,0,.28)");gl.addColorStop(1,"rgba(255,180,0,0)");x.fillStyle=gl;x.fillRect(0,0,W,H);
+  x.lineCap="round";for(let i=0;i<6;i++){const r=110+i*70;x.strokeStyle="rgba(255,180,0,"+(0.75-i*0.11)+")";x.lineWidth=7;x.beginPath();x.arc(500,380,r,-2.55,-0.59);x.stroke();x.beginPath();x.arc(500,380,r,0.59,2.55);x.stroke()}
+  x.fillStyle="#0b6e6d";x.beginPath();x.arc(500,380,88,0,7);x.fill();x.strokeStyle="#fff";x.lineWidth=9;x.fillStyle="#fff";
+  rrect(x,474,322,52,86,26);x.fill();x.beginPath();x.arc(500,392,42,0.15*Math.PI,0.85*Math.PI);x.stroke();x.beginPath();x.moveTo(500,436);x.lineTo(500,452);x.stroke();
+  let bx=-20;const base=H;while(bx<W){const w=70+Math.floor(rnd()*60),bh=200+Math.floor(rnd()*380);x.fillStyle=rnd()>.5?"#0e2a35":"#133846";x.fillRect(bx,base-bh,w,bh);
+    for(let wy=base-bh+22;wy<base-30;wy+=34)for(let wx=bx+12;wx<bx+w-18;wx+=26)if(rnd()>.62){x.fillStyle="rgba(255,180,0,"+(0.35+rnd()*0.5)+")";x.fillRect(wx,wy,12,16)}
+    bx+=w+6}
+  x.fillStyle="#ffb400";x.beginPath();x.arc(770,700,52,0,7);x.fill();x.strokeStyle="#12232e";x.lineWidth=13;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(746,702);x.lineTo(764,722);x.lineTo(796,680);x.stroke();
+  return c}
+window.__dbg&&(window.__dbg.info={drawInfo,drawCover,infoData});
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
   recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);setTab(h.mode==="reunion"?"S":"A");naAuto(h);
@@ -2674,7 +2738,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="49";
+const VERSION="50";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
