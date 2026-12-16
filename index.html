@@ -1912,7 +1912,7 @@ function alList(){const L=[];
   return L.sort((a,b)=>a.at-b.at)}
 function alBadge(){const n=alList().filter(x=>x.at<Date.now()+24*36e5).length;const b=$("alb");b.hidden=!n;b.textContent=n>9?"9+":n}
 function renderAls(){const L=alList().slice(0,12);
-  $("allist").innerHTML=L.length?L.map(x=>`<div class="nai"><span>⏰ ${esc(naWhen(x.at))} <small>${esc(x.t)} · ${fmtIn(x.at)}${x.ag?" · Agenda":""}</small></span>${x.note?`<button type="button" class="btn g" data-d="${x.id}">Supprimer</button>`:""}</div>`).join(""):`<p class="mute">Aucune alarme à venir.</p>`;
+  $("allist").innerHTML=L.length?L.map(x=>`<div class="nai"><span>⏰ ${esc(naWhen(x.at))} <small>${esc(x.t)} · ${fmtIn(x.at)}${x.ag?" · Agenda":""}</small></span>${x.note?`<span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn g" data-g="${x.id}">Inscrire dans Agenda</button><button type="button" class="btn g" data-d="${x.id}">Supprimer</button></span>`:""}</div>`).join(""):`<p class="mute">Aucune alarme à venir.</p>`;
   $("alauto").checked=naAutoOn();
   const ok="Notification" in window;$("alnotif").textContent=!SA?"Dans Claude, les alarmes sonnent pendant que la page est ouverte.":!ok?"Ce navigateur n'affiche pas de notifications : l'alarme sonne dans l'appli.":Notification.permission==="granted"?"Notifications du téléphone activées.":Notification.permission==="denied"?"Notifications refusées dans le navigateur : l'alarme sonne dans l'appli.":"Notifications non activées.";
   $("alperm").hidden=!(SA&&ok&&Notification.permission==="default");alBadge()}
@@ -1928,7 +1928,7 @@ $("scrim").addEventListener("click",()=>setNav("agenda"));
 $("nsq").oninput=renderNotes;$("ns-close").onclick=()=>{closeAll();setNav("agenda")};$("al-close").onclick=()=>{closeAll();setNav("agenda")};
 $("nslist").onclick=e=>{const o=e.target.closest(".nso");if(o){const h=hist().find(x=>String(x.t)===o.dataset.t);if(h)openNote(h);return}
   const x=e.target.closest("[data-x]");if(x){store.set("consigne-notes",JSON.stringify(hist().filter(h=>String(h.t)!==x.dataset.x)));try{showHist()}catch(e){}renderNotes();toast("Note supprimée.")}};
-$("allist").onclick=e=>{const b=e.target.closest("[data-d]");if(b){const a=NA.find(x=>x.id===b.dataset.d);if(a){a.off=1;saveNA();renderAls()}}};
+$("allist").onclick=e=>{const g=e.target.closest("[data-g]");if(g){const a=NA.find(x=>x.id===g.dataset.g);if(a){const d=new Date(a.at);closeAll();resetCard();editIdx=null;fill({type:a.ty==="appel"?"appel":"tache",summary:a.ty==="appel"?a.title.replace(/^appel(?:er|le)\s+(?:à\s+)?/i,""):a.title,date:ymd(d),time:hm(d),duration:15,reminders:[0,10],notes:""},a.title);setNav("agenda")}return}const b=e.target.closest("[data-d]");if(b){const a=NA.find(x=>x.id===b.dataset.d);if(a){a.off=1;saveNA();renderAls()}}};
 $("alauto").onchange=()=>{store.set("consigne-naauto",$("alauto").checked?"1":"0");toast($("alauto").checked?"Alarmes automatiques activées.":"Alarmes automatiques désactivées.")};
 $("alperm").onclick=()=>Notification.requestPermission().then(()=>{renderAls();try{initCx()}catch(e){}});
 function alNew(at){const t=$("altxt").value.trim()||"Alarme";if(!(at>Date.now())){toast("Choisissez une heure à venir.");return}naAdd({t:0,ty:"tache",title:t.slice(0,80),at});$("altxt").value="";$("alpick").hidden=true;$("alpick").value="";renderAls();toast("Alarme réglée : "+naWhen(at)+".")}
@@ -1959,7 +1959,7 @@ async function voiceAlarm(text){
   naAdd({t:0,ty:r.type==="appel"?"appel":"tache",title:title.slice(0,80),at});
   if(listening){userStop=true;dict.stop().catch(()=>{})}
   closeAll();resetRec();renderAls();alBadge();open("als");
-  toast("Alarme réglée : "+naWhen(at)+" — "+title.slice(0,40))}
+  toast("Alarme réglée : "+naWhen(at)+". Touchez « Inscrire dans Agenda » pour l'ajouter aussi à Google Agenda.")}
 function alarmMic(){closeAll();resetRec();setMode("alarme");
   $("rt").textContent="Alarme vocale";$("rdesc").textContent="Dites ce qu'il faut vous rappeler et quand. Exemples : « rappelle-moi d'appeler M. Kouassi demain à 9 h », « alarme dans 30 minutes pour relire le rapport ».";
   $("rtxt").placeholder="Ce que je comprends s'affiche ici. Vous pouvez aussi écrire.";open("rec");recStart()}
@@ -2230,7 +2230,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="30";
+const VERSION="31";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
