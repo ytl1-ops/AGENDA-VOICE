@@ -408,9 +408,9 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
   <div class="wave" aria-hidden="true" id="wave"></div>
   <div class="timer" id="timer">00:00</div>
   <button class="big" id="rbtn" aria-label="Démarrer l'enregistrement"><svg class="mc2" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><svg class="sq" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg></button>
-  <div id="rctl" hidden style="display:flex;gap:8px;justify-content:center;margin:8px 0"><button type="button" class="btn g" id="rpause" aria-pressed="false" style="flex:1;max-width:150px">Pause</button><button type="button" class="btn p" id="rfin" style="flex:1;max-width:150px">Fin</button></div><p class="mute rstate" id="rstate">Touchez pour enregistrer</p><div id="rlang-w" style="margin:6px 0"><label class="mute" for="rlang" style="display:block;margin-bottom:2px">Langue parlée</label><select id="rlang" style="width:100%"></select><label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="rcorr"> Corriger les erreurs de transcription (IA)</label><label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:4px" id="rprec-w"><input type="checkbox" id="rprec"> Dictée précise : enregistrer puis transcrire avec votre clé IA (accents, noms)</label></div><div style="margin-top:8px"><label class="mute" for="rout" style="display:block;margin-bottom:2px">Langue du rendu</label><select id="rout" style="width:100%"></select></div><details id="orig" hidden style="margin:6px 0"><summary class="mute">Texte original (anglais)</summary><p id="orig-t" class="mute" style="margin:4px 0;white-space:pre-wrap"></p></details><button type="button" class="btn g" id="mdiag-open" style="margin:4px auto 0">Le micro ne marche pas ? Tester</button><div id="aud" style="margin-top:10px"><button type="button" class="btn p" id="aud-rec" style="width:100%">Enregistrer l'audio (sans Internet)</button><div id="aud-list"></div></div>
+  <div id="rctl" hidden style="display:flex;gap:8px;justify-content:center;margin:8px 0"><button type="button" class="btn g" id="rpause" aria-pressed="false" style="flex:1;max-width:110px">Pause</button><button type="button" class="btn g" id="rmk" style="flex:1;max-width:130px">Repère</button><button type="button" class="btn p" id="rfin" style="flex:1;max-width:110px">Fin</button></div><p class="mute rstate" id="rstate">Touchez pour enregistrer</p><div id="rlang-w" style="margin:6px 0"><label class="mute" for="rlang" style="display:block;margin-bottom:2px">Langue parlée</label><select id="rlang" style="width:100%"></select><label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="rcorr"> Corriger les erreurs de transcription (IA)</label><label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:4px" id="rprec-w"><input type="checkbox" id="rprec"> Dictée précise : enregistrer puis transcrire avec votre clé IA (accents, noms)</label></div><div style="margin-top:8px"><label class="mute" for="rout" style="display:block;margin-bottom:2px">Langue du rendu</label><select id="rout" style="width:100%"></select></div><details id="orig" hidden style="margin:6px 0"><summary class="mute">Texte original (anglais)</summary><p id="orig-t" class="mute" style="margin:4px 0;white-space:pre-wrap"></p></details><button type="button" class="btn g" id="mdiag-open" style="margin:4px auto 0">Le micro ne marche pas ? Tester</button><div id="aud" style="margin-top:10px"><button type="button" class="btn p" id="aud-rec" style="width:100%">Enregistrer l'audio (sans Internet)</button><div id="aud-list"></div></div>
   <label for="rtxt">Transcription</label>
-  <textarea class="f" id="rtxt" style="min-height:110px" placeholder="La transcription s'affiche ici. Vous pouvez aussi écrire ou coller un texte, ou utiliser le micro du clavier."></textarea>
+  <textarea class="f" id="rtxt" style="min-height:110px" placeholder="La transcription s'affiche ici. Vous pouvez aussi écrire ou coller un texte, ou utiliser le micro du clavier."></textarea><details style="margin:6px 0"><summary class="mute">Rechercher et remplacer</summary><div style="display:flex;gap:6px;margin-top:6px"><input class="f" id="fr-a" placeholder="Mot ou nom entendu" aria-label="Mot ou nom entendu" style="flex:1"><input class="f" id="fr-b" placeholder="Remplacer par" aria-label="Remplacer par" style="flex:1"></div><label class="mute" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="fr-keep" checked> Retenir pour les prochaines dictées</label><button type="button" class="btn g" id="fr-go">Remplacer partout</button></details>
   <div class="acts"><button class="btn g" id="rclose">Fermer</button><button class="btn p" id="ranal">Extraire les actions</button></div>
   <div id="rres" hidden>
     <div class="tabs" id="tabs" role="tablist"><button type="button" role="tab" data-t="A" aria-selected="true">Actions</button><button type="button" role="tab" data-t="S" aria-selected="false">Synthèse</button><button type="button" role="tab" data-t="T" aria-selected="false">Transcription</button></div>
@@ -519,6 +519,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
   <div class="rcl"><label><input type="checkbox" id="rcbold"> Chiffres, montants et heures en gras</label><label><input type="checkbox" id="rcsrc"> Numéro de la phrase source [n] après chaque point</label></div>
   <label for="rcgloss">Corrections de la dictée (une par ligne : mot entendu = mot correct)</label>
   <textarea class="f" id="rcgloss" style="min-height:90px" placeholder="f cfa = FCFA&#10;moussa = Moussa"></textarea>
+  <label for="rcmem" style="display:block;margin-top:10px">Mémoire : votre rôle et le format que vous préférez</label><textarea class="f" id="rcmem" maxlength="600" style="min-height:70px" placeholder="Ex. : responsable sûreté d'un site ferroviaire ; commence toujours par les conclusions ; phrases courtes"></textarea><p class="mute" style="margin:2px 0">Transmise à la rédaction IA et aux réponses, jamais à un tiers autre que votre fournisseur d'IA.</p>
   <div class="acts stick"><button class="btn g" id="rc-close">Fermer</button><button class="btn p" id="rc-save">Enregistrer</button></div>
 </section>
 <section class="sheet" id="cm" hidden role="dialog" aria-modal="true" aria-labelledby="cmt" style="z-index:33">
@@ -540,6 +541,9 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
 <section class="sheet" id="notes" hidden role="dialog" aria-modal="true" aria-labelledby="nst" style="z-index:33">
   <h2 id="nst">Mes notes</h2>
   <input class="f" id="nsq" type="search" placeholder="Rechercher dans mes notes" aria-label="Rechercher dans mes notes">
+  <div style="display:flex;gap:6px;margin:6px 0"><input class="f" id="naq" placeholder="Demander à toutes mes notes" aria-label="Demander à toutes mes notes" style="flex:1"><button type="button" class="btn p" id="na-go">Demander</button></div>
+  <div id="nar" class="mute" style="margin:4px 0"></div>
+  <div id="nrev" style="margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:10px"><b>Revue de la semaine</b><p class="mute" style="margin:2px 0 8px">Décisions, actions et risques des 7 derniers jours, en un document.</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn p" id="rev-go">Ouvrir la revue</button><button type="button" class="btn g" id="rev-cal">Rappel du lundi 9 h dans Google Agenda</button></div><label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="rev-on"> Ouvrir la revue chaque lundi à 9 h (appli ouverte)</label></div>
   <div id="nslist"></div>
   <div class="acts stick"><button class="btn g" id="ns-close">Fermer</button></div>
 </section>
@@ -1821,6 +1825,7 @@ function genMd(h,p){
     if(SC.dec)S("Décisions",ulS(sl(dec,N.dec).map(srcN)));if(SC.risk)S("Risques",ulS(sl(risk,N.risk).map(srcN)));
     if(SC.q)S("Questions ouvertes",ulS(sl(qs,N.q).map(q=>srcN(q.q))));if(SC.act)S("Actions",actTab(sl(acts,N.act)))
   }
+  if(h.marks&&h.marks.length&&!/^(?:carte|processus|plan|croquis|infographie|presentation|actions)$/.test(p))S("Repères posés pendant l'enregistrement",h.marks.map(m=>"- "+mmss(m.ms)+(m.txt?" — "+m.txt:"")));
   if(L.length<=2&&!/^(?:carte|processus|plan|croquis|infographie)$/.test(p))L.push("","Pas assez de contenu dans l'enregistrement pour ce modèle.");
   let out=L.join("\n");
   if(RC.bold)out=out.split("\n").map((l,k)=>k<2||/^#|^\|/.test(l)||/\*\*/.test(l)?l:l.replace(R(/(\d[\d  .,]*\d|\d)(\s?(?:FCFA|€|%|h\d{0,2}|heures?|jours?|semaines?|mois|mètres?|km|min|minutes?|ans?|agents?|caméras?))?\b/g),"**$1$2**")).join("\n");
@@ -2475,6 +2480,72 @@ function drawCover(h){
   return c}
 window.__dbg&&(window.__dbg.info={drawInfo,drawCover,infoData});
 
+/* ---- Demander à toutes mes notes ; Revue de la semaine (Routine du lundi) ---- */
+function nSnip(h){return AG.of(h).ss||[]}
+async function askAll(){
+  const q=$("naq").value.trim(),out=$("nar");if(q.length<3)return;
+  const qw=[...new Set(q.split(/\s+/).map(qnorm).filter(w=>w.length>=4&&!STOP.has(w)))];
+  if(!qw.length){out.textContent="Précisez la question avec un nom, un lieu ou un sujet.";return}
+  const hits=[];
+  for(const h of hist()){const ss=nSnip(h);ss.forEach((s,i)=>{const ws=new Set(s.split(/\s+/).map(qnorm));let k=0;for(const w of qw)if(ws.has(w)||[...ws].some(x=>x.length>=5&&(x.startsWith(w)||w.startsWith(x))))k++;if(k)hits.push({k,h,i,s})})}
+  hits.sort((a,b)=>b.k-a.k||b.h.t-a.h.t);const top=hits.slice(0,6);
+  if(!top.length){out.textContent="Aucune de vos notes ne répond à cette question.";return}
+  const ti=h=>String(h.obj||h.titre||h.resume||"Note").slice(0,40),dt=h=>{const d=new Date(h.t);return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()};
+  out.innerHTML="<b>Dans vos notes :</b><ul style='margin:4px 0;padding-left:18px'>"+top.map(x=>`<li>${esc(fullL(x.s))} <button type="button" class="btn g" style="padding:2px 8px;min-height:0" data-no="${x.h.t}">${esc(ti(x.h))} · ${dt(x.h)}</button></li>`).join("")+"</ul>";
+  if(sample){out.insertAdjacentHTML("beforeend",`<p class="mute" id="naai">Rédaction de la réponse…</p>`);
+    try{const ex=top.map(x=>"["+dt(x.h)+" "+ti(x.h)+"] "+x.s).join("\n");
+      const r=await sample.json("Réponds en français, en 1 à 3 phrases, UNIQUEMENT à partir des extraits ci-dessous. Si la réponse n'y est pas, réponds « Non précisé dans vos notes ». N'invente aucun nom, chiffre ni date.\nQuestion : "+q+"\nExtraits :\n"+ex+"\nRéponds uniquement en JSON : {\"reponse\":\"...\"}",{modelTier:"quick"});
+      const t=String(r&&r.reponse||"").trim(),v=verify("#\n\n"+t,{text:ex});const el=$("naai");if(!el)return;
+      if(!t||(v.total&&v.bad.length/v.total>0.3)){el.textContent="Réponse IA écartée : elle contenait des éléments absents de vos notes.";return}
+      el.innerHTML="<b>Réponse :</b> "+esc(t)+(v.bad.length?` <span class="mute">(à vérifier : ${esc(v.bad.join(", "))})</span>`:"")}catch(e){const el=$("naai");if(el)el.textContent=""}}}
+$("na-go").onclick=askAll;$("naq").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();askAll()}};
+$("nar").onclick=e=>{const b=e.target.closest("[data-no]");if(b){const h=hist().find(x=>String(x.t)===b.dataset.no);if(h)openNote(h)}};
+/* revue */
+function revueNote(){
+  const now=Date.now(),L=hist().filter(h=>h.t>=now-7*864e5);if(!L.length)return null;
+  const uniq=a=>a.filter((x,i)=>a.findIndex(y=>String(y).toLowerCase()===String(x).toLowerCase())===i);
+  const I=L.map(h=>({h,D:infoData(h)})),dec=uniq(I.flatMap(x=>x.D.dec)),risk=uniq(I.flatMap(x=>x.D.risk)),qs=uniq(I.flatMap(x=>x.D.qs));
+  const acts=I.flatMap(x=>x.D.acts.map(a=>({...a,done:a.fait||a.done})));
+  const late=acts.filter(a=>!a.done&&a.date&&new Date(a.date+"T"+(a.time||"09:00")+":00").getTime()<now).length,fait=acts.filter(a=>a.done).length;
+  const d1=new Date(now-7*864e5),dd=d=>String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0");
+  const resume="Du "+dd(d1)+" au "+dd(new Date(now))+" : "+L.length+" note"+(L.length>1?"s":"")+", "+dec.length+" décision"+(dec.length>1?"s":"")+", "+acts.length+" action"+(acts.length>1?"s":"")+" ("+fait+" faite"+(fait>1?"s":"")+", "+late+" en retard), "+risk.length+" risque"+(risk.length>1?"s":"")+".";
+  const text=L.map(h=>"Note du "+dd(new Date(h.t))+" : "+String(h.resume||h.text||"").replace(/\s+/g," ").slice(0,300)).join("\n");
+  return{t:now,mode:"reunion",obj:"Revue de la semaine",titre:"Revue de la semaine",who:"",dur:0,text,resume,decisions:dec,risques:risk,questions:qs.map(q=>({q,r:""})),actions:acts,points:[],revue:true}}
+function revueOpen(){const h=revueNote();if(!h){toast("Aucune note ces 7 derniers jours : rien à passer en revue.");return}openNote(h)}
+$("rev-go").onclick=revueOpen;
+$("rev-cal").onclick=()=>{const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));const p=n=>String(n).padStart(2,"0"),s=d.getFullYear()+p(d.getMonth()+1)+p(d.getDate());
+  const u="https://calendar.google.com/calendar/render?"+new URLSearchParams({action:"TEMPLATE",text:"Revue de la semaine (Consigne)",details:"Ouvrir Consigne > Mes notes > Revue de la semaine : décisions, actions en retard, risques.",dates:s+"T090000/"+s+"T093000",recur:"RRULE:FREQ=WEEKLY;BYDAY=MO",ctz:"Africa/Abidjan"}).toString();
+  try{window.open(u,"_blank","noopener")||(location.href=u)}catch(e){location.href=u}};
+$("rev-on").checked=store.get("consigne-revue-on")==="1";
+$("rev-on").onchange=()=>{store.set("consigne-revue-on",$("rev-on").checked?"1":"0");toast($("rev-on").checked?"La revue s'ouvrira chaque lundi après 9 h.":"Revue automatique désactivée.")};
+const monKey=d=>{const m=new Date(d);m.setHours(0,0,0,0);m.setDate(m.getDate()-((m.getDay()+6)%7));return ymd(m)};
+function revueAuto(){if(store.get("consigne-revue-on")!=="1")return;const n=new Date();if(n.getDay()!==1||n.getHours()<9)return;
+  if(store.get("consigne-revue-last")===monKey(n))return;if(!$("rec").hidden)return;store.set("consigne-revue-last",monKey(n));toast("Revue de la semaine prête.");setTimeout(revueOpen,600)}
+setTimeout(revueAuto,6000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(revueAuto,1500)});
+window.__dbg&&(window.__dbg.rev={revueNote,askAll,revueAuto});
+
+/* ---- Repères, Rechercher/Remplacer, Mémoire ---- */
+window.rMarks=[];
+function markNow(){
+  const ms=audOn()?(rPaused?rPauseAt-mT0:Date.now()-mT0):elapsed();const t=$("rtxt").value.trim(),txt=(t.length>140?t.slice(-140).replace(/^\S*\s/,""):t).trim();
+  rMarks.push({ms,txt});toast("Repère "+rMarks.length+" posé à "+mmss(ms)+".");$("rmk").textContent="Repère"+(rMarks.length?" ("+rMarks.length+")":"")}
+$("rmk").onclick=markNow;
+const _rr=resetRec;resetRec=function(){rMarks=[];const b=$("rmk");if(b)b.textContent="Repère";return _rr.apply(this,arguments)};
+/* Rechercher et remplacer dans la transcription */
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+$("fr-go").onclick=()=>{const a=$("fr-a").value.trim(),b=$("fr-b").value;if(!a){toast("Indiquez le mot ou le nom à remplacer.");return}
+  const re=new RegExp("(?<![\\p{L}\\p{N}])"+reEsc(a)+"(?![\\p{L}\\p{N}])","giu");let n=0;const t=$("rtxt").value.replace(re,()=>{n++;return b});
+  if(!n){toast("« "+a+" » n'apparaît pas dans la transcription.");return}
+  $("rtxt").value=t;if(curH){curH.text=t;if(curH.orig)curH.orig=curH.orig.replace(re,b);saveHist(curH)}
+  if($("fr-keep").checked){const g=(store.get("consigne-gloss")||"").trim();const line=a.toLowerCase()+" = "+b;if(!g.split("\n").some(l=>l.trim().toLowerCase()===line))store.set("consigne-gloss",(g?g+"\n":"")+line)}
+  toast(n+" remplacement"+(n>1?"s":"")+". Touchez « Extraire les actions » pour mettre à jour le résumé.")};
+/* Mémoire : rôle et format préféré, transmis aux rendus et réponses IA */
+const memGet=()=>String(store.get("consigne-memoire")||"").trim().slice(0,600);
+const _aiP=aiPrompt;aiPrompt=function(h,k){const m=memGet();return(m?"Contexte sur l'utilisateur (à respecter pour le ton et le format, sans rien inventer sur la réunion) : "+m+"\n\n":"")+_aiP(h,k)};
+$("rcmem").value=memGet();
+$("rc-save").addEventListener("click",()=>{store.set("consigne-memoire",$("rcmem").value.slice(0,600))});
+$("sh-rc").addEventListener("click",()=>{$("rcmem").value=memGet()});
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
   recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);setTab(h.mode==="reunion"?"S":"A");naAuto(h);
@@ -2485,7 +2556,7 @@ async function analyse0(t){
   const meta={mode,obj:$("m-obj").value.trim(),who:$("m-who").value.trim()};
   try{const r=await extract(t,meta);recText=t;
     const acts=(r.actions||[]).filter(a=>a&&a.summary&&a.date&&a.time).map(a=>({...a,type:TYPES[a.type]?a.type:"tache",on:!a.owner||a.owner==="Moi"}));
-    curH={t:Date.now(),...meta,titre:r.titre||"",points:(r.points||[]).map(String),dur:Math.round(elapsed()/6e4),text:t,resume:r.resume||"",loc:!!r.loc,decisions:(r.decisions||[]).map(String),risques:(r.risques||[]).map(String),questions:(r.questions||[]).map(q=>typeof q==="string"?{q,r:""}:{q:String(q.q||""),r:String(q.r||"")}).filter(q=>q.q),chrono:(r.chrono||[]).map(String),actions:acts};
+    curH={t:Date.now(),marks:(window.rMarks||[]).slice(),...meta,titre:r.titre||"",points:(r.points||[]).map(String),dur:Math.round(elapsed()/6e4),text:t,resume:r.resume||"",loc:!!r.loc,decisions:(r.decisions||[]).map(String),risques:(r.risques||[]).map(String),questions:(r.questions||[]).map(q=>typeof q==="string"?{q,r:""}:{q:String(q.q||""),r:String(q.r||"")}).filter(q=>q.q),chrono:(r.chrono||[]).map(String),actions:acts};
     showRes(curH);aiRewrite(false);$("rstate").textContent="Vérifiez puis inscrivez ce qui vous convient.";saveHist(curH);
     $("rres").scrollIntoView({behavior:"smooth",block:"start"});
     if(store.get("consigne-auto")!=="0"&&driveOK())saveDrive(curH);
@@ -2738,7 +2809,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="50";
+const VERSION="51";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
