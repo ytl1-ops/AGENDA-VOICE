@@ -407,7 +407,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
   <div class="wave" aria-hidden="true" id="wave"></div>
   <div class="timer" id="timer">00:00</div>
   <button class="big" id="rbtn" aria-label="Démarrer l'enregistrement"><svg class="mc2" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><svg class="sq" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg></button>
-  <p class="mute rstate" id="rstate">Touchez pour enregistrer</p><div id="rlang-w" style="margin:6px 0"><label class="mute" for="rlang" style="display:block;margin-bottom:2px">Langue parlée</label><select id="rlang" style="width:100%"></select><label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="rcorr"> Corriger les erreurs de transcription (IA)</label><label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:4px" id="rprec-w"><input type="checkbox" id="rprec"> Dictée précise : enregistrer puis transcrire avec votre clé IA (accents, noms)</label></div><details id="orig" hidden style="margin:6px 0"><summary class="mute">Texte original (anglais)</summary><p id="orig-t" class="mute" style="margin:4px 0;white-space:pre-wrap"></p></details><button type="button" class="btn g" id="mdiag-open" style="margin:4px auto 0">Le micro ne marche pas ? Tester</button><div id="aud" style="margin-top:10px"><button type="button" class="btn p" id="aud-rec" style="width:100%">Enregistrer l'audio (sans Internet)</button><div id="aud-list"></div></div>
+  <p class="mute rstate" id="rstate">Touchez pour enregistrer</p><div id="rlang-w" style="margin:6px 0"><label class="mute" for="rlang" style="display:block;margin-bottom:2px">Langue parlée</label><select id="rlang" style="width:100%"></select><label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="rcorr"> Corriger les erreurs de transcription (IA)</label><label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:4px" id="rprec-w"><input type="checkbox" id="rprec"> Dictée précise : enregistrer puis transcrire avec votre clé IA (accents, noms)</label></div><div style="margin-top:8px"><label class="mute" for="rout" style="display:block;margin-bottom:2px">Langue du rendu</label><select id="rout" style="width:100%"></select></div><details id="orig" hidden style="margin:6px 0"><summary class="mute">Texte original (anglais)</summary><p id="orig-t" class="mute" style="margin:4px 0;white-space:pre-wrap"></p></details><button type="button" class="btn g" id="mdiag-open" style="margin:4px auto 0">Le micro ne marche pas ? Tester</button><div id="aud" style="margin-top:10px"><button type="button" class="btn p" id="aud-rec" style="width:100%">Enregistrer l'audio (sans Internet)</button><div id="aud-list"></div></div>
   <label for="rtxt">Transcription</label>
   <textarea class="f" id="rtxt" style="min-height:110px" placeholder="La transcription s'affiche ici. Vous pouvez aussi écrire ou coller un texte, ou utiliser le micro du clavier."></textarea>
   <div class="acts"><button class="btn g" id="rclose">Fermer</button><button class="btn p" id="ranal">Extraire les actions</button></div>
@@ -440,6 +440,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
       <button class="btn" id="sh-gen"><svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg><span>Générer</span></button>
     </div>
     <input type="file" id="imgfile" accept="image/*" multiple hidden>
+    <div id="outl" style="margin:10px 0 4px"><span class="mute">Langue du rendu</span><div class="chips" role="group" aria-label="Langue du rendu" style="margin-top:4px"><button type="button" id="out-fr" aria-pressed="true">Français</button><button type="button" id="out-en" aria-pressed="false">English</button></div><p class="mute" id="outl-st" style="margin:4px 0 0"></p></div>
     <h3>Partager</h3>
     <div class="chips" id="fmt" role="group" aria-label="Format du fichier"></div>
     <div class="share" id="share" style="margin-top:8px">
@@ -977,7 +978,8 @@ const STOP=new Set("avec dans pour cette comme mais sont nous vous être avoir f
 function kw(h){const f={};for(const w of(String(h.text||"")+" "+(h.resume||"")).toLowerCase().replace(/[^a-zàâäçéèêëîïôöùûüÿœ'\- ]/g," ").split(/\s+/)){if(w.length<5||STOP.has(w))continue;f[w]=(f[w]||0)+1}
   return Object.entries(f).sort((a,b)=>b[1]-a[1]||b[0].length-a[0].length).slice(0,8).map(x=>x[0])}
 const docTitle=h=>h.obj||h.titre||(h.mode==="reunion"?"Compte rendu de réunion":"Note vocale");
-const docMd=(h,p)=>h&&h.docs&&h.docs[p]!=null?h.docs[p]:genMd(h,p);
+const docMd0=(h,p)=>h&&h.docs&&h.docs[p]!=null?h.docs[p]:genMd(h,p);
+const docMd=(h,p)=>outEn(docMd0(h,p),h,p);
 const docText=(h,p)=>docMd(h,p).replace(/^\{\{\w+\}\}\s*$/gm,"").replace(/\n{3,}/g,"\n\n").trim()+"\n\nCompte rendu généré avec Consigne";
 const docWa=(h,p)=>docText(h,p).replace(/^#{1,6}\s+(.*)$/gm,"*$1*").replace(/\*\*(.+?)\*\*/g,"*$1*");
 const docPlain=(h,p)=>docText(h,p).replace(/^#{1,6}\s+/gm,"").replace(/\*\*(.+?)\*\*/g,"$1");
@@ -2133,12 +2135,12 @@ async function audTxt(id){
   if(!blob)throw E("Enregistrement introuvable.");
   const lim=c.prov==="gemini"?14e6:24e6;
   if(blob.size>lim){const e=E("Enregistrement trop long pour la transcription en ligne (limite environ "+Math.round(lim/1e6)+" Mo). Téléchargez-le.");e.perm=1;throw e}
-  const lg=(dictLang()||"fr-FR").slice(0,2);let r;
+  const L0=selLang(),lg=L0==="auto"?"":L0.slice(0,2);let r;
   try{
     if(c.prov==="gemini"){const data=await b64(blob);
       r=await fetch(LLMDEF.gemini.base+encodeURIComponent(c.model||LLMDEF.gemini.model)+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":c.key},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Transcris fidèlement cet enregistrement dans la langue parlée (français ou anglais). Le locuteur peut avoir un accent africain (Afrique de l'Ouest ou centrale, Côte d'Ivoire) : comprends-le. Écris uniquement ce qui est dit, sans résumer, sans ajouter, sans commentaire, sans traduire. Si un passage est inaudible, écris [inaudible]."},{inline_data:{mime_type:(blob.type||"audio/webm").split(";")[0],data}}]}],generationConfig:{temperature:0}})})}
     else{const G=c.prov==="groq",fd=new FormData(),ext=(blob.type||"").includes("mp4")?"m4a":(blob.type||"").includes("ogg")?"ogg":"webm";
-      fd.append("file",blob,"audio."+ext);fd.append("model",G?"whisper-large-v3-turbo":"whisper-1");fd.append("language",lg);fd.append("temperature","0");fd.append("response_format","json");
+      fd.append("file",blob,"audio."+ext);fd.append("model",G?"whisper-large-v3-turbo":"whisper-1");if(lg)fd.append("language",lg);fd.append("temperature","0");fd.append("response_format","json");
       r=await fetch(G?"https://api.groq.com/openai/v1/audio/transcriptions":"https://api.openai.com/v1/audio/transcriptions",{method:"POST",headers:{authorization:"Bearer "+c.key},body:fd})}}
   catch(x){const e=E("Pas de réseau ou accès refusé : nouvel essai au retour d'Internet.");e.net=1;throw e}
   if(!r.ok){const e=E("Transcription refusée (code "+r.status+")."+(r.status===429?" Quota atteint : nouvel essai plus tard.":r.status===401||r.status===403?" Vérifiez votre clé (Menu, Rédaction IA).":""));e.stop=1;throw e}
@@ -2183,11 +2185,18 @@ $("aud").hidden=!window.MediaRecorder;audRender();
 window.__dbg&&(window.__dbg.aud={audGet});
 
 /* ---- langue parlée (français à accent africain, anglais) et traduction en français ---- */
-const LANGS=[["fr-FR","Français (accents africains : voir Aide)"],["en-NG","English – Nigeria"],["en-GH","English – Ghana"],["en-KE","English – Kenya"],["en-ZA","English – South Africa"],["en-GB","English – UK"],["en-US","English – US"]];
-const ENW=new Set("the and to of is are was were we you they he she it this that these those with for on at in be been have has had will would should could can please need needs must not no yes from by about after before tomorrow today meeting call report team security shift incident send check update thank thanks hello hi good morning afternoon evening our your their there here what when where who how which if then also just".split(" "));
-const FRW=new Set("le la les de des du un une et est sont nous vous ils elle il pour que qui dans sur avec au aux ce cette ces mais ou où donc ensuite faut doit avons ont être avoir pas plus très demain aujourd'hui réunion appeler rapport équipe sûreté merci bonjour bonsoir notre votre leur".split(" "));
-function looksEnglish(t){const w=String(t||"").toLowerCase().replace(/[^a-zàâçéèêëîïôûùüÿœ' ]/g," ").split(/\s+/).filter(Boolean);if(w.length<3)return false;let e=0,f=0;for(const x of w){if(ENW.has(x))e++;if(FRW.has(x))f++}return e>=3&&e>=f*2.2||(w.length<8&&e>=2&&f===0)}
-const dictLang=()=>{const l=store.get("consigne-lang");return LANGS.some(x=>x[0]===l)?l:"fr-FR"};
+const LANGS=[["auto","Automatique (français ou anglais)"],["fr-FR","Français"],["en-NG","English – Nigeria"],["en-GH","English – Ghana"],["en-KE","English – Kenya"],["en-ZA","English – South Africa"],["en-GB","English – UK"],["en-US","English – US"]];
+const ENW=new Set("the and to of is are was were we you they he she it this that these those with for on at in be been being have has had will would should could can may might must please need needs not no yes from by about after before tomorrow today tonight meeting call report team security shift incident send check update thank thanks hello hi good morning afternoon evening our your their there here what when where who how which if then also just i my me his her its us them do does did done don't doesn't didn't can't won't it's i'm we're they're you're isn't aren't because so but or as than into over under up down out all any some more most other only same new next last first one two three four five six seven eight nine ten again already still very much many each every both either between during while until since through against without within along across behind below beside near off once here go going went get got make made take took see seen say said tell told ask asked want wanted let lets give gave find found work works worked cameras camera gate guard guards patrol patrols site area office manager supervisor friday monday tuesday wednesday thursday saturday sunday week month year time day night hour hours minutes minute".split(" "));
+const FRW=new Set("le la les un une des du de et est sont était étaient nous vous ils elle elles il on pour que qui quoi dans sur avec sans sous au aux ce cet cette ces mais ou où donc ensuite faut doit doivent avons avez ont avait être avoir fait faire pas plus très demain aujourd'hui aujourd hui ce soir matin réunion appeler apeler rapport équipe sûreté merci bonjour bonsoir notre votre leur leurs mon ma mes ton ta tes son sa ses nos vos en y ne se si comme aussi alors puis après avant pendant depuis entre vers chez par contre mois jour jours semaine heure heures minute minutes lundi mardi mercredi jeudi vendredi samedi dimanche rondes ronde caméras caméra portail gardien gardiens site bureau chef superviseur incident incidents doit devons devez peut peuvent veut voulons veux dit dire voir vu prévoir prévu vérifier envoyer contrôler".split(" "));
+const ELI=/^(?:l|d|j|n|qu|c|s|m|t|jusqu|lorsqu|puisqu)['’]/;
+function langOf(t){const w=String(t||"").toLowerCase().replace(/[^a-zàâçéèêëîïôûùüÿœ'’ ]/g," ").split(/\s+/).filter(Boolean);let e=0,f=0;
+  for(const x0 of w){const x=x0.replace(/’/g,"'");if(ELI.test(x)){f+=1.5;continue}if(/'(?:t|s|m|re|ve|ll|d)$/.test(x)){e+=1.5;continue}if(ENW.has(x))e++;if(FRW.has(x))f++;
+    if(/[àâçéèêëîïôûùüÿœ]/.test(x))f+=.7}
+  const n=w.length;let l="?";if(n>=2){if(e>=2&&e>=f*1.6)l="en";else if(f>=2&&f>=e*1.6)l="fr";else if(n<=6&&e>0&&f===0)l="en";else if(n<=6&&f>0&&e===0)l="fr"}
+  return{l,e,f,n}}
+const selLang=()=>{const l=store.get("consigne-lang");return LANGS.some(x=>x[0]===l)?l:"auto"};
+const dictLang=()=>{const l=selLang();return l==="auto"?"fr-FR":l};
+function looksEnglish(t){const r=langOf(t);return selLang().startsWith("en")?r.l!=="fr":r.l==="en"}
 let fromVoice=false;
 function showOrig(en,lab){const d=$("orig");if(!d)return;d.hidden=!en;if(en){$("orig-t").textContent=en;d.querySelector("summary").textContent=lab||"Texte original (anglais)"}}
 function numsOf(s){return(String(s).match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(",","."))}
@@ -2204,8 +2213,8 @@ async function autoFr(t){
     if(miss.length)$("rstate").textContent="Traduit en français. Vérifiez ces chiffres, absents de la traduction : "+[...new Set(miss)].join(", ")+".";
     return fr}
   catch(e){$("rstate").textContent="Traduction impossible"+(navigator.onLine?"":" (pas d'Internet)")+" : le texte anglais est gardé. Réessayez avec « Extraire les actions ».";return null}}
-{const s=$("rlang");if(s){s.innerHTML=LANGS.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("");s.value=dictLang();s.onchange=()=>{store.set("consigne-lang",s.value);$("rstate").textContent=s.value==="fr-FR"?"Langue : français.":"Langue : anglais. Ce que vous dites sera traduit en français (clé IA nécessaire)."};$("rlang-w").hidden=!!window.claude}}
-window.__dbg&&(window.__dbg.looksEnglish=looksEnglish);
+{const s=$("rlang");if(s){s.innerHTML=LANGS.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("");s.value=selLang();s.onchange=()=>{store.set("consigne-lang",s.value);$("rstate").textContent=s.value==="auto"?"Langue automatique : français et anglais sont reconnus dans le texte et dans la dictée précise. En dictée directe, choisissez la langue.":s.value==="fr-FR"?"Langue : français.":"Langue : anglais. Ce que vous dites sera traduit en français si le rendu est en français (clé IA nécessaire)."};$("rlang-w").hidden=!!window.claude}}
+window.__dbg&&(window.__dbg.looksEnglish=looksEnglish,window.__dbg.langOf=langOf);
 
 /* ---- correction des erreurs de transcription (IA vérifiée) ---- */
 const corrOn=()=>store.get("consigne-corr")!=="0";
@@ -2224,6 +2233,34 @@ async function corrFr(t){
   return x}
 {const c=$("rcorr");if(c){c.checked=corrOn();c.onchange=()=>store.set("consigne-corr",c.checked?"1":"0")}
  const q=$("rprec");if(q){q.checked=store.get("consigne-prec")==="1";q.onchange=()=>{store.set("consigne-prec",q.checked?"1":"0");if(q.checked&&!audGem())toast("La dictée précise utilise votre clé IA (Gemini, Groq ou OpenAI) : activez-la dans Menu, Rédaction IA. Sinon la dictée directe reste utilisée.")};$("rprec-w").hidden=!window.MediaRecorder}}
+
+/* ---- langue du rendu : français ou anglais ---- */
+const OUTK="consigne-out",outLang=()=>store.get(OUTK)==="en"?"en":"fr";
+const enC=new Map(),enP=new Set(),enF=new Set();
+const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h)};
+function enBusy(b){const s=$("share");if(s){s.style.opacity=b?".5":"";s.style.pointerEvents=b?"none":""}}
+function enMsg(t){const n=$("outl-st");if(n)n.textContent=t||""}
+function outEn(md,h,p){if(outLang()!=="en"||!md)return md;const k=hsh(md);if(enC.has(k))return enC.get(k);enNeed(md,k);return md}
+async function enNeed(md,k){
+  if(enP.has(k)||enF.has(k))return;
+  if(!sample){enF.add(k);enMsg("Rendu en anglais : activez votre clé IA (Menu, Rédaction IA). Rendu gardé en français.");return}
+  enP.add(k);enBusy(true);enMsg("Traduction du rendu en anglais…");
+  try{
+    const r=await sample.json(`Translate this French Markdown document (a summary of a voice note or meeting, security operations context) into clear professional English. Rules: keep exactly the same Markdown structure (headings, lists, tables, checkboxes, **bold**, line breaks and any {{token}} placeholders); do not summarize, do not add or remove information; keep all numbers, dates, times, names, acronyms and place names unchanged (dates stay DD/MM/YYYY; times like 9 h become 9:00 or 9 am). Reply only with JSON: {"en":"<translated markdown>"}.\nDocument:\n"""${md}"""`,{modelTier:"standard"});
+    const en=String(r&&r.en||"").trim();
+    if(!en)throw new Error("vide");
+    const a=numsOf(md).sort().join(),b=numsOf(en).sort().join();
+    if(a!==b){enF.add(k);enMsg("Traduction refusée : un chiffre ou une date a changé. Rendu gardé en français.")}
+    else{enC.set(k,en);enMsg("")}}
+  catch(e){enF.add(k);enMsg("Traduction impossible"+(navigator.onLine?"":" (pas d'Internet)")+" : rendu gardé en français.")}
+  finally{enP.delete(k);enBusy(enP.size>0)}
+  if(enC.has(k)&&typeof curH!=="undefined"&&curH&&!$("rres").hidden)renderDoc()}
+function outSync(){const l=outLang();$("out-fr").setAttribute("aria-pressed",l==="fr");$("out-en").setAttribute("aria-pressed",l==="en");const s=$("rout");if(s)s.value=l}
+function outSet(l){store.set(OUTK,l);enF.clear();enMsg("");outSync();if(typeof curH!=="undefined"&&curH&&!$("rres").hidden)renderDoc()}
+$("out-fr").onclick=()=>outSet("fr");$("out-en").onclick=()=>outSet("en");
+{const s=$("rout");if(s){s.innerHTML='<option value="fr">Français</option><option value="en">English</option>';s.onchange=()=>outSet(s.value)}}
+outSync();
+window.__dbg&&(window.__dbg.outLang=outLang);
 
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
@@ -2488,7 +2525,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="42";
+const VERSION="43";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
@@ -2561,7 +2598,7 @@ const saMcp={
 function saDictation(){
   const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;
   let rec=null,cb={},stopping=false,hidden=false,lastFinal="",heard=false,lastErr="";
-  const mk=()=>{const r=new R();r.lang=(LANGS.some(x=>x[0]===store.get("consigne-lang"))?store.get("consigne-lang"):"fr-FR");r.continuous=true;r.interimResults=true;lastFinal="";heard=false;lastErr="";
+  const mk=()=>{const r=new R();r.lang=dictLang();r.continuous=true;r.interimResults=true;lastFinal="";heard=false;lastErr="";
     r.onresult=e=>{heard=true;let part="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];
       if(x.isFinal){let t=x[0].transcript.trim();const lf=lastFinal;lastFinal=t;
         /* Chrome Android renvoie parfois tout le texte déjà dicté : on ne garde que la suite */
