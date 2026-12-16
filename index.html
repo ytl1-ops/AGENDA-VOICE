@@ -407,7 +407,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
   <div class="wave" aria-hidden="true" id="wave"></div>
   <div class="timer" id="timer">00:00</div>
   <button class="big" id="rbtn" aria-label="Démarrer l'enregistrement"><svg class="mc2" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><svg class="sq" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg></button>
-  <p class="mute rstate" id="rstate">Touchez pour enregistrer</p>
+  <p class="mute rstate" id="rstate">Touchez pour enregistrer</p><button type="button" class="btn g" id="mdiag-open" style="margin:4px auto 0">Le micro ne marche pas ? Tester</button>
   <label for="rtxt">Transcription</label>
   <textarea class="f" id="rtxt" style="min-height:110px" placeholder="La transcription s'affiche ici. Vous pouvez aussi écrire ou coller un texte, ou utiliser le micro du clavier."></textarea>
   <div class="acts"><button class="btn g" id="rclose">Fermer</button><button class="btn p" id="ranal">Extraire les actions</button></div>
@@ -569,7 +569,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
   <p class="mute" style="margin:6px 2px"><b>Sonnerie :</b> les alarmes vocales s'inscrivent dans Google Agenda, qui sonne et notifie même téléphone verrouillé (rappel à l'heure et 10 min avant). Touchez « Inscrire dans Agenda » pour une alarme déjà créée. Le son de l'appli ne sert que de secours quand Consigne est ouverte.</p><button class="btn g" id="al-test" type="button">Tester le son et la vibration</button>
   <div class="acts stick"><button class="btn g" id="al-close">Fermer</button></div>
 </section>
-<div class="alarm" id="alarm" hidden role="alertdialog" aria-labelledby="alt">
+<section class="sheet" id="mdiag" hidden role="dialog" aria-modal="true" aria-labelledby="mdt" style="z-index:34"><h2 id="mdt">Test du micro</h2><p class="mute" style="margin:0">Ce test vérifie le navigateur, l'accès au micro et la dictée, puis dit quoi faire.</p><pre id="md-out" style="white-space:pre-wrap;font:inherit;font-size:14px;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:6px;min-height:90px">Touchez « Lancer le test ».</pre><div style="display:grid;gap:8px"><button class="btn p" id="md-run" type="button">Lancer le test</button><button class="btn g" id="md-chrome" type="button" hidden>Ouvrir dans Chrome</button><button class="btn g" id="md-close" type="button">Fermer</button></div></section><div class="alarm" id="alarm" hidden role="alertdialog" aria-labelledby="alt">
   <span class="k" id="alk"></span><h3 id="alt"></h3><p class="mute" id="alw" style="margin:0"></p>
   <div class="acts"><button class="btn g" id="snz">Dans 5 min</button><button class="btn p" id="aok">J'ai vu</button></div>
 </div>
@@ -1660,7 +1660,7 @@ function analyse(text,man){
   const ss=[];for(const s0 of sentences(text)){const parts=s0.split(/(\s*[,;:]\s+)/);const cs=[],sep=[];parts.forEach((x,i)=>i%2?sep.push(x):cs.push(x));
     if(cs.length>1&&cs.some(c=>T.act(c))&&cs.some(c=>!T.act(c)&&c.split(/\s+/).length>=4)){const g=[];cs.forEach((c,i)=>{const a=T.act(c),last=g[g.length-1];if(last&&!a&&!last.a)last.t+=sep[i-1]+c;else g.push({t:c,a})});for(const x of g)if(x.t.split(/\s+/).length>=3)ss.push(cap(x.t))}else ss.push(s0)}
   for(let i=ss.length-1;i>=0;i--)if(nw(ss[i])<4&&!/\d/.test(ss[i]))ss.splice(i,1);
-  if(!ss.length)return{ss:[],tags:[]};
+  if(!ss.length){const tx=String(text||"").replace(/\s+/g," ").trim();return{ss:[],tags:[],role:[],score:[],resume:tx.length>160?tx.slice(0,160).replace(/\s\S*$/,""):tx,decisions:[],actions:[],questions:[],risques:[],defs:[],keys:[],fortes:[],vig:[],meas:[],chrono:[],points:[],who:"",fpt:[]}}
   const tags=ss.map(s=>Object.keys(T).filter(k=>T[k](s)));
   const f=terms(ss);
   const score=ss.map((s,i)=>{const ws=sp(s).replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(w=>w.length>=5&&!STOP.has(w));const base=ws.reduce((a,w)=>a+(f[w]||0),0)/Math.sqrt(ws.length+3);const tg=tags[i];return base+(tg.includes("dec")?2:0)+(tg.includes("risk")?1.2:0)+(tg.includes("num")?0.8:0)+(i===0?0.5:0)-(/^(?:on commence|commençons|je commence|bienvenue)/i.test(s)?3:0)});
@@ -2048,6 +2048,47 @@ $("galist").addEventListener("click",e=>{const x=e.target.closest("[data-gi]");i
   setTimeout(()=>{document.removeEventListener("visibilitychange",onh);if(!hid)toast("L'appli Agenda ne s'est pas ouverte. Utilisez le fichier .ics ci-dessous.")},1800)});
 window.__dbg&&(window.__dbg.calIntent=calIntent);
 
+/* ---- diagnostic du micro / de la dictée ---- */
+function micEnv(){const ua=navigator.userAgent,and=/Android/i.test(ua),sam=/SamsungBrowser/i.test(ua),wv=/; wv\)/.test(ua)||(/Version\/[\d.]+.*Chrome\//.test(ua)&&!sam),app=/FB_IAB|FBAN|FBAV|Instagram|Line\/|MicroMessenger|Snapchat|GSA\//i.test(ua),edge=/EdgA|OPR\//.test(ua),chrome=/Chrome\//.test(ua)&&!sam&&!wv&&!edge&&!app,st=matchMedia("(display-mode: standalone)").matches;return{ua,and,sam,wv,app,edge,chrome,st,R:window.SpeechRecognition||window.webkitSpeechRecognition}}
+function chromeIntent(){return"intent://"+location.host+location.pathname+"#Intent;scheme=https;package=com.android.chrome;end"}
+let mdBusy=false;
+async function micDiag(){
+  if(mdBusy)return;mdBusy=true;const out=$("md-out"),L=[];const say=(ok,t)=>{L.push((ok===true?"✔ ":ok===false?"✖ ":"… ")+t);out.textContent=L.join("\n")};
+  if(listening){userStop=true;try{await dict.stop()}catch(e){}}
+  const E=micEnv();
+  say(E.chrome||E.st,"Navigateur : "+(E.chrome?"Chrome":E.st?"appli installée":E.sam?"Samsung Internet":E.wv?"navigateur intégré (WebView)":E.app?"navigateur d'une autre appli":E.edge?"Edge/Opera":"autre")+(E.and?" (Android)":""));
+  say(!!E.R,E.R?"Reconnaissance vocale disponible":"Reconnaissance vocale ABSENTE de ce navigateur");
+  let micOk=null;
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());micOk=true;say(true,"Accès au micro accordé")}
+  catch(e){micOk=false;say(false,"Accès au micro refusé ou impossible ("+(e&&e.name||"erreur")+")")}
+  let heard="",err="",ev=[];
+  if(E.R&&micOk){
+    say(null,"Test d'écoute 6 s : dites « bonjour, test du micro » maintenant");
+    await new Promise(res=>{const r=new E.R();r.lang="fr-FR";r.interimResults=true;r.continuous=false;
+      ["audiostart","soundstart","speechstart","speechend","audioend"].forEach(n=>r["on"+n]=()=>ev.push(n));
+      r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)heard+=e.results[i][0].transcript+" "};
+      r.onerror=e=>{err=e.error||"erreur"};r.onend=()=>res();
+      const to=setTimeout(()=>{try{r.stop()}catch(e){}},6000);
+      try{r.start()}catch(e){err=e.name||"start";clearTimeout(to);res()}})}
+  const got=!!heard.trim();
+  if(E.R&&micOk){say(ev.includes("audiostart"),"Micro ouvert par la dictée : "+(ev.includes("audiostart")?"oui":"non"));say(ev.includes("soundstart"),"Son détecté : "+(ev.includes("soundstart")?"oui":"non"));
+    say(got,got?"Texte compris : « "+heard.trim()+" »":"Aucun texte reçu"+(err?" (code : "+err+")":""))}
+  let v;
+  if(!E.R)v="Ce navigateur ne sait pas transcrire la voix. Ouvrez Consigne dans Chrome.";
+  else if(micOk===false)v="Autorisez le micro : cadenas à gauche de l'adresse, puis Autorisations, Micro. Si vous êtes dans un navigateur intégré, ouvrez dans Chrome.";
+  else if(err==="network")v="La dictée a besoin d'Internet (Google la fait en ligne). Vérifiez la connexion.";
+  else if(err==="service-not-allowed"||err==="not-allowed")v="Le service de dictée est bloqué dans ce navigateur. Ouvrez Consigne dans Chrome, et vérifiez Paramètres Android, Applications, Google, Autorisations, Micro.";
+  else if(err==="audio-capture")v="Aucun micro utilisable : fermez les autres applis qui l'utilisent (enregistreur, appel, Bixby) puis réessayez.";
+  else if(got)v="La dictée fonctionne ici. Si l'enregistreur ne marche pas, envoyez une capture de ce diagnostic.";
+  else v="Le micro est ouvert mais rien n'est compris. Parlez plus près et plus fort, vérifiez le volume, ou fermez les autres applis qui utilisent le micro. À défaut : touchez la zone de texte et utilisez le micro du clavier.";
+  L.push("");L.push("Conclusion : "+v);out.textContent=L.join("\n");
+  $("md-chrome").hidden=!(E.and&&!E.chrome&&!E.st);mdBusy=false}
+$("mdiag-open").onclick=()=>{$("md-out").textContent="Touchez « Lancer le test ».";$("md-chrome").hidden=!(micEnv().and&&!micEnv().chrome&&!micEnv().st);open("mdiag")};
+$("md-run").onclick=micDiag;$("md-close").onclick=()=>{closeAll();open("rec")};
+$("md-chrome").onclick=()=>{location.href=chromeIntent()};
+/* si la dictée est impossible ou muette, proposer le diagnostic */
+{const o=$("rstate");new MutationObserver(()=>{const t=o.textContent;if(/Dictée non disponible|Micro refusé|Dictée indisponible|rien entendu/.test(t))$("mdiag-open").hidden=false}).observe(o,{childList:true,characterData:true,subtree:true})}
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
   recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);setTab(h.mode==="reunion"?"S":"A");naAuto(h);
@@ -2311,7 +2352,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="36";
+const VERSION="37";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
