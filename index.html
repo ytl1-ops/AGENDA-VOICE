@@ -407,7 +407,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
   <div class="wave" aria-hidden="true" id="wave"></div>
   <div class="timer" id="timer">00:00</div>
   <button class="big" id="rbtn" aria-label="Démarrer l'enregistrement"><svg class="mc2" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><svg class="sq" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg></button>
-  <p class="mute rstate" id="rstate">Touchez pour enregistrer</p><div id="rlang-w" style="margin:6px 0"><label class="mute" for="rlang" style="display:block;margin-bottom:2px">Langue parlée</label><select id="rlang" style="width:100%"></select><label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="rcorr"> Corriger les erreurs de transcription (IA)</label><label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:4px" id="rprec-w"><input type="checkbox" id="rprec"> Dictée précise : enregistrer puis transcrire par IA (accents, noms)</label></div><details id="orig" hidden style="margin:6px 0"><summary class="mute">Texte original (anglais)</summary><p id="orig-t" class="mute" style="margin:4px 0;white-space:pre-wrap"></p></details><button type="button" class="btn g" id="mdiag-open" style="margin:4px auto 0">Le micro ne marche pas ? Tester</button><div id="aud" style="margin-top:10px"><button type="button" class="btn p" id="aud-rec" style="width:100%">Enregistrer l'audio (sans Internet)</button><div id="aud-list"></div></div>
+  <p class="mute rstate" id="rstate">Touchez pour enregistrer</p><div id="rlang-w" style="margin:6px 0"><label class="mute" for="rlang" style="display:block;margin-bottom:2px">Langue parlée</label><select id="rlang" style="width:100%"></select><label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="rcorr"> Corriger les erreurs de transcription (IA)</label><label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:4px" id="rprec-w"><input type="checkbox" id="rprec"> Dictée précise : enregistrer puis transcrire avec votre clé IA (accents, noms)</label></div><details id="orig" hidden style="margin:6px 0"><summary class="mute">Texte original (anglais)</summary><p id="orig-t" class="mute" style="margin:4px 0;white-space:pre-wrap"></p></details><button type="button" class="btn g" id="mdiag-open" style="margin:4px auto 0">Le micro ne marche pas ? Tester</button><div id="aud" style="margin-top:10px"><button type="button" class="btn p" id="aud-rec" style="width:100%">Enregistrer l'audio (sans Internet)</button><div id="aud-list"></div></div>
   <label for="rtxt">Transcription</label>
   <textarea class="f" id="rtxt" style="min-height:110px" placeholder="La transcription s'affiche ici. Vous pouvez aussi écrire ou coller un texte, ou utiliser le micro du clavier."></textarea>
   <div class="acts"><button class="btn g" id="rclose">Fermer</button><button class="btn p" id="ranal">Extraire les actions</button></div>
@@ -2126,23 +2126,30 @@ const audGetBlob=id=>idb("get","aud:"+id);
 function b64(blob){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=ko;r.readAsDataURL(blob)})}
 let audAutoBusy=false,audWarned=false;
 const audPending=()=>audGet().filter(x=>!x.txt);
-function audGem(){const c=LLM.get();return c&&c.prov==="gemini"?c:null}
+function audGem(){const c=LLM.get();return c&&(c.prov==="gemini"||c.prov==="groq"||c.prov==="openai")?c:null}
 /* envoie l'audio à Gemini : renvoie le texte, ou lève une erreur avec .msg lisible */
 async function audTxt(id){
-  const c=audGem(),blob=await audGetBlob(id);
-  if(!blob){const e=new Error("x");e.msg="Enregistrement introuvable.";throw e}
-  if(blob.size>14e6){const e=new Error("x");e.msg="Enregistrement trop long pour la transcription en ligne (limite environ 14 Mo). Téléchargez-le.";e.perm=1;throw e}
-  const data=await b64(blob);let r;
-  try{r=await fetch(LLMDEF.gemini.base+encodeURIComponent(c.model||LLMDEF.gemini.model)+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":c.key},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Transcris fidèlement cet enregistrement dans la langue parlée (français ou anglais). Le locuteur peut avoir un accent africain (Afrique de l'Ouest ou centrale, Côte d'Ivoire) : comprends-le. Écris uniquement ce qui est dit, sans résumer, sans ajouter, sans commentaire, sans traduire. Si un passage est inaudible, écris [inaudible]."},{inline_data:{mime_type:(blob.type||"audio/webm").split(";")[0],data}}]}],generationConfig:{temperature:0}})})}
-  catch(x){const e=new Error("net");e.msg="Pas de réseau : nouvel essai au retour d'Internet.";e.net=1;throw e}
-  if(!r.ok){const e=new Error("http");e.msg="Transcription refusée (code "+r.status+")."+(r.status===429?" Quota atteint : nouvel essai plus tard.":"");e.stop=1;throw e}
-  const j=await r.json(),t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(x=>x.text||"").join("").trim();
-  if(!t){const e=new Error("vide");e.msg="Aucun texte reconnu dans cet enregistrement.";e.perm=1;throw e}
+  const c=audGem(),blob=await audGetBlob(id),E=m=>{const e=new Error("x");e.msg=m;return e};
+  if(!blob)throw E("Enregistrement introuvable.");
+  const lim=c.prov==="gemini"?14e6:24e6;
+  if(blob.size>lim){const e=E("Enregistrement trop long pour la transcription en ligne (limite environ "+Math.round(lim/1e6)+" Mo). Téléchargez-le.");e.perm=1;throw e}
+  const lg=(dictLang()||"fr-FR").slice(0,2);let r;
+  try{
+    if(c.prov==="gemini"){const data=await b64(blob);
+      r=await fetch(LLMDEF.gemini.base+encodeURIComponent(c.model||LLMDEF.gemini.model)+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":c.key},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Transcris fidèlement cet enregistrement dans la langue parlée (français ou anglais). Le locuteur peut avoir un accent africain (Afrique de l'Ouest ou centrale, Côte d'Ivoire) : comprends-le. Écris uniquement ce qui est dit, sans résumer, sans ajouter, sans commentaire, sans traduire. Si un passage est inaudible, écris [inaudible]."},{inline_data:{mime_type:(blob.type||"audio/webm").split(";")[0],data}}]}],generationConfig:{temperature:0}})})}
+    else{const G=c.prov==="groq",fd=new FormData(),ext=(blob.type||"").includes("mp4")?"m4a":(blob.type||"").includes("ogg")?"ogg":"webm";
+      fd.append("file",blob,"audio."+ext);fd.append("model",G?"whisper-large-v3-turbo":"whisper-1");fd.append("language",lg);fd.append("temperature","0");fd.append("response_format","json");
+      r=await fetch(G?"https://api.groq.com/openai/v1/audio/transcriptions":"https://api.openai.com/v1/audio/transcriptions",{method:"POST",headers:{authorization:"Bearer "+c.key},body:fd})}}
+  catch(x){const e=E("Pas de réseau ou accès refusé : nouvel essai au retour d'Internet.");e.net=1;throw e}
+  if(!r.ok){const e=E("Transcription refusée (code "+r.status+")."+(r.status===429?" Quota atteint : nouvel essai plus tard.":r.status===401||r.status===403?" Vérifiez votre clé (Menu, Rédaction IA).":""));e.stop=1;throw e}
+  const j=await r.json();let t="";
+  if(c.prov==="gemini")t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(x=>x.text||"").join("").trim();else t=String(j.text||"").trim();
+  if(!t){const e=E("Aucun texte reconnu dans cet enregistrement.");e.perm=1;throw e}
   return t}
 const audMark=id=>{const L=audGet(),o=L.find(x=>x.id===id);if(o){o.txt=1;audSet(L)}};
 /* transcription d'un seul enregistrement, à la demande */
 async function audTranscribe(id){
-  if(!audGem()){toast("Activez votre clé Gemini (Menu, Rédaction IA) : la transcription se fera alors toute seule dès que vous avez Internet.");return}
+  if(!audGem()){toast("Activez votre clé IA (Menu, Rédaction IA : Gemini, Groq ou OpenAI) : la transcription se fera alors toute seule dès que vous avez Internet.");return}
   if(!navigator.onLine){toast("Pas d'Internet : la transcription se fera toute seule au retour du réseau.");return}
   $("rstate").textContent="Transcription en cours…";
   try{const t=await audTxt(id);audMark(id);base="";$("rtxt").value=t;fromVoice=true;audRender();analyse(t)}
@@ -2151,7 +2158,7 @@ async function audTranscribe(id){
 async function audAuto(why){
   if(audAutoBusy||!navigator.onLine||(mr&&mr.state==="recording"))return;
   const q=audPending();if(!q.length)return;
-  if(!audGem()){if(!audWarned){audWarned=true;toast(q.length+" enregistrement"+(q.length>1?"s":"")+" en attente. Activez votre clé Gemini (Menu, Rédaction IA) pour la transcription automatique.")}return}
+  if(!audGem()){if(!audWarned){audWarned=true;toast(q.length+" enregistrement"+(q.length>1?"s":"")+" en attente. Activez votre clé IA (Menu, Rédaction IA : Gemini, Groq ou OpenAI) pour la transcription automatique.")}return}
   audAutoBusy=true;let ok=0,last="";
   try{
     toast("Internet est là : transcription de "+q.length+" enregistrement"+(q.length>1?"s":"")+"…");
@@ -2216,7 +2223,7 @@ async function corrFr(t){
   }catch(e){}
   return x}
 {const c=$("rcorr");if(c){c.checked=corrOn();c.onchange=()=>store.set("consigne-corr",c.checked?"1":"0")}
- const q=$("rprec");if(q){q.checked=store.get("consigne-prec")==="1";q.onchange=()=>{store.set("consigne-prec",q.checked?"1":"0");if(q.checked&&!audGem())toast("La dictée précise utilise votre clé Gemini : activez-la dans Menu, Rédaction IA. Sinon la dictée directe reste utilisée.")};$("rprec-w").hidden=!window.MediaRecorder}}
+ const q=$("rprec");if(q){q.checked=store.get("consigne-prec")==="1";q.onchange=()=>{store.set("consigne-prec",q.checked?"1":"0");if(q.checked&&!audGem())toast("La dictée précise utilise votre clé IA (Gemini, Groq ou OpenAI) : activez-la dans Menu, Rédaction IA. Sinon la dictée directe reste utilisée.")};$("rprec-w").hidden=!window.MediaRecorder}}
 
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
@@ -2481,7 +2488,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="41";
+const VERSION="42";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
