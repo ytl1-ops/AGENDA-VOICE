@@ -3231,8 +3231,8 @@ genMd=function(h,p){
   return _gm.apply(this,arguments)};
 /* ---- dessin : infographie avec objets ---- */
 function drawInfo(h){
-  const D=infoData(h),ai=D.ai||null;
-  if(!D.acts.length&&!D.dec.length&&!D.risk.length&&!D.qs.length&&!D.resume&&!(ai&&ai.deroule.length))return null;
+  const D=infoData(h),ai=D.ai||null,X=ai||D.x||null;
+  if(!D.acts.length&&!D.dec.length&&!D.risk.length&&!D.qs.length&&!D.resume&&!(X&&X.deroule.length))return null;
   const W=1080,P=44,IW=W-2*P,t=mkC(10,10)[1],B=[];
   const d0=new Date(h.t),dd=String(d0.getDate()).padStart(2,"0")+"/"+String(d0.getMonth()+1).padStart(2,"0")+"/"+d0.getFullYear();
   let title=(ai&&ai.titre)||docTitle(h);if(/^(?:Note vocale|Compte rendu de réunion)$/.test(title))title=(h.mode==="reunion"?"Réunion":"Note")+" du "+d0.getDate()+" "+MOIS[d0.getMonth()];
@@ -3241,18 +3241,18 @@ function drawInfo(h){
   const hdrH=36+TL.length*58+(meta?38:0)+34;
   B.push({h:hdrH,d:(x,y)=>{x.fillStyle="#12232e";rrect(x,P,y,IW,hdrH,26);x.fill();x.fillStyle="#ffb400";rrect(x,P+32,y+30,14,14,4);x.fill();x.font="700 20px "+FONT;x.fillText("Consigne"+(ai?" · analysé par l'IA":""),P+54,y+26);
     x.fillStyle="#fff";x.font="700 48px "+FONT;TL.forEach((s,i)=>x.fillText(s,P+32,y+58+i*58));if(meta){x.fillStyle="#9fb4bd";x.font="500 24px "+FONT;x.fillText(ML[0],P+32,y+58+TL.length*58+4)}}});
-  if(ai&&ai.qualite==="faible")B.push({h:70,d:(x,y)=>{x.fillStyle="#fff3d6";rrect(x,P,y,IW,70,18);x.fill();x.fillStyle="#7a5200";x.font="700 26px "+FONT;x.fillText("⚠ Transcription de mauvaise qualité : vérifiez avant diffusion.",P+28,y+21)}});
+  if(X&&X.qualite==="faible")B.push({h:70,d:(x,y)=>{x.fillStyle="#fff3d6";rrect(x,P,y,IW,70,18);x.fill();x.fillStyle="#7a5200";x.font="700 26px "+FONT;x.fillText("⚠ Transcription de mauvaise qualité : vérifiez avant diffusion.",P+28,y+21)}});
   if(D.resume){t.font="500 34px "+FONT;const BL=wrapL(t,fullL(D.resume),IW-64,4),bh=34+BL.length*46+30;
     B.push({h:bh,d:(x,y)=>{x.fillStyle="#dcebea";rrect(x,P,y,IW,bh,22);x.fill();x.fillStyle="#0b6e6d";x.font="700 22px "+FONT;x.fillText("En bref",P+32,y+22);x.fillStyle="#12232e";x.font="500 34px "+FONT;BL.forEach((s,i)=>x.fillText(s,P+32,y+58+i*46))}})}
   const KP=[["Décisions",D.dec.length,"#0b8043"],["Actions",D.acts.length,"#2f5bd3"],["Risques",D.risk.length,"#c0392b"],["À vérifier",D.qs.length,"#a06a00"]].filter(k=>k[1]>0);
   /* chiffres clés dits (IA) */
-  if(ai&&ai.chiffres.length){const n=ai.chiffres.length,g=14,w=(IW-(n-1)*g)/n;
-    B.push({h:140,d:(x,y)=>{ai.chiffres.forEach((k,i)=>{const kx=P+i*(w+g);x.fillStyle="#fff";rrect(x,kx,y,w,140,20);x.fill();x.fillStyle="#12232e";rrect(x,kx,y+130,w,10,5);x.fill();x.textAlign="center";
+  if(X&&X.chiffres.length){const n=X.chiffres.length,g=14,w=(IW-(n-1)*g)/n;
+    B.push({h:140,d:(x,y)=>{X.chiffres.forEach((k,i)=>{const kx=P+i*(w+g);x.fillStyle="#fff";rrect(x,kx,y,w,140,20);x.fill();x.fillStyle="#12232e";rrect(x,kx,y+130,w,10,5);x.fill();x.textAlign="center";
       let fs=56;x.font="700 "+fs+"px "+FONT;while(x.measureText(k.v).width>w-24&&fs>24){fs-=4;x.font="700 "+fs+"px "+FONT}x.fillStyle="#12232e";x.fillText(k.v,kx+w/2,y+14);
       x.fillStyle="#4d5a63";x.font="600 22px "+FONT;const L2=wrapL(x,k.l,w-20,2);L2.forEach((s,j)=>x.fillText(s,kx+w/2,y+80+j*26));x.textAlign="left"})}})}
   /* anneau de répartition + thèmes */
-  if(KP.length>=2||(ai&&ai.themes.length)){
-    const th=ai?ai.themes:[],ch=250;
+  if(KP.length>=2||(X&&X.themes.length)){
+    const th=X?X.themes:[],ch=250;
     B.push({h:ch,d:(x,y)=>{x.fillStyle="#fff";rrect(x,P,y,IW,ch,22);x.fill();
       const cx=P+30+100,cy=y+ch/2,R=82,tot=KP.reduce((a,k)=>a+k[1],0)||1;let a0=-Math.PI/2;x.lineWidth=36;x.lineCap="butt";
       KP.forEach(k=>{const a1=a0+k[1]/tot*Math.PI*2;x.strokeStyle=k[2];x.beginPath();x.arc(cx,cy,R,a0,a1-(KP.length>1?0.03:0));x.stroke();a0=a1});
@@ -3264,7 +3264,7 @@ function drawInfo(h){
       else{KP.forEach((k,i)=>{const by=y+34+i*50;x.fillStyle=k[2];rrect(x,lx,by+4,22,22,6);x.fill();x.fillStyle="#12232e";x.font="600 28px "+FONT;x.fillText(k[0]+" : "+k[1],lx+36,by)})}
       if(th.length){const rx=P+IW-230;KP.forEach((k,i)=>{const by=y+24+i*34;x.fillStyle=k[2];rrect(x,rx,by+4,16,16,5);x.fill();x.fillStyle="#12232e";x.font="600 21px "+FONT;x.fillText(k[0]+" "+k[1],rx+26,by)})}}})}
   /* déroulé : étapes dans l'ordre */
-  if(ai&&ai.deroule.length){t.font="500 28px "+FONT;const st=ai.deroule.map(s=>{const L=wrapL(t,fullL(s),IW-150,3);return{L,h:Math.max(64,L.length*36+22)}});
+  if(X&&X.deroule.length){t.font="500 28px "+FONT;const st=X.deroule.map(s=>{const L=wrapL(t,fullL(s),IW-150,3);return{L,h:Math.max(64,L.length*36+22)}});
     const hh=64+st.reduce((a,s)=>a+s.h+10,0);
     B.push({h:hh,d:(x,y)=>{x.fillStyle="#12232e";x.font="700 36px "+FONT;x.fillText("Déroulé",P+8,y+8);let yy=y+64;
       x.strokeStyle="#b7c9ce";x.lineWidth=4;x.beginPath();x.moveTo(P+30,yy+30);x.lineTo(P+30,yy+hh-64-st[st.length-1].h/2+8);x.stroke();
@@ -3276,11 +3276,11 @@ function drawInfo(h){
     B.push({h:hh,d:(x,y)=>{x.fillStyle="#12232e";x.font="700 36px "+FONT;x.fillText("Échéances",P+8,y+8);let yy=y+64;
       x.strokeStyle="#c9d6da";x.lineWidth=4;x.beginPath();x.moveTo(P+30,yy+20);x.lineTo(P+30,yy+hh-64-ev[ev.length-1].h+20);x.stroke();
       ev.forEach(e=>{x.fillStyle="#2f5bd3";x.beginPath();x.arc(P+30,yy+20,13,0,7);x.fill();x.fillStyle="#fff";x.beginPath();x.arc(P+30,yy+20,5,0,7);x.fill();
-        x.fillStyle="#2f5bd3";rrect(x,P+62,yy+2,150,38,19);x.fill();x.fillStyle="#fff";x.font="700 22px "+FONT;x.textAlign="center";x.fillText(dmy(e.a).slice(0,5)+(e.a.time?" · "+tmS(e.a):""),P+137,yy+9);x.textAlign="left";
+        x.fillStyle="#2f5bd3";rrect(x,P+62,yy+2,150,38,19);x.fill();x.fillStyle="#fff";x.font="700 22px "+FONT;x.textAlign="center";x.fillText(dmy(e.a).slice(0,5)+(ai&&e.a.time?" · "+tmS(e.a):""),P+137,yy+9);x.textAlign="left";
         x.fillStyle="#12232e";x.font="500 27px "+FONT;e.L.forEach((l,j)=>x.fillText(l,P+232,yy+6+j*34));yy+=e.h+8})}})}
   /* listes */
   const lv={"élevé":"#c0392b","moyen":"#d9822b","faible":"#0b8043"};
-  const SEC=[["Décisions","#0b8043","✓",D.dec.slice(0,5).map(v=>({l:fullL(v)}))],["Actions","#2f5bd3","→",D.acts.slice(0,7).map(a=>({l:fullL(a.summary),m:[a.owner&&a.owner!=="Moi"?a.owner:"",a.date?dmy(a)+(a.time?" à "+tmS(a):""):""].filter(Boolean).join(" · ")}))],
+  const SEC=[["Décisions","#0b8043","✓",D.dec.slice(0,5).map(v=>({l:fullL(v)}))],["Actions","#2f5bd3","→",D.acts.slice(0,7).map(a=>({l:fullL(a.summary),m:[a.owner&&a.owner!=="Moi"?a.owner:"",a.dl!==undefined?a.dl:(a.date?dmy(a)+(a.time?" à "+tmS(a):""):"")].filter(Boolean).join(" · ")}))],
     ["Risques","#c0392b","!",D.risk.slice(0,4).map((v,i)=>({l:fullL(v),lv:D.riskLv&&D.riskLv[i]}))],["À vérifier","#a06a00","?",D.qs.slice(0,4).map(v=>({l:fullL(v)}))]].filter(s=>s[3].length);
   t.font="500 30px "+FONT;
   SEC.forEach(s=>s[3].forEach(it=>{it.L=wrapL(t,it.l,IW-130-(it.lv?120:0),3);it.h=it.L.length*40+(it.m?32:0)+30}));
@@ -3306,6 +3306,58 @@ AG.of=function(h){const A=_of.apply(this,arguments),o=h&&h.aiinfo;if(!o)return A
 /* lancement automatique dès qu'un rendu s'affiche et qu'une IA est disponible */
 const _rd=renderDoc;
 renderDoc=function(){const r=_rd.apply(this,arguments);try{const h=curH;if(sample&&h&&!h.aiinfo&&!h.aiinfoKo&&!infoBusy&&!editing&&$("rres")&&!$("rres").hidden&&String(h.text||"").trim().length>=40)setTimeout(()=>{if(curH===h)aiInfoRun(false)},300)}catch(e){}return r};
+
+/* ---- v60b : repli local plus strict (phrases hors sujet écartées) + objets graphiques sans IA ---- */
+const STP=new Set("avoir etre faire pouvoir vouloir devoir aller cette cette ceux celle celui comme aussi alors donc ainsi après avant depuis pendant toujours jamais encore déjà très plus moins autre autres chose choses quelque quelques plusieurs chaque tout tous toute toutes dans avec pour sans sous entre vers chez notre votre leurs leur elles ils nous vous mais car puis ensuite voilà bien quand parce comment pourquoi pense dire dit disons veux peut peuvent faut fallait était étaient serait seront sera suis sommes êtes sont avons avez ont fait faite faits".split(" ").map(AG.sp));
+const DANG=/\b(?:de|du|des|à|au|aux|que|qui|et|ou|mais|pour|avec|dont|car|le|la|les|un|une|en|sur|par|si|donc|comme)\s*[.?!]?$/i;
+const FIL=/\b(?:euh+|heu+|hum+|ben|bah|genre|voilà|en fait|du coup|quoi)\b/gi;
+const cw=s=>AG.sp(s).replace(/[^a-z0-9' ]/g," ").split(/\s+/).map(w=>w.replace(/^[a-z]'/,"")).filter(w=>w.length>=5&&!STP.has(w));
+const tmem=new WeakMap();
+function locCtx(A){let c=tmem.get(A);if(c)return c;const cnt={};(A.ss||[]).forEach(s=>new Set(cw(s)).forEach(w=>cnt[w]=(cnt[w]||0)+1));
+  c={T:new Set(Object.keys(cnt).filter(w=>cnt[w]>=2)),n:(A.ss||[]).length};tmem.set(A,c);return c}
+function structOK(s){s=String(s||"").trim();const w=s.split(/\s+/).filter(Boolean);
+  if(w.length<4||w.length>36)return false;if(DANG.test(s))return false;
+  if(/\b(\w{2,})\s+\1\b/i.test(s))return false;
+  if((s.match(FIL)||[]).length>=2)return false;
+  const fn=w.filter(x=>STP.has(AG.sp(x))||x.length<=3).length;if(fn/w.length>0.72)return false;
+  if(/^[a-zéèêàùç]/.test(s)&&/^(?:et|ou|mais|car|que|qui|donc|alors|puis|vous|tu|te|on va|ça|cela)\b/i.test(s)&&w.length<7)return false;
+  return cw(s).length>=1}
+function relOK(s,A){if(!structOK(s))return false;const c=locCtx(A);if(c.n<8)return true;
+  if(/\d/.test(s)||/\b[A-ZÉ][a-zéèêëîïôöûüç]{2,}\b/.test(String(s).replace(/^\S+\s/,""))||AG.rx&&0)return true;
+  return cw(s).some(w=>c.T.has(w))}
+const fmem=new WeakMap();
+const _of3=AG.of;
+AG.of=function(h){const A=_of3.apply(this,arguments);if(!h||h.aiinfo)return A;let r=fmem.get(A);if(r)return r;
+  const q=x=>typeof x==="string"?x:(x&&(x.q||x.summary))||"";
+  const ss=A.ss||[],ok=ss.map(s=>relOK(s,A)),drop=ss.length?ss.filter((s,i)=>!ok[i]).length:0;
+  let best=-1;ss.forEach((s,i)=>{if(ok[i]&&(best<0||(A.score&&A.score[i]>A.score[best])))best=i});
+  const f=a=>(a||[]).filter(x=>relOK(q(x),A));
+  const pts=f(A.points),res=A.resume&&relOK(A.resume,A)?A.resume:(pts[0]||(best>=0?AG.short(ss[best],220):A.resume));
+  r={...A,resume:res,decisions:f(A.decisions),risques:f(A.risques),questions:f(A.questions),points:pts,chrono:f(A.chrono),
+    actions:(A.actions||[]).filter(a=>relOK(a.summary,A)&&String(a.summary).split(/\s+/).length>=3),_f:1,_drop:drop,_n:ss.length};
+  fmem.set(A,r);return r};
+/* objets graphiques sans IA : chiffres cités, sujets, déroulé */
+const UNIT="FCFA|F CFA|francs?|euros?|€|%|pour cent|heures?|minutes?|jours?|semaines?|mois|km|kg|agents?|postes?|personnes?|caméras?|rondes?|véhicules?|sites?";
+const NUMRE=new RegExp("(\\d[\\d\\s.,]*\\d|\\d)\\s?("+UNIT+")\\b","gi");
+function locChiffres(A){const out=[],seen=new Set();for(const s of(A.ss||[])){if(!relOK(s,A))continue;let m;NUMRE.lastIndex=0;
+  while((m=NUMRE.exec(s))&&out.length<4){const v=m[1].replace(/\s+/g," ").trim()+" "+m[2].replace(/^f cfa$/i,"FCFA");if(seen.has(v.toLowerCase()))continue;seen.add(v.toLowerCase());
+    const before=s.slice(0,m.index).split(/\s+/).filter(x=>x&&!STP.has(AG.sp(x))&&x.length>2&&!/^(est|sont|de|du|des|la|le|les|un|une|à)$/i.test(x)).slice(-3).join(" ");
+    out.push({v,l:before||"cité dans la réunion"})}}return out}
+const _inf2=infoData;
+infoData=function(h){const D=_inf2(h);if(!h||h.aiinfo||D.ai)return D;
+  try{const A=AG.of(h),c=locCtx(A),cnt={};(A.ss||[]).forEach(x=>cw(x).forEach(w=>cnt[w]=(cnt[w]||0)+1));
+    const tp=(AG.topics(A)||[]).filter(g=>g.titre&&A.ss[g.rep]&&relOK(A.ss[g.rep],A)&&c.T.has(AG.sp(g.titre).replace(/[^a-z0-9]/g,""))).map(g=>({g,k:cnt[AG.sp(g.titre).replace(/[^a-z0-9]/g,"")]||1}));
+    const mx=Math.max(1,...tp.map(x=>x.k));
+    const themes=tp.length>=2?tp.slice(0,5).map(x=>({t:x.g.titre,n:Math.max(1,Math.round(x.k/mx*5))})):[];
+    const der=(A.chrono||[]).slice(0,5).map(x=>String(x).replace(/\s*\[\d+\]$/,"")).filter(Boolean);
+    const bad=A._n>=10&&A._drop/A._n>0.5;
+    D.x={themes,deroule:der.length>=2?der:[],chiffres:locChiffres(A),qualite:bad?"faible":""}}catch(e){}
+  return D};
+/* indication claire quand le rendu vient de l'agent local */
+const _ux2=uiExtra;uiExtra=function(){_ux2.apply(this,arguments);
+  try{const h=curH;if(h&&!h.aiinfo&&$("aist")&&!/en cours|Analys|IA indisponible|refusée/.test($("aist").textContent)){const A=AG.of(h);
+    $("aist").textContent=A._drop>0&&A._n>=6?"Agent local : "+A._drop+" phrase"+(A._drop>1?"s":"")+" sur "+A._n+" écartée"+(A._drop>1?"s":"")+" (hors sujet ou incomplète"+(A._drop>1?"s":"")+"). Une dictée bruyante se résume bien mieux avec l'IA (Menu, Paramètres, Clé IA).":"Agent local : extraits fidèles de votre enregistrement. L'IA (Menu, Paramètres) donne des synthèses plus riches."}}catch(e){}};
+window.__dbg&&(window.__dbg.v60b={relOK,structOK,locChiffres});
 
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
