@@ -980,7 +980,7 @@ const tmS=a=>{const [H,M]=String(a.time||"").split(":");return(+H||0)+" h"+(+M?"
 const own=a=>a.owner||"Moi";
 const ulS=a=>(a||[]).filter(Boolean).map(x=>"- "+x);
 const mdTab=(head,rows)=>["| "+head.join(" | ")+" |","|"+head.map(()=>"---").join("|")+"|",...rows.map(r=>"| "+r.map(c=>String(c??"").replace(/\|/g,"/").replace(/\n+/g," ")).join(" | ")+" |")];
-const byDate=l=>[...l].sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));
+const byDate=l=>[...l].sort((x,y)=>((x.def||!x.date?"9999-99-99":x.date)+(x.time||"")).localeCompare((y.def||!y.date?"9999-99-99":y.date)+(y.time||"")));
 const STOP=new Set("avec dans pour cette comme mais sont nous vous être avoir fait faire plus très aussi alors donc ainsi leur leurs elles ils elle cela celui celle entre depuis sans sous chez même tout tous toute toutes ceux dont quand quoi encore pourrait peut faut doit après avant cela voici".split(" "));
 function kw(h){const f={};for(const w of(String(h.text||"")+" "+(h.resume||"")).toLowerCase().replace(/[^a-zàâäçéèêëîïôöùûüÿœ'\- ]/g," ").split(/\s+/)){if(w.length<5||STOP.has(w))continue;f[w]=(f[w]||0)+1}
   return Object.entries(f).sort((a,b)=>b[1]-a[1]||b[0].length-a[0].length).slice(0,8).map(x=>x[0])}
@@ -3431,6 +3431,35 @@ cfgRender=function(){cfgR2();const k=k62(),c=LLM.get(),L=[["gemini","Gemini (Goo
   const ins=$("cfg-body").querySelector("h3:nth-of-type(3)");$("cfg-body").insertAdjacentHTML("beforeend",html)};
 $("cfg-body").addEventListener("click",e=>{if(e.target.id!=="k2-save")return;const k=k62();for(const p of["gemini","anthropic","openai","groq"]){const i=$("k2-"+p);if(i&&i.value.trim())k[p]=i.value.trim().replace(/\s+/g,"");}
   store.set(K62,JSON.stringify(k));llmApply();toast("Clés de secours enregistrées.");cfgRender()});
+
+/* ---- v63 : mise en page des rendus sur mobile (tableaux, dates, résumé, zoom des images) ---- */
+document.head.insertAdjacentHTML("beforeend",'<style id="lay63">'+
+ '.doc table{table-layout:auto;font-size:13px}.doc th,.doc td{padding:6px 8px;min-width:0;overflow-wrap:break-word;word-break:normal;hyphens:none}'+
+ '.doc th{white-space:nowrap;font-size:12.5px;letter-spacing:.01em}.doc td:last-child,.doc td:nth-last-child(2):not(:first-child){white-space:nowrap}.doc td:first-child{min-width:42%}'+
+ '.doc .tw{margin:8px -2px;border-radius:10px;overflow-x:auto;-webkit-overflow-scrolling:touch}'+
+ '.doc h5{margin:18px 0 6px}.doc h5:first-child{margin-top:4px}.doc ul{margin:4px 0 8px;padding-left:20px}.doc li{margin:3px 0}'+
+ '.doc img{max-width:100%;height:auto;border-radius:12px;cursor:zoom-in;display:block}.doc .zoomhint{margin:4px 0 10px;font-size:12.5px}'+
+ '#zoom63{position:fixed;inset:0;z-index:60;background:#0b141aee;display:flex;flex-direction:column}#zoom63[hidden]{display:none}'+
+ '#zoom63 .zb{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#fff;font:600 15px Atkinson Hyperlegible,system-ui,sans-serif}'+
+ '#zoom63 .zs{flex:1;overflow:auto;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}#zoom63 img{display:block;width:100%;min-width:100%;height:auto}#zoom63.big img{width:190%}'+
+ '@media(min-width:900px){#rec.sheet,#cfg.sheet,#sec.sheet{max-width:980px;width:92vw}#rec .doc,#rdoc{font-size:16px;line-height:1.6;max-height:none}'+
+ '.doc table{font-size:14.5px}.doc th,.doc td{padding:8px 12px}.doc h4.t{font-size:26px}.doc h5{font-size:17px}'+
+ '.doc img{max-width:720px;margin:6px auto}.doc .zoomhint{text-align:center}.doc ul{padding-left:26px}.doc{max-width:860px;margin-left:auto;margin-right:auto}'+
+ '#cfg-body{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}#cfg-body h3,#cfg-body>.cr.col{grid-column:1/-1}#zoom63 img{max-width:1100px;margin:0 auto}#zoom63.big img{width:100%;max-width:none}}'+
+ '@media print{.doc h5,.doc h4{break-after:avoid}.doc table,.doc img,.doc li{break-inside:avoid}.doc img{max-width:100%;cursor:auto}.zoomhint,#zoom63{display:none!important}.doc{max-width:none;font-size:12pt}.doc th{background:#e6f0f0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}'+
+ '</style>');
+document.body.insertAdjacentHTML("beforeend",'<div id="zoom63" hidden role="dialog" aria-modal="true" aria-label="Image agrandie"><div class="zb"><span>Pincez ou faites défiler</span><span><button type="button" class="btn g" id="zoom63-t">Agrandir</button> <button type="button" class="btn g" id="zoom63-x">Fermer</button></span></div><div class="zs"><img id="zoom63-i" alt=""></div></div>');
+const _mh=mdHtml;
+mdHtml=function(md,h){let o=_mh.apply(this,arguments);const y=String(new Date().getFullYear());
+  /* dates plus courtes dans les tableaux : année de l'année en cours supprimée */
+  o=o.replace(/<td>([^<]*)<\/td>/g,(m,c)=>"<td>"+c.replace(new RegExp("\\b(\\d{2}\\/\\d{2})\\/"+y+"\\b","g"),"$1")+"</td>");
+  o=o.replace(/(<img [^>]*>)/g,'$1<p class="mute zoomhint">Touchez l\'image pour l\'agrandir.</p>');return o};
+$("rdoc").addEventListener("click",e=>{const im=e.target.closest("img");if(!im||!im.src)return;$("zoom63-i").src=im.src;$("zoom63").classList.remove("big");$("zoom63-t").textContent="Agrandir";$("zoom63").hidden=false});
+$("zoom63-x").onclick=()=>{$("zoom63").hidden=true;$("zoom63-i").removeAttribute("src")};
+$("zoom63-t").onclick=()=>{const z=$("zoom63");z.classList.toggle("big");$("zoom63-t").textContent=z.classList.contains("big")?"Réduire":"Agrandir"};
+/* résumé plus complet : 2 phrases en standard, 4 en détaillé */
+RCN.std.rs=2;RCN.det.rs=4;
+window.__dbg&&(window.__dbg.v63={});
 
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
