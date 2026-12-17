@@ -1788,7 +1788,8 @@ function genMd(h,p){
     const txt=String(h.text||"");const crit=AG.rx.crit.test(txt),hi=risk.length&&/élevé|grave|critique|urgent/i.test(risk.join(" ")),thrN=thrAll;
     const lv=crit?"Critique":(hi||(thrN&&impact.length))?"Élevé":(thrN||risk.length)?"Moyen":"";
     const why=[...new Set((txt.match(R(/\b(?:blessés?|morts?|incendie|otages?|intrusions?|vols?|brèche|panne|dégâts|retard|risques?|urgent|critique|grave|élevé)\b/gi))||[]).map(x=>x.toLowerCase()))].slice(0,4);
-    S("Niveau de risque estimé",lv?[`**${lv}**${why.length?" — mots repérés : "+why.join(", "):""}`]:[]);
+    const said=txt.match(/\b(?:niveau|risque|gravité|menace)\s+(?:de\s+\w+\s+)?(faible|moyen|élevé|critique|grave)\b/i),est=store.get("consigne-riskest")==="1";
+    S(said?"Niveau de risque":"Niveau de risque",said?[`**${cap(said[1])}** — niveau dit dans l'enregistrement`]:(est&&lv?[`**${lv}** (indicatif, estimé d'après les mots repérés${why.length?" : "+why.join(", "):""} ; non dit dans l'enregistrement)`]:["Non précisé"]));
     S("Mesures immédiates",ulS([...(A.meas||[]),...dec].filter((x,i,a)=>a.indexOf(x)===i).slice(0,3)));
     S("Actions correctives",actTab(acts));S("À vérifier",ulS(qs.map(q=>q.q)));break}
   case"appel":{L.push("# Appel — "+title,sub);const who=h.who||A.who;S("Interlocuteur",who?[who]:[]);
@@ -3812,7 +3813,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="66";
+const VERSION="67";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
