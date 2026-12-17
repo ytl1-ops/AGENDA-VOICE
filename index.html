@@ -620,7 +620,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
 <script>
 {
 const $=id=>document.getElementById(id);
-if(!window.claude){try{const m=document.createElement("meta");m.httpEquiv="Content-Security-Policy";m.content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' blob: data: https://www.googleapis.com https://accounts.google.com https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com https://api.groq.com https://r.jina.ai; media-src 'self' blob:; frame-src https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";document.head.appendChild(m)}catch(e){}}
+if(!window.claude){try{const m=document.createElement("meta");m.httpEquiv="Content-Security-Policy";m.content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' blob: data: https://www.googleapis.com https://accounts.google.com https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com https://api.groq.com https://r.jina.ai https://*.workers.dev; media-src 'self' blob:; frame-src https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";document.head.appendChild(m)}catch(e){}}
 const SRV="Google Calendar";
 const TYPES={appel:["Appel","9","var(--appel)","var(--appel-i)"],tache:["Tâche","5","var(--tache)","var(--tache-i)"],rdv:["Rendez-vous","10","var(--rdv)","var(--rdv-i)"],autre:["Événement","","var(--autre)","var(--autre-i)"]};
 const REMS=[[0,"À l'heure"],[5,"5 min"],[10,"10 min"],[15,"15 min"],[30,"30 min"],[60,"1 h"],[1440,"La veille"]];
@@ -3611,6 +3611,47 @@ genMd=function(h,p){const md=_g68.apply(this,arguments);if(typeof md!=="string"|
     const names=Object.keys(by);if(names.length)add+="\n## Propos par intervenant\n\n"+names.map(n=>"**"+n+"**\n"+by[n].map(x=>"- "+x).join("\n")).join("\n\n")+"\n"}
   return add?md.replace(/\n*$/,"\n")+add:md};
 
+/* ---- v69 : passerelle serveur (clés gardées côté serveur, code d'accès par personne) ---- */
+const GW69={get(){try{const o=JSON.parse(store.get("consigne-gw")||"null");return o&&o.url&&o.code?o:null}catch(e){return null}},set(o){store.set("consigne-gw",JSON.stringify(o))},del(){try{localStorage.removeItem("consigne-gw")}catch(e){}}};
+const gwOk69=u=>/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.workers\.dev\/?$/i.test(String(u||"").trim());
+/* lien d'invitation : #gw=ADRESSE&code=CODE (effacé de l'adresse après lecture) */
+try{const m=/[#&]gw=([^&]+)&code=([^&]+)/.exec(location.hash||"");if(m&&!window.claude){const u=decodeURIComponent(m[1]).replace(/\/$/,""),c=decodeURIComponent(m[2]);
+  if(gwOk69(u)){GW69.set({url:u,code:c});history.replaceState(null,"",location.pathname+location.search);setTimeout(()=>{try{llmApply();toast("Passerelle enregistrée : l'IA est prête.")}catch(e){}},800)}}}catch(e){}
+const _lg69=LLM.get.bind(LLM);
+LLM.get=function(){const c=_lg69();if(c)return c;const g=GW69.get();return g?{prov:"gw",key:g.code,model:"",gw:g.url}:null};
+CP62.gw=100000;
+const _sh69=llmShim;
+llmShim=function(c){if(!c||c.prov!=="gw")return _sh69.apply(this,arguments);const g=GW69.get();
+  return{json:async(prompt,o)=>{const deep=!(o&&o.modelTier==="quick");let r;
+    try{r=await fetch(g.url.replace(/\/$/,"")+"/v1/llm",{method:"POST",headers:{"content-type":"application/json","x-access-code":g.code},body:JSON.stringify({prompt,tier:deep?"deep":"quick"})})}catch(e){throw e62("passerelle injoignable","net")}
+    let j={};try{j=await r.json()}catch(e){}
+    if(r.status===401)throw e62("code d'accès refusé","not_granted",401);
+    if(r.status===429)throw e62(j.error||"quota atteint","quota",429);
+    if(!r.ok)throw e62(j.error||"erreur "+r.status,"srv",r.status);
+    const v=rj62(j.text||"");if(!v)throw e62("réponse illisible","json");window.lastLLM={prov:"gw/"+(j.provider||""),model:j.model||"",fallback:false};return v}}};
+llmApply();
+/* réglage dans Paramètres */
+const _cr69=cfgRender;
+cfgRender=function(){const r=_cr69.apply(this,arguments);
+  try{const g=GW69.get(),h=document.createElement("div");h.id="gw69";
+    h.innerHTML='<h3>Passerelle (équipe ou clients)</h3><p class="mute" style="margin:2px 0 6px">Une passerelle garde les clés IA sur un serveur : chacun n\'a qu\'un code d\'accès. Guide : dossier « gateway » du dépôt.</p>'+
+      '<div class="cr col"><span>Adresse<small>https://…workers.dev</small></span><input id="gw-url" class="f" inputmode="url" placeholder="https://consigne-passerelle.compte.workers.dev" value="'+esc(g?g.url:"")+'"></div>'+
+      '<div class="cr col"><span>Code d\'accès</span><input id="gw-code" class="f" type="password" autocomplete="off" value="'+esc(g?g.code:"")+'"></div>'+
+      '<div class="cr"><button type="button" id="gw-save" class="chip">Tester et enregistrer</button><button type="button" id="gw-del" class="chip">Retirer</button></div><p class="mute" id="gw-st" style="margin:4px 0"></p>';
+    $("cfg-body").append(h)}catch(e){}
+  return r};
+$("cfg-body").addEventListener("click",async e=>{const i=e.target.id,st=$("gw-st");
+  if(i==="gw-del"){GW69.del();llmApply();toast("Passerelle retirée.");cfgRender();return}
+  if(i!=="gw-save")return;const u=$("gw-url").value.trim().replace(/\/$/,""),c=$("gw-code").value.trim();
+  if(!gwOk69(u)){st.textContent="Adresse refusée : elle doit être de la forme https://nom.compte.workers.dev";return}
+  if(!c){st.textContent="Saisissez le code d'accès.";return}
+  st.textContent="Test en cours…";
+  try{const r=await fetch(u+"/v1/ping",{method:"POST",headers:{"x-access-code":c}}),j=await r.json().catch(()=>({}));
+    if(r.status===401){st.textContent="Code d'accès refusé.";return}
+    if(!r.ok){st.textContent="Passerelle : "+(j.error||"erreur "+r.status);return}
+    GW69.set({url:u,code:c});llmApply();st.textContent="✔ Passerelle active"+(j.name?" pour "+j.name:"")+(j.daily?" ("+j.used+"/"+j.daily+" aujourd'hui)":"")+".";toast("Passerelle enregistrée.")}
+  catch(err){st.textContent="Passerelle injoignable : vérifiez l'adresse et votre connexion."}});
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
   recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);setTab(h.mode==="reunion"?"S":"A");naAuto(h);
@@ -3874,7 +3915,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="68";
+const VERSION="69";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;

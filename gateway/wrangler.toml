@@ -1,0 +1,7 @@
+name = "consigne-passerelle"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+# Optionnel : quotas par jour. Créez le KV puis décommentez :
+# [[kv_namespaces]]
+# binding = "QUOTA"
+# id = "VOTRE_ID_KV"
