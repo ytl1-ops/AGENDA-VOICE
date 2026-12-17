@@ -2742,6 +2742,44 @@ $("src-list").addEventListener("click",async e=>{const b=e.target.closest("[data
   catch(er){srcSt("Relecture impossible : "+((er&&er.message)||"erreur")+".",1)}});
 window.__dbg&&(window.__dbg.drv={drvPut,drvFlush,setMcp:m=>{mcp=m},fakeGoogle:()=>{tok={t:"FAKE",exp:Date.now()+36e5}},sqGet});
 
+/* ---- Écran maintenu allumé pendant tout enregistrement, avertissements si l'écran est verrouillé ---- */
+let wl=null,wlWant=false,wlHideAt=0,wlGap=null;
+(function(){const s=$("rstate");if(s&&!$("rwl"))s.insertAdjacentHTML("afterend",'<p class="mute rstate" id="rwl" role="status" aria-live="polite" hidden></p>')})();
+const recActive=()=>!!(listening||(audOn()&&mr.state==="recording"));
+function wlMsg(t,warn){const e=$("rwl");if(!e)return;e.hidden=!t;e.textContent=t||"";e.style.color=warn?"var(--bad,#b3261e)":""}
+async function wlAcquire(){
+  if(wl||document.hidden)return;
+  if(!navigator.wakeLock){wlMsg("Ce navigateur ne peut pas garder l'écran allumé : réglez la mise en veille de l'écran sur la durée maximale et ne verrouillez pas le téléphone.",true);return}
+  try{wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null});wlMsg("Écran maintenu allumé pendant l'enregistrement. Ne verrouillez pas le téléphone.")}
+  catch(e){wl=null;wlMsg("Le téléphone refuse de garder l'écran allumé (économie d'énergie ?). Ne le verrouillez pas : l'enregistrement s'interromprait.",true)}}
+function wlRelease(){if(wl){try{wl.release()}catch(e){}wl=null}}
+let wlGrace=0;
+function wlSync(){
+  if(document.hidden||Date.now()<wlGrace)return;
+  const a=recActive()||rPausedFlag();
+  /* en pause on garde l'écran allumé aussi : l'enregistrement reprend au toucher */
+  if(a&&!wlWant){wlWant=true;wlAcquire()}
+  else if(a&&wlWant&&!wl&&!document.hidden)wlAcquire();
+  else if(!a&&wlWant){wlWant=false;wlRelease();wlMsg("")}}
+setInterval(wlSync,1000);
+new MutationObserver(wlSync).observe($("rec"),{attributes:true,attributeFilter:["class","hidden"]});
+document.addEventListener("visibilitychange",()=>{
+  const a=recActive();
+  if(document.hidden){if(a||wlWant){wlHideAt=Date.now();wlGap=null}return}
+  /* retour au premier plan */
+  wlGrace=Date.now()+3500;
+  if(wlWant)wlAcquire();
+  if(wlHideAt){const d=Date.now()-wlHideAt;wlHideAt=0;
+    if(d>2000){const hm0=x=>new Date(x).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+      const t1=Date.now()-d;
+      if(audOn()){const st=mr.state;
+        wlMsg(st==="recording"?"L'écran s'est éteint de "+hm0(t1)+" à "+hm0(Date.now())+" ("+Math.round(d/1000)+" s). L'enregistrement audio continue, mais Android a pu en couper un passage : écoutez-le à la fin.":"L'enregistrement audio a été coupé quand l'écran s'est éteint. Ce qui a été enregistré est conservé.",true)}
+      else if(!recActive()&&wlWant&&!rPausedFlag()&&!$("rec").hidden){
+        wlMsg("La dictée s'est arrêtée quand l'écran s'est éteint ("+hm0(t1)+"). Je la relance.",true);
+        setTimeout(()=>{try{if(!listening&&!rPausedFlag()&&!$("rec").hidden){base=$("rtxt").value.trim();if(base)base+=" ";userStop=false;dict&&dict.start().catch(()=>{$("rstate").textContent="Dictée interrompue par le verrouillage. Touchez le micro pour reprendre."})}}catch(e){}},400)}}}
+});
+window.__dbg&&(window.__dbg.wl={wlSync,wlAcquire,wlRelease,get held(){return !!wl},get want(){return wlWant}});
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
   recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);setTab(h.mode==="reunion"?"S":"A");naAuto(h);
