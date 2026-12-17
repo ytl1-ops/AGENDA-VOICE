@@ -3192,18 +3192,18 @@ async function aiInfoRun(force){
   infoBusy=true;setAi("Analyse par l'IA en cours…");
   try{
     const mem=(typeof memGet==="function"&&memGet())?"Contexte de l'utilisateur : "+memGet()+"\n\n":"";
-    const p=mem+INFO_SPEC+"\n\nDate : "+fdate(h.t)+(h.dur?" · "+h.dur+" min":"")+(h.who?"\nParticipants : "+h.who:"")+(h.obj?"\nObjet : "+h.obj:"")+"\n\nTranscription :\n"+String(h.text||"").slice(0,30000);
+    const p=mem+INFO_SPEC+"\n\nDate : "+fdate(h.t)+(h.dur?" · "+h.dur+" min":"")+(h.who?"\nParticipants : "+h.who:"")+(h.obj?"\nObjet : "+h.obj:"")+"\n\nTranscription :\n"+String(h.text||"").slice(0,window.llmCap?llmCap():30000);
     const r=await sample.json(p,{modelTier:"standard"});
     const o=infoClean(r);if(!o)throw new Error("vide");
     const v=verify("# x\n\n"+infoText(o).split("\n").map(l=>"- "+l).join("\n"),h);
     if(v.total>=4&&v.bad.length/v.total>0.3)throw new Error("invention");
-    o.bad=[...new Set(v.bad)].slice(0,6);o.at=Date.now();
+    o.bad=[...new Set(v.bad)].slice(0,6);o.at=Date.now();o.by=window.lastLLM?window.lastLLM.prov+" · "+window.lastLLM.model:"";
     h.aiinfo=o;delete h.aiinfoKo;h.loc=true;if(h.docs&&h.ai){for(const k of Object.keys(h.ai))if(h.docs[k]!=null){delete h.docs[k];delete h.ai[k]}}h.aiko={};
     const A=AG.of(h);h.resume=A.resume;h.decisions=A.decisions;h.points=A.points;h.risques=A.risques;h.questions=A.questions;h.chrono=A.chrono;
     {const old=h.actions||[];h.actions=A.actions.map(a=>{const q=old.find(x=>x.summary===a.summary);return q?{...a,done:q.done,on:q.on}:{...a,on:!a.owner||a.owner==="Moi"}})}
     saveHist(h);try{for(const k in dcache)delete dcache[k]}catch(e){}
     if(curH===h){recItems=h.actions;try{renderItems()}catch(e){}if(!editing)renderDoc()}
-    setAi("Analysé par l'IA"+(o.qualite==="faible"?" : transcription de mauvaise qualité, vérifiez.":".")+(o.bad.length?" Contrôle : "+o.bad.length+" élément(s) à vérifier ("+o.bad.join(", ")+").":" Contrôle anti-invention : tout figure dans la transcription."))}
+    setAi("Analysé par l'IA"+(o.by?" ("+o.by+")":"")+(o.qualite==="faible"?" : transcription de mauvaise qualité, vérifiez.":".")+(o.bad.length?" Contrôle : "+o.bad.length+" élément(s) à vérifier ("+o.bad.join(", ")+").":" Contrôle anti-invention : tout figure dans la transcription."))}
   catch(e){h.aiinfoKo=1;setAi(e&&e.message==="invention"?"Analyse de l'IA refusée : trop d'éléments absents de la transcription. Agent local conservé.":"IA indisponible ("+((e&&e.message)||"erreur")+") : agent local conservé. Touchez « Rédiger avec l'IA » pour réessayer.")}
   finally{infoBusy=false;uiExtra()}}
 const _ar=aiRewrite;
@@ -3358,6 +3358,79 @@ const _ux2=uiExtra;uiExtra=function(){_ux2.apply(this,arguments);
   try{const h=curH;if(h&&!h.aiinfo&&$("aist")&&!/en cours|Analys|IA indisponible|refusée/.test($("aist").textContent)){const A=AG.of(h);
     $("aist").textContent=A._drop>0&&A._n>=6?"Agent local : "+A._drop+" phrase"+(A._drop>1?"s":"")+" sur "+A._n+" écartée"+(A._drop>1?"s":"")+" (hors sujet ou incomplète"+(A._drop>1?"s":"")+"). Une dictée bruyante se résume bien mieux avec l'IA (Menu, Paramètres, Clé IA).":"Agent local : extraits fidèles de votre enregistrement. L'IA (Menu, Paramètres) donne des synthèses plus riches."}}catch(e){}};
 window.__dbg&&(window.__dbg.v60b={relOK,structOK,locChiffres});
+
+/* ---- v62 : exploiter les clés API au mieux : meilleur modèle par tâche, repli entre modèles et fournisseurs, JSON fiable ---- */
+const K62="consigne-llm2";
+const k62=()=>{try{const o=JSON.parse(store.get(K62)||"{}");return o&&typeof o==="object"?o:{}}catch(e){return{}}};
+const M62={
+  gemini:{deep:["gemini-2.5-pro","gemini-2.5-flash","gemini-2.5-flash-lite"],quick:["gemini-2.5-flash","gemini-2.5-flash-lite"]},
+  anthropic:{deep:["claude-sonnet-5-5","claude-haiku-5-5"],quick:["claude-haiku-5-5","claude-sonnet-5-5"]},
+  openai:{deep:["gpt-4.1","gpt-4o","gpt-4o-mini"],quick:["gpt-4o-mini","gpt-4.1-mini"]},
+  groq:{deep:["openai/gpt-oss-120b","openai/gpt-oss-20b","qwen/qwen3.8-27b"],quick:["openai/gpt-oss-20b","openai/gpt-oss-120b"]}};
+const CP62={gemini:150000,anthropic:120000,openai:90000,groq:18000};
+window.llmCap=()=>{const c=window.claude?null:LLM.get();return c?(CP62[c.prov]||30000):30000};
+window.lastLLM=null;
+const slp62=ms=>new Promise(r=>setTimeout(r,ms));
+function rj62(t){t=String(t||"").replace(/```(?:json)?/gi,"");const a=t.indexOf("{");if(a<0)return null;let s=t.slice(a);const b=s.lastIndexOf("}");if(b>0)s=s.slice(0,b+1);
+  const tries=[s,s.replace(/,\s*([}\]])/g,"$1"),s.replace(/,\s*([}\]])/g,"$1").replace(/[\u0000-\u001f]+/g," ")];
+  for(const x of tries){try{return JSON.parse(x)}catch(e){}}
+  /* JSON tronqué : on ferme ce qui est ouvert */
+  let u=t.slice(a),st=[],ins=false,esc=false,out="";for(const ch of u){out+=ch;if(esc){esc=false;continue}if(ch==="\\"){esc=true;continue}if(ch==='"'){ins=!ins;continue}if(ins)continue;if(ch==="{"||ch==="[")st.push(ch);else if(ch==="}"||ch==="]")st.pop()}
+  if(ins)out+='"';out=out.replace(/,\s*$/,"").replace(/,\s*"[^"]*"\s*:\s*$/,"");while(st.length)out+=st.pop()==="{"?"}":"]";
+  try{return JSON.parse(out.replace(/,\s*([}\]])/g,"$1"))}catch(e){return null}}
+const e62=(m,code,status,body)=>{const e=new Error(m);if(code)e.code=code;if(status)e.status=status;if(body)e.body=body;return e};
+async function co62(prov,key,model,prompt,o){
+  const deep=!(o&&o.modelTier==="quick"),temp=deep?0.2:0,ac=new AbortController(),to=setTimeout(()=>ac.abort(),deep?150000:60000);let r;
+  try{
+    if(prov==="anthropic")r=await fetch(LLMDEF.anthropic.url,{signal:ac.signal,method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model,max_tokens:deep?8192:2048,temperature:temp,system:"Tu réponds uniquement par un objet JSON valide, sans texte avant ni après.",messages:[{role:"user",content:prompt},{role:"assistant",content:"{"}]})});
+    else if(prov==="gemini"){const gc={temperature:temp,maxOutputTokens:deep?16384:4096,responseMimeType:"application/json"};
+      if(/2\.5-(?:flash|pro)/.test(model)&&!/lite/.test(model))gc.thinkingConfig={thinkingBudget:/pro/.test(model)?-1:(deep?2048:0)};
+      r=await fetch(LLMDEF.gemini.base+encodeURIComponent(model)+":generateContent",{signal:ac.signal,method:"POST",headers:{"content-type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:gc})});
+      if(r.status===400){const tx=await r.clone().text();if(/thinking/i.test(tx)){delete gc.thinkingConfig;r=await fetch(LLMDEF.gemini.base+encodeURIComponent(model)+":generateContent",{signal:ac.signal,method:"POST",headers:{"content-type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:gc})})}}}
+    else{const G=prov==="groq",body={model,temperature:temp,response_format:{type:"json_object"},max_tokens:deep?8192:2048,messages:[{role:"system",content:"Tu réponds uniquement par un objet JSON valide."},{role:"user",content:prompt}]};if(G)body.reasoning_effort=deep?"medium":"low";
+      const url=G?LLMDEF.groq.url:LLMDEF.openai.url,hd={"content-type":"application/json",authorization:"Bearer "+key};
+      r=await fetch(url,{signal:ac.signal,method:"POST",headers:hd,body:JSON.stringify(body)});
+      if(r.status===400){const tx=await r.clone().text();if(/max_tokens|max_completion_tokens/i.test(tx)){delete body.max_tokens;body.max_completion_tokens=deep?8192:2048;r=await fetch(url,{signal:ac.signal,method:"POST",headers:hd,body:JSON.stringify(body)})}
+        else if(/reasoning_effort|temperature/i.test(tx)){delete body.reasoning_effort;if(/temperature/i.test(tx))delete body.temperature;r=await fetch(url,{signal:ac.signal,method:"POST",headers:hd,body:JSON.stringify(body)})}}}
+  }catch(e){clearTimeout(to);throw e62(e&&e.name==="AbortError"?"délai dépassé":"réseau","net")}
+  clearTimeout(to);
+  if(r.status===429){const ra=+r.headers.get("retry-after")||0;const e=e62("quota atteint","quota",429);e.wait=Math.min(20,ra);throw e}
+  if(r.status===401||r.status===403)throw e62("clé refusée","not_granted",r.status);
+  if(!r.ok){let bd="";try{bd=await r.text()}catch(e){}throw e62("erreur "+r.status,/model|not found|unsupported|does not exist|invalid/i.test(bd)&&r.status<500?"model":"srv",r.status,bd)}
+  const j=await r.json();
+  let t=prov==="anthropic"?"{"+((j.content&&j.content[0]&&j.content[0].text)||""):prov==="gemini"?((j.candidates&&j.candidates[0]&&j.candidates[0].content&&(j.candidates[0].content.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join(""))||""):((j.choices&&j.choices[0]&&j.choices[0].message.content)||"");
+  const v=rj62(t);if(!v)throw e62("réponse illisible","json");return v}
+function llmShim2(c){
+  const chain=()=>{const L=[{prov:c.prov,key:c.key,model:c.model}],k=k62();for(const p of["gemini","anthropic","openai","groq"])if(p!==c.prov&&k[p])L.push({prov:p,key:k[p]});return L};
+  return{json:async(prompt,o)=>{
+    const deep=!(o&&o.modelTier==="quick"),errs=[],CH=chain();let allRefused=true;
+    for(const P of CH){
+      const base=M62[P.prov][deep?"deep":"quick"],custom=P.model&&!M62[P.prov].deep.includes(P.model)&&!M62[P.prov].quick.includes(P.model)&&P.model!==LLMDEF[P.prov].model,ms=[...new Set([custom?P.model:"",...base,P.model].filter(Boolean))];
+      /* un modèle choisi à la main passe en premier seulement pour les tâches « standard » */
+      const list=ms;
+      let refused=false;
+      for(const m of list){
+        for(let k=0;k<2;k++){
+          try{const pr=P.prov==="groq"&&prompt.length>CP62.groq+4000?prompt.slice(0,CP62.groq+4000):prompt;const v=await co62(P.prov,P.key,m,pr,o);window.lastLLM={prov:P.prov,model:m,fallback:P!==CH[0]};return v}
+          catch(e){errs.push(P.prov+"/"+m+": "+e.message);
+            if(e.code==="not_granted"){if(m===list[list.length-1])refused=true;break}
+            if(e.code==="quota"&&k===0&&e.wait&&e.wait<=20){await slp62(e.wait*1000);continue}
+            if(e.code==="json"&&k===0)continue;
+            break}}
+        if(refused)break}
+      if(!refused)allRefused=false}
+    const e=e62(allRefused?"clé refusée":"IA indisponible ("+errs.slice(-2).join(" ; ")+")",allRefused?"not_granted":"");throw e}}}
+llmShim=llmShim2;llmApply();
+window.__dbg&&(window.__dbg.v62={repairJson:rj62,json:(p,o)=>sample.json(p,o)});
+/* clés de secours dans Paramètres */
+const cfgR2=cfgRender;
+cfgRender=function(){cfgR2();const k=k62(),c=LLM.get(),L=[["gemini","Gemini (Google)"],["anthropic","Claude (Anthropic)"],["openai","OpenAI"],["groq","Groq"]].filter(x=>!c||x[0]!==c.prov);
+  const html='<h3>Clés de secours (optionnel)</h3><p class="mute" style="margin:0 0 6px">Si votre clé principale atteint son quota ou tombe en panne, l\'appli essaie ces clés, dans l\'ordre. Elles restent sur ce téléphone.</p>'+
+    L.map(x=>'<div class="cr col"><span>'+x[1]+'</span><input class="f" type="password" autocomplete="off" spellcheck="false" id="k2-'+x[0]+'" placeholder="'+(k[x[0]]?"clé enregistrée ("+k[x[0]].length+" caractères)":"coller la clé")+'"></div>').join("")+
+    '<div class="cr"><span>Moteur<small id="k2-st">Meilleur modèle par tâche : analyses profondes puis tâches rapides, essai automatique du modèle suivant puis du fournisseur suivant.</small></span><button type="button" class="btn g" id="k2-save">Enregistrer</button></div>';
+  const ins=$("cfg-body").querySelector("h3:nth-of-type(3)");$("cfg-body").insertAdjacentHTML("beforeend",html)};
+$("cfg-body").addEventListener("click",e=>{if(e.target.id!=="k2-save")return;const k=k62();for(const p of["gemini","anthropic","openai","groq"]){const i=$("k2-"+p);if(i&&i.value.trim())k[p]=i.value.trim().replace(/\s+/g,"");}
+  store.set(K62,JSON.stringify(k));llmApply();toast("Clés de secours enregistrées.");cfgRender()});
 
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
