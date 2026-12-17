@@ -2919,6 +2919,55 @@ async function srcLink2(){
 $("src-link").onclick=srcLink2;$("src-url").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();srcLink2()}};
 window.__dbg&&(window.__dbg.v56={stopMr:()=>mr&&mr.stop(),isAud:()=>audOn(),jrnFlush,jrnRecover,ytId2,srcLink2,kaSync,draftSave});
 
+/* ---- Réglage guidé « enregistrer écran verrouillé » + test réel ---- */
+let pwaEv=null,lt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();pwaEv=e;lkRender()});
+window.addEventListener("appinstalled",()=>{pwaEv=null;store.set("consigne-installed","1");lkRender()});
+const isStandalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
+const mchSize=()=>mch.reduce((a,b)=>a+b.size,0);
+(function(){
+  const h='<section class="sheet" id="lk" hidden role="dialog" aria-modal="true" aria-labelledby="lkt" style="z-index:36"><h2 id="lkt">Enregistrer écran verrouillé</h2>'+
+  '<p class="mute">Un site web n\'est pas une appli Android : pour que l\'enregistrement survive au verrouillage, il faut trois réglages. Faites-les une fois, puis vérifiez avec le test.</p>'+
+  '<div id="lk-steps"></div>'+
+  '<div style="margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px"><b>Test de 20 secondes</b><p class="mute" style="margin:4px 0">Touchez « Lancer le test », verrouillez le téléphone avec le bouton latéral, attendez 20 secondes, déverrouillez. Je dis si l\'audio a continué.</p><button type="button" class="btn p" id="lk-test">Lancer le test</button> <button type="button" class="btn g" id="lk-stop" hidden>Arrêter le test</button><p id="lk-res" role="status" aria-live="polite" style="margin:8px 0 0"></p></div>'+
+  '<button type="button" class="btn g" id="lk-close">Fermer</button></section>';
+  document.body.insertAdjacentHTML("beforeend",h+'<style>#lk-steps .nai{flex-wrap:wrap;gap:6px;align-items:flex-start}#lk-steps .nai>span{flex:1 1 100%;min-width:0}#lk-steps .nai .btn{margin-left:auto}#lk{overflow-y:auto;max-height:92vh}</style>');
+  const b=$("mdiag-open");if(b)b.insertAdjacentHTML("afterend",'<button type="button" class="btn g" id="lk-open" style="margin:4px auto 0">Enregistrer écran verrouillé : régler et tester</button>')})();
+function lkRender(){
+  const ok=isStandalone()||store.get("consigne-installed")==="1";
+  const chk=(v)=>v?"✔ ":"○ ";
+  $("lk-steps").innerHTML=
+   '<div class="nai"><span><b>'+chk(ok)+'1. Installer Consigne sur l\'écran d\'accueil</b><small>Une appli installée est moins souvent fermée par Android qu\'un onglet.</small></span>'+(ok?'':'<button type="button" class="btn g" id="lk-inst">'+(pwaEv?"Installer":"Comment faire")+'</button>')+'</div>'+
+   '<div class="nai"><span><b>○ 2. Batterie : « Sans restriction »</b><small>Réglages › Applications › '+(ok?"Consigne":"Chrome")+' › Batterie › Sans restriction. Samsung : Réglages › Batterie › Limites d\'utilisation en arrière-plan › Applications jamais en veille › ajouter '+(ok?"Consigne":"Chrome")+'.</small></span><button type="button" class="btn g" id="lk-bat">Ouvrir</button></div>'+
+   '<div class="nai"><span><b>○ 3. Micro : toujours autorisé</b><small>Chrome › ⋮ › Paramètres › Paramètres des sites › Micro › autoriser ytl1-ops.github.io. Notification : autorisez aussi, elle porte les boutons Pause et Stop sur l\'écran verrouillé.</small></span></div>'+
+   '<p class="mute">Ensuite, utilisez « Enregistrer l\'audio » (pas la dictée) : la dictée Chrome s\'arrête toujours au verrouillage, l\'audio non.</p>'}
+function lkOpen(){lkRender();$("lk").hidden=false}
+$("lk-open").onclick=lkOpen;$("lk-close").onclick=()=>{$("lk").hidden=true;lkStop()};
+$("lk-steps").onclick=async e=>{
+  if(e.target.id==="lk-inst"){if(pwaEv){pwaEv.prompt();try{await pwaEv.userChoice}catch(x){}pwaEv=null;lkRender()}else toast("Chrome › ⋮ › Ajouter à l'écran d'accueil › Installer.")}
+  if(e.target.id==="lk-bat"){
+    let hid=false;const onh=()=>{if(document.hidden)hid=true};document.addEventListener("visibilitychange",onh);
+    if(ANDR)location.href="intent:#Intent;action=android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS;end";
+    setTimeout(()=>{document.removeEventListener("visibilitychange",onh);if(!hid)toast("Je ne peux pas ouvrir ce réglage depuis le navigateur : suivez le chemin écrit ci-dessus.")},1800)}};
+function lkStop(){if(lt){lt=null;if(audOn())audStop()}$("lk-test").hidden=false;$("lk-stop").hidden=true}
+$("lk-stop").onclick=()=>{lkStop();$("lk-res").textContent="Test arrêté."};
+$("lk-test").onclick=async()=>{
+  $("lk-res").textContent="Démarrage de l'enregistrement de test…";lt={st:Date.now(),hideAt:0,b0:0,rate:0};
+  if(!audOn())await audStart();
+  if(!audOn()){$("lk-res").textContent="L'enregistrement n'a pas démarré (micro refusé ?). Autorisez le micro puis recommencez.";lt=null;return}
+  $("lk-test").hidden=true;$("lk-stop").hidden=false;$("lk-res").textContent="Enregistrement en cours. Verrouillez maintenant le téléphone pendant 20 secondes, puis déverrouillez."};
+document.addEventListener("visibilitychange",()=>{if(!lt)return;
+  if(document.hidden){lt.hideAt=Date.now();lt.b0=mchSize();const s=(lt.hideAt-lt.st)/1000;lt.rate=s>0?lt.b0/s:0;return}
+  if(!lt.hideAt)return;const d=(Date.now()-lt.hideAt)/1000;
+  setTimeout(()=>{if(!lt)return;
+    if(d<8){$("lk-res").textContent="Verrouillage trop court ("+Math.round(d)+" s). Recommencez avec 20 secondes.";lt.hideAt=0;return}
+    const grown=mchSize()-lt.b0,exp=lt.rate*d,ratio=exp>0?grown/exp:0,alive=audOn()&&mr.state==="recording";
+    const r=alive&&ratio>=0.6;
+    $("lk-res").textContent=r?"✔ Réussi : l'audio a continué pendant "+Math.round(d)+" s d'écran verrouillé ("+Math.round(ratio*100)+" % attendu). Cet appareil convient.":"✘ Échec : l'audio a été coupé ou ralenti pendant le verrouillage ("+Math.round(Math.max(0,ratio)*100)+" % de l'audio attendu). Refaites les réglages 1 et 2, ou gardez l'écran allumé pendant l'enregistrement.";
+    store.set("consigne-lktest",JSON.stringify({at:Date.now(),ok:r,d:Math.round(d)}));
+    lkStop()},1500)});
+window.__dbg&&(window.__dbg.v57={lkOpen});
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
   recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);setTab(h.mode==="reunion"?"S":"A");naAuto(h);
