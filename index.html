@@ -3124,6 +3124,46 @@ cfgRender=function(){cfgRender0();const a=accGet();
 $("cfg-body").addEventListener("click",e=>{if(e.target.id==="c-acc")accOpen();if(e.target.id==="c-accno"){store.set(ACCK,"");cfgRender();toast("Accord retiré.")}});
 window.__dbg&&(window.__dbg.v58b={accOpen,accGet});
 
+/* ---- v59 : une alarme doit sonner. Choix Horloge du téléphone / Agenda, alarmes manquées signalées ---- */
+const RGK="consigne-ringpref";let rgA=null;
+document.body.insertAdjacentHTML("beforeend",'<section class="sheet" id="rg" hidden role="dialog" aria-modal="true" aria-labelledby="rgt" style="z-index:38"><h2 id="rgt">Comment faire sonner cette alarme ?</h2><p id="rg-w" style="font-weight:600"></p>'+
+ '<p class="mute">Cette appli est un site web : <b>fermée ou téléphone verrouillé, elle ne peut pas sonner toute seule</b>. Choisissez ce qui sonnera vraiment :</p>'+
+ '<div class="nai" style="flex-wrap:wrap"><span><b>Horloge du téléphone</b> (recommandé)<small>Vraie sonnerie d\'alarme, écran verrouillé et sans Internet. Une touche « OK » à valider dans l\'Horloge. Pour les 24 prochaines heures.</small></span><button type="button" class="btn p" id="rg-clock">Régler dans l\'Horloge</button></div>'+
+ '<div class="nai" style="flex-wrap:wrap"><span><b>Google Agenda</b><small>Notification avec son (pas une sonnerie d\'horloge), pour toute date. Vous validez la fiche.</small></span><button type="button" class="btn g" id="rg-ag">Inscrire dans Agenda</button></div>'+
+ '<label class="mute" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="rg-always" style="width:22px;height:22px"> Toujours faire ce choix, ne plus demander</label>'+
+ '<button type="button" class="btn g" id="rg-no">Seulement dans l\'appli (sonne si elle est ouverte)</button></section>');
+const rgPref=()=>store.get(RGK)||"ask";
+const _toAg=toAgenda;
+toAgenda=function(a){
+  if(!a||window.claude||!ANDR||!(a.at>Date.now()))return _toAg.apply(this,arguments);
+  const p=rgPref(),within=a.at-Date.now()<=24*36e5;
+  if(p==="agenda"||(p==="clock"&&!within))return _toAg.call(this,a);
+  if(p==="clock"){a.clock=1;saveNA();return clockAlarm(a)}
+  if(p==="none")return;
+  rgA=a;$("rg-w").textContent="⏰ "+naWhen(a.at)+" · "+a.title;$("rg-clock").disabled=!within;$("rg-clock").textContent=within?"Régler dans l'Horloge":"Plus de 24 h : Agenda";
+  $("rg-always").checked=false;closeAll();open("rg")};
+const rgClose=()=>{$("rg").hidden=true;$("scrim").hidden=true};
+$("rg-clock").onclick=()=>{const a=rgA;if(!a)return;if($("rg-always").checked)store.set(RGK,"clock");a.clock=1;saveNA();rgClose();clockAlarm(a);renderAls&&renderAls()};
+$("rg-ag").onclick=()=>{const a=rgA;if(!a)return;if($("rg-always").checked)store.set(RGK,"agenda");rgClose();_toAg(a)};
+$("rg-no").onclick=()=>{if($("rg-always").checked)store.set(RGK,"none");rgClose();toast("Alarme gardée dans l'appli seulement : elle ne sonnera que si l'appli est ouverte.")};
+/* alarmes manquées : appli fermée à l'heure dite */
+function missedScan(){const now=Date.now();let n=0;
+  for(const a of NA){if(a.fired||a.off||a.ag||a.clock||a.t&&0)continue;if(now-a.at>120000&&now-a.at<48*36e5){a.missed=1;n++}}
+  if(n)saveNA()}
+missedScan();/* avant le premier naTick (1,8 s), qui marque les alarmes passées comme sonnées */
+setInterval(missedScan,5000);
+function showMissed(){const M=NA.filter(a=>a.missed&&!a.mack&&!a.ag&&!a.clock);let el=$("rgm");
+  if(!el){const h=$("allist");if(!h)return;h.insertAdjacentHTML("beforebegin",'<div id="rgm" hidden style="padding:10px;border:1px solid var(--danger,#b3261e);border-radius:10px;margin-bottom:8px"></div>');el=$("rgm")}
+  el.hidden=!M.length;if(!M.length)return;
+  el.innerHTML="<b>"+M.length+" alarme"+(M.length>1?"s":"")+" manquée"+(M.length>1?"s":"")+"</b><p class=\"mute\" style=\"margin:2px 0 6px\">"+M.map(a=>esc(naWhen(a.at)+" "+a.title)).join(" · ")+"<br>Elle"+(M.length>1?"s":"")+" n'a pas sonné : l'appli était fermée ou le téléphone verrouillé. Pour que cela sonne, utilisez l'Horloge du téléphone.</p><button type=\"button\" class=\"btn g\" id=\"rgm-ok\">Compris</button>";
+  $("rgm-ok").onclick=()=>{for(const a of M)a.mack=1;saveNA();showMissed()}}
+const _rg0=renderAls;renderAls=function(){_rg0.apply(this,arguments);showMissed()};
+setTimeout(()=>{showMissed();const M=NA.filter(a=>a.missed&&!a.mack);if(M.length)toast(M.length+" alarme"+(M.length>1?"s":"")+" manquée"+(M.length>1?"s":"")+" : voir l'écran Alarmes.")},2500);
+/* réglage dans Paramètres */
+const cfgR1=cfgRender;cfgRender=function(){cfgR1();const p=rgPref();
+  $("cfg-body").insertAdjacentHTML("afterbegin",'<h3>Sonnerie des alarmes</h3><div class="cr"><span>À la création d\'une alarme<small>Horloge = vraie sonnerie verrouillé ; Agenda = notification</small></span><select id="c-rg" class="f"><option value="ask">Me demander</option><option value="clock">Horloge du téléphone</option><option value="agenda">Google Agenda</option><option value="none">Appli seulement</option></select></div>');$("c-rg").value=p;$("c-rg").onchange=()=>{store.set(RGK,$("c-rg").value);toast("Réglage enregistré.")}};
+window.__dbg&&(window.__dbg.v59={missedScan,showMissed,rgPref});
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
   recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);setTab(h.mode==="reunion"?"S":"A");naAuto(h);
