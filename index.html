@@ -336,7 +336,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
   <button class="ico" id="next" aria-label="Période suivante"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
   <button class="ico" id="tdy" aria-label="Revenir à aujourd'hui"><span class="today" id="tdyn">1</span></button>
 </header>
-<div class="qk" id="qk" role="toolbar" aria-label="Raccourcis"><button type="button" id="qk-reu"><svg viewBox="0 0 24 24"><path d="M17 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM21 20v-2a4 4 0 0 0-3-3.9"/></svg>Réunion</button><button type="button" id="qk-alm"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Alarme vocale</button><button type="button" id="qk-ecr"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>Écrire</button><button type="button" id="qk-last"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 13h7M9 17h5"/></svg>Dernière synthèse</button><button type="button" id="qk-suivi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9"/></svg>Suivi<i class="bdg" id="suivi-n" hidden></i></button><button type="button" id="qk-reg"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v5M12 16v.5"/></svg>Registre</button><button type="button" id="qk-ics"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>Exporter .ics</button></div>
+<div class="qk" id="qk" role="toolbar" aria-label="Raccourcis"><button type="button" id="qk-reu"><svg viewBox="0 0 24 24"><path d="M17 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM21 20v-2a4 4 0 0 0-3-3.9"/></svg>Réunion</button><button type="button" id="qk-alm"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Alarme vocale</button><button type="button" id="qk-ecr"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>Écrire</button><button type="button" id="qk-last"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 13h7M9 17h5"/></svg>Dernière synthèse</button><button type="button" id="qk-suivi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9"/></svg>Suivi<i class="bdg" id="suivi-n" hidden></i></button><button type="button" id="qk-src"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Sources</button><button type="button" id="qk-reg"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v5M12 16v.5"/></svg>Registre</button><button type="button" id="qk-ics"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>Exporter .ics</button></div>
 <main id="main" tabindex="-1"></main>
 
 <div class="dock">
@@ -410,7 +410,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
   <button class="big" id="rbtn" aria-label="Démarrer l'enregistrement"><svg class="mc2" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><svg class="sq" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg></button>
   <div id="rctl" hidden style="display:flex;gap:8px;justify-content:center;margin:8px 0"><button type="button" class="btn g" id="rpause" aria-pressed="false" style="flex:1;max-width:110px">Pause</button><button type="button" class="btn g" id="rmk" style="flex:1;max-width:130px">Repère</button><button type="button" class="btn p" id="rfin" style="flex:1;max-width:110px">Fin</button></div><p class="mute rstate" id="rstate">Touchez pour enregistrer</p><div id="rlang-w" style="margin:6px 0"><label class="mute" for="rlang" style="display:block;margin-bottom:2px">Langue parlée</label><select id="rlang" style="width:100%"></select><label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="rcorr"> Corriger les erreurs de transcription (IA)</label><label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:4px" id="rprec-w"><input type="checkbox" id="rprec"> Dictée précise : enregistrer puis transcrire avec votre clé IA (accents, noms)</label></div><div style="margin-top:8px"><label class="mute" for="rout" style="display:block;margin-bottom:2px">Langue du rendu</label><select id="rout" style="width:100%"></select></div><details id="orig" hidden style="margin:6px 0"><summary class="mute">Texte original (anglais)</summary><p id="orig-t" class="mute" style="margin:4px 0;white-space:pre-wrap"></p></details><button type="button" class="btn g" id="mdiag-open" style="margin:4px auto 0">Le micro ne marche pas ? Tester</button><div id="aud" style="margin-top:10px"><button type="button" class="btn p" id="aud-rec" style="width:100%">Enregistrer l'audio (sans Internet)</button><div id="aud-list"></div></div>
   <label for="rtxt">Transcription</label>
-  <textarea class="f" id="rtxt" style="min-height:110px" placeholder="La transcription s'affiche ici. Vous pouvez aussi écrire ou coller un texte, ou utiliser le micro du clavier."></textarea><details style="margin:6px 0"><summary class="mute">Rechercher et remplacer</summary><div style="display:flex;gap:6px;margin-top:6px"><input class="f" id="fr-a" placeholder="Mot ou nom entendu" aria-label="Mot ou nom entendu" style="flex:1"><input class="f" id="fr-b" placeholder="Remplacer par" aria-label="Remplacer par" style="flex:1"></div><label class="mute" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="fr-keep" checked> Retenir pour les prochaines dictées</label><button type="button" class="btn g" id="fr-go">Remplacer partout</button></details>
+  <textarea class="f" id="rtxt" style="min-height:110px" placeholder="La transcription s'affiche ici. Vous pouvez aussi écrire ou coller un texte, ou utiliser le micro du clavier."></textarea><button type="button" class="btn g" id="src-open" style="width:100%;margin:6px 0">Ajouter une source (lien, PDF, image, vidéo…)</button><details style="margin:6px 0"><summary class="mute">Rechercher et remplacer</summary><div style="display:flex;gap:6px;margin-top:6px"><input class="f" id="fr-a" placeholder="Mot ou nom entendu" aria-label="Mot ou nom entendu" style="flex:1"><input class="f" id="fr-b" placeholder="Remplacer par" aria-label="Remplacer par" style="flex:1"></div><label class="mute" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="fr-keep" checked> Retenir pour les prochaines dictées</label><button type="button" class="btn g" id="fr-go">Remplacer partout</button></details>
   <div class="acts"><button class="btn g" id="rclose">Fermer</button><button class="btn p" id="ranal">Extraire les actions</button></div>
   <div id="rres" hidden>
     <div class="tabs" id="tabs" role="tablist"><button type="button" role="tab" data-t="A" aria-selected="true">Actions</button><button type="button" role="tab" data-t="S" aria-selected="false">Synthèse</button><button type="button" role="tab" data-t="T" aria-selected="false">Transcription</button></div>
@@ -575,7 +575,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
   <p class="mute" style="margin:6px 2px"><b>Sonnerie :</b> les alarmes vocales s'inscrivent dans Google Agenda, qui sonne et notifie même téléphone verrouillé (rappel à l'heure et 10 min avant). Touchez « Inscrire dans Agenda » pour une alarme déjà créée. Le son de l'appli ne sert que de secours quand Consigne est ouverte.</p><button class="btn g" id="al-test" type="button">Tester le son et la vibration</button>
   <div class="acts stick"><button class="btn g" id="al-close">Fermer</button></div>
 </section>
-<section class="sheet" id="mdiag" hidden role="dialog" aria-modal="true" aria-labelledby="mdt" style="z-index:34"><h2 id="mdt">Test du micro</h2><p class="mute" style="margin:0">Ce test vérifie le navigateur, l'accès au micro et la dictée, puis dit quoi faire.</p><pre id="md-out" style="white-space:pre-wrap;font:inherit;font-size:14px;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:6px;min-height:90px">Touchez « Lancer le test ».</pre><div style="display:grid;gap:8px"><button class="btn p" id="md-run" type="button">Lancer le test</button><button class="btn g" id="md-chrome" type="button" hidden>Ouvrir dans Chrome</button><button class="btn g" id="md-close" type="button">Fermer</button></div></section><section class="sheet" id="reg" hidden role="dialog" aria-modal="true" aria-labelledby="rgt" style="z-index:33"><h2 id="rgt">Registre sûreté</h2><p class="mute" style="margin:0">Les incidents repérés dans vos notes (15 dernières). Catégorie et niveau sont des estimations à corriger.</p><div id="reg-b"></div><div class="acts stick"><button class="btn p" id="reg-csv">Exporter CSV</button><button class="btn g" id="reg-print">Imprimer</button><button class="btn g" id="reg-close">Fermer</button></div></section><section class="sheet" id="suivi" hidden role="dialog" aria-modal="true" aria-labelledby="svt" style="z-index:33"><h2 id="svt">Suivi des actions</h2><p class="mute" style="margin:0">Les actions repérées dans vos notes dictées, tant qu'elles ne sont pas faites. Les 15 dernières notes sont suivies.</p><div id="suivi-l"></div><div class="acts stick"><button class="btn g" id="suivi-close">Fermer</button></div></section><div class="alarm" id="alarm" hidden role="alertdialog" aria-labelledby="alt">
+<section class="sheet" id="mdiag" hidden role="dialog" aria-modal="true" aria-labelledby="mdt" style="z-index:34"><h2 id="mdt">Test du micro</h2><p class="mute" style="margin:0">Ce test vérifie le navigateur, l'accès au micro et la dictée, puis dit quoi faire.</p><pre id="md-out" style="white-space:pre-wrap;font:inherit;font-size:14px;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:6px;min-height:90px">Touchez « Lancer le test ».</pre><div style="display:grid;gap:8px"><button class="btn p" id="md-run" type="button">Lancer le test</button><button class="btn g" id="md-chrome" type="button" hidden>Ouvrir dans Chrome</button><button class="btn g" id="md-close" type="button">Fermer</button></div></section><section class="sheet" id="src" hidden role="dialog" aria-modal="true" aria-labelledby="srt" style="z-index:34"><h2 id="srt">Ajouter une source</h2><p class="mute" style="margin:0">Le texte lu est ajouté à la transcription : il nourrit le résumé, les actions et tous les rendus. Les sources sont citées dans le document.</p><label for="src-url" style="display:block;margin-top:10px">Lien web ou YouTube</label><div style="display:flex;gap:6px"><input class="f" id="src-url" type="url" inputmode="url" placeholder="https://…" style="flex:1"><button type="button" class="btn p" id="src-link">Lire</button></div><label class="mute" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="src-jina"> Sans clé IA : lire la page avec le service r.jina.ai (l'adresse du lien lui est envoyée)</label><label style="display:block;margin-top:10px">Fichier</label><button type="button" class="btn g" id="src-pick" style="width:100%">Choisir un fichier</button><p class="mute" style="margin:2px 0">PDF, Word (.docx), PowerPoint (.pptx), texte, image, audio, vidéo (jusqu'à 14 Mo pour la lecture par IA).</p><input type="file" id="src-file" multiple hidden accept=".pdf,.docx,.pptx,.txt,.md,.csv,.json,.html,.srt,.vtt,image/*,audio/*,video/*"><label for="src-txt" style="display:block;margin-top:10px">Ou coller du texte</label><textarea class="f" id="src-txt" style="min-height:80px" placeholder="Texte d'une page, transcription YouTube, extrait de document…"></textarea><button type="button" class="btn g" id="src-paste" style="margin-top:6px">Ajouter ce texte</button><p id="src-st" class="mute" role="status" style="margin:8px 0"></p><div id="src-list"></div><div class="acts stick"><button class="btn p" id="src-close">Terminé</button></div></section><section class="sheet" id="reg" hidden role="dialog" aria-modal="true" aria-labelledby="rgt" style="z-index:33"><h2 id="rgt">Registre sûreté</h2><p class="mute" style="margin:0">Les incidents repérés dans vos notes (15 dernières). Catégorie et niveau sont des estimations à corriger.</p><div id="reg-b"></div><div class="acts stick"><button class="btn p" id="reg-csv">Exporter CSV</button><button class="btn g" id="reg-print">Imprimer</button><button class="btn g" id="reg-close">Fermer</button></div></section><section class="sheet" id="suivi" hidden role="dialog" aria-modal="true" aria-labelledby="svt" style="z-index:33"><h2 id="svt">Suivi des actions</h2><p class="mute" style="margin:0">Les actions repérées dans vos notes dictées, tant qu'elles ne sont pas faites. Les 15 dernières notes sont suivies.</p><div id="suivi-l"></div><div class="acts stick"><button class="btn g" id="suivi-close">Fermer</button></div></section><div class="alarm" id="alarm" hidden role="alertdialog" aria-labelledby="alt">
   <span class="k" id="alk"></span><h3 id="alt"></h3><p class="mute" id="alw" style="margin:0"></p>
   <div class="acts"><button class="btn g" id="snz">Dans 5 min</button><button class="btn p" id="aok">J'ai vu</button></div>
 </div>
@@ -620,7 +620,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
 <script>
 {
 const $=id=>document.getElementById(id);
-if(!window.claude){try{const m=document.createElement("meta");m.httpEquiv="Content-Security-Policy";m.content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' blob: data: https://www.googleapis.com https://accounts.google.com https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com https://api.groq.com; media-src 'self' blob:; frame-src https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";document.head.appendChild(m)}catch(e){}}
+if(!window.claude){try{const m=document.createElement("meta");m.httpEquiv="Content-Security-Policy";m.content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' blob: data: https://www.googleapis.com https://accounts.google.com https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com https://api.groq.com https://r.jina.ai; media-src 'self' blob:; frame-src https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";document.head.appendChild(m)}catch(e){}}
 const SRV="Google Calendar";
 const TYPES={appel:["Appel","9","var(--appel)","var(--appel-i)"],tache:["Tâche","5","var(--tache)","var(--tache-i)"],rdv:["Rendez-vous","10","var(--rdv)","var(--rdv-i)"],autre:["Événement","","var(--autre)","var(--autre-i)"]};
 const REMS=[[0,"À l'heure"],[5,"5 min"],[10,"10 min"],[15,"15 min"],[30,"30 min"],[60,"1 h"],[1440,"La veille"]];
@@ -1825,6 +1825,7 @@ function genMd(h,p){
     if(SC.dec)S("Décisions",ulS(sl(dec,N.dec).map(srcN)));if(SC.risk)S("Risques",ulS(sl(risk,N.risk).map(srcN)));
     if(SC.q)S("Questions ouvertes",ulS(sl(qs,N.q).map(q=>srcN(q.q))));if(SC.act)S("Actions",actTab(sl(acts,N.act)))
   }
+  if(h.sources&&h.sources.length&&!/^(?:carte|processus|plan|croquis|infographie|presentation|actions)$/.test(p))S("Sources",h.sources.map(s=>"- "+s.title+" ("+((window.SRCT||{})[s.type]||s.type)+")"+(s.url?" — "+s.url:"")+(s.ia?" — lecture par IA, à vérifier":"")));
   if(h.marks&&h.marks.length&&!/^(?:carte|processus|plan|croquis|infographie|presentation|actions)$/.test(p))S("Repères posés pendant l'enregistrement",h.marks.map(m=>"- "+mmss(m.ms)+(m.txt?" — "+m.txt:"")));
   if(L.length<=2&&!/^(?:carte|processus|plan|croquis|infographie)$/.test(p))L.push("","Pas assez de contenu dans l'enregistrement pour ce modèle.");
   let out=L.join("\n");
@@ -2568,6 +2569,121 @@ const _ra=renderAls;renderAls=function(){_ra.apply(this,arguments);const n=alPen
 const _an=alNew;alNew=function(at){const before=NA.length;_an.apply(this,arguments);if(NA.length>before){const a=NA[NA.length-1];if(a&&a.at>Date.now())setTimeout(()=>toAgenda(a),300)}};
 window.__dbg&&(window.__dbg.ag={alPend,agNext,setDemo:v=>{demo=v},stubIns:f=>{_ins=f}});
 
+/* ---- Sources : lien web, YouTube, PDF, Word, PowerPoint, texte, image, audio, vidéo ---- */
+window.rSources=[];
+window.SRCT={pdf:"PDF",docx:"Word",pptx:"PowerPoint",txt:"Texte",img:"Image",aud:"Audio",vid:"Vidéo",yt:"YouTube",web:"Page web",paste:"Texte collé"};
+const SRC_MAX=30000,SRC_MB=14e6;
+const srcSt=(t,err)=>{const e=$("src-st");e.textContent=t||"";e.style.color=err?"var(--danger)":""};
+const aiKey=()=>window.claude?null:LLM.get();
+function srcList(){const el=$("src-list");if(!el)return;
+  el.innerHTML=rSources.length?"<b>Sources de cette note</b>"+rSources.map(s=>`<div class="nai"><span>${esc(s.title)}<small>${esc(SRCT[s.type]||s.type)}${s.url?" · "+esc(s.url.slice(0,50)):""} · ${Math.round(s.n/100)/10} k caractères${s.ia?" · lecture par IA, à vérifier":""}${s.cut?" · coupée":""}</small></span></div>`).join(""):"";
+  $("src-open").textContent="Ajouter une source (lien, PDF, image, vidéo…)"+(rSources.length?" · "+rSources.length:"")}
+const reflow=t=>String(t).replace(/\r/g,"").replace(/-\n(?=[a-zà-ÿ])/g,"").replace(/([^\n.!?:;])\n(?=[a-zà-ÿ(0-9,])/g,"$1 ").replace(/[ \t]+/g," ").replace(/ ?\n ?/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+function srcAdd(o){
+  let t=reflow(o.text||"");
+  if(t.length<20){srcSt("Aucun texte exploitable dans cette source.",1);return false}
+  let cut=false;if(t.length>SRC_MAX){t=t.slice(0,SRC_MAX).replace(/\s\S*$/,"");cut=true}
+  rSources.push({type:o.type,title:String(o.title||SRCT[o.type]).slice(0,80),url:o.url||"",ia:!!o.ia,n:t.length,cut});
+  const ta=$("rtxt");ta.value=(ta.value.trim()?ta.value.trim()+"\n\n":"")+t;
+  if(typeof curH!=="undefined"&&curH){curH.text=ta.value;curH.sources=rSources.slice();try{saveHist(curH)}catch(e){}}
+  srcList();srcSt("Source ajoutée à la transcription ("+Math.round(t.length/100)/10+" k caractères"+(cut?", coupée à "+SRC_MAX/1000+" k":"")+"). Touchez « Extraire les actions » pour mettre à jour le résumé.");return true}
+/* --- lecture locale : ZIP (Word, PowerPoint), PDF --- */
+async function inflateRaw(u8){const ds=new DecompressionStream("deflate-raw"),w=ds.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(ds.readable).arrayBuffer())}
+async function zipRead(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error("fichier illisible");
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const ent={};
+  for(let i=0;i<n;i++){if(dv.getUint32(p,true)!==0x02014b50)break;const meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true),name=new TextDecoder().decode(u.subarray(p+46,p+46+nl));ent[name]={meth,csz,off};p+=46+nl+xl+cl}
+  return{names:Object.keys(ent),get:async nm=>{const f=ent[nm];if(!f)return null;const ln=dv.getUint16(f.off+26,true),lx=dv.getUint16(f.off+28,true),st=f.off+30+ln+lx,d=u.subarray(st,st+f.csz);return new TextDecoder().decode(f.meth===0?d:await inflateRaw(d))}}}
+const xmlTxt=x=>String(x).replace(/<w:tab\/>/g," ").replace(/<\/(?:w:p|a:p)>/g,"\n").replace(/<[^>]+>/g,"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&");
+async function docxText(buf){const z=await zipRead(buf),x=await z.get("word/document.xml");if(!x)throw new Error("ce fichier Word n'a pas de texte lisible");return xmlTxt(x)}
+async function pptxText(buf){const z=await zipRead(buf),ns=z.names.map(n=>(n.match(/^ppt\/slides\/slide(\d+)\.xml$/)||[])[1]).filter(Boolean).map(Number).sort((a,b)=>a-b);if(!ns.length)throw new Error("aucune diapositive lisible");
+  const o=[];for(const n of ns){const t=xmlTxt(await z.get("ppt/slides/slide"+n+".xml")).trim();if(t)o.push(t)}return o.join("\n\n")}
+async function pdfText(buf){
+  const lib=await import("./vendor/pdfjs/pdf.min.mjs");lib.GlobalWorkerOptions.workerSrc=new URL("vendor/pdfjs/pdf.worker.min.mjs",document.baseURI).href;
+  const doc=await lib.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise,N=Math.min(doc.numPages,80),out=[];
+  for(let i=1;i<=N;i++){const pg=await doc.getPage(i),tc=await pg.getTextContent();let line="",y=null;const L=[];
+    for(const it of tc.items){if(!("str" in it))continue;const yy=it.transform[5];if(y!==null&&Math.abs(yy-y)>3){L.push(line);line=""}line+=it.str+" ";y=yy}L.push(line);out.push(L.join("\n"))}
+  return{text:out.join("\n\n"),pages:doc.numPages,read:N}}
+/* --- lecture par l'IA de l'utilisateur (clé personnelle) --- */
+const b64d=blob=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=ko;r.readAsDataURL(blob)});
+async function aiFail(r){let b="";try{b=await r.text()}catch(e){}const e=new Error(r.status===429?"quota de votre clé IA atteint : réessayez plus tard":r.status===401||r.status===403?"clé IA refusée (Menu, Rédaction IA)":"le service IA a refusé la demande (code "+r.status+")");e.body=b;return e}
+async function gemCall(parts,tools){const c=aiKey();let r;
+  try{r=await fetch(LLMDEF.gemini.base+encodeURIComponent(c.model||LLMDEF.gemini.model)+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":c.key},body:JSON.stringify({contents:[{role:"user",parts}],...(tools?{tools}:{}),generationConfig:{temperature:0.1}})})}catch(e){throw new Error("pas de réseau")}
+  if(!r.ok)throw await aiFail(r);const j=await r.json();return((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(x=>x.text||"").join("").trim()}
+async function llmFile(blob,mime,prompt){
+  const c=aiKey();if(!c)throw new Error("aucune clé IA enregistrée (Menu, Rédaction IA)");
+  if(blob.size>SRC_MB)throw new Error("fichier trop lourd pour la lecture IA (limite "+Math.round(SRC_MB/1e6)+" Mo)");
+  const data=await b64d(blob);
+  if(c.prov==="gemini")return gemCall([{text:prompt},{inline_data:{mime_type:mime,data}}]);
+  if(c.prov==="anthropic"&&(/^image\//.test(mime)||mime==="application/pdf")){let r;
+    try{r=await fetch(LLMDEF.anthropic.url,{method:"POST",headers:{"content-type":"application/json","x-api-key":c.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:c.model||LLMDEF.anthropic.model,max_tokens:4096,messages:[{role:"user",content:[{type:/^image\//.test(mime)?"image":"document",source:{type:"base64",media_type:mime,data}},{type:"text",text:prompt}]}]})})}catch(e){throw new Error("pas de réseau")}
+    if(!r.ok)throw await aiFail(r);const j=await r.json();return String(j.content&&j.content[0]&&j.content[0].text||"").trim()}
+  if(c.prov==="openai"&&/^image\//.test(mime)){let r;
+    try{r=await fetch(c.url||LLMDEF.openai.url,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+c.key},body:JSON.stringify({model:c.model||LLMDEF.openai.model,messages:[{role:"user",content:[{type:"text",text:prompt},{type:"image_url",image_url:{url:"data:"+mime+";base64,"+data}}]}]})})}catch(e){throw new Error("pas de réseau")}
+    if(!r.ok)throw await aiFail(r);const j=await r.json();return String(j.choices&&j.choices[0]&&j.choices[0].message.content||"").trim()}
+  throw new Error("votre fournisseur IA ("+c.prov+") ne lit pas ce type de fichier ; Gemini lit les PDF, images, audios et vidéos")}
+const P_IMG="Transcris fidèlement tout le texte visible sur cette image (tableaux, tableau blanc, document, panneau), puis décris en une phrase ce qu'elle montre. N'invente rien : si un mot est illisible, écris [illisible]. Réponds en français pour la description, dans la langue d'origine pour le texte recopié.";
+const P_PDF="Transcris fidèlement le texte de ce document (titres, listes, chiffres, dates, noms). N'ajoute rien, n'interprète rien. Si une partie est illisible, écris [illisible].";
+const P_VID="Transcris la parole de cette vidéo dans sa langue d'origine, puis résume en quelques lignes ce qui est montré à l'écran. N'invente rien : si un passage est inaudible, écris [inaudible].";
+const P_YT="Pour cette vidéo YouTube : donne le titre, puis restitue fidèlement le contenu essentiel (propos tenus, chiffres, noms, dates, consignes) en français, par ordre chronologique. N'invente rien et n'ajoute aucun avis ; si une partie n'est pas accessible, dis-le.";
+const P_WEB="Lis cette page web et restitue fidèlement son contenu essentiel : titre, puis les informations, chiffres, dates, noms et consignes, en français, sans rien ajouter ni interpréter. Si la page est inaccessible, réponds uniquement « PAGE INACCESSIBLE ».";
+/* --- liens --- */
+const ytId=u=>(String(u).match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})/)||[])[1];
+async function srcLink(){
+  let u=$("src-url").value.trim();if(!u)return;if(!/^https?:\/\//i.test(u))u="https://"+u;let url;try{url=new URL(u)}catch(e){srcSt("Adresse illisible.",1);return}
+  if(!/^https?:$/.test(url.protocol)){srcSt("Seuls les liens http et https sont acceptés.",1);return}
+  if(window.claude){srcSt("Dans Claude, les liens ne sont pas lus. Ouvrez la version du site (ytl1-ops.github.io/AGENDA-VOICE) ou collez le texte de la page.",1);return}
+  const yt=ytId(u),k=aiKey();srcSt("Lecture du lien en cours…");$("src-link").disabled=true;
+  try{
+    if(yt){
+      if(!k||k.prov!=="gemini"){srcSt("La vidéo YouTube se lit avec une clé Gemini (Menu, Rédaction IA). Sinon, dans YouTube : « … plus », « Afficher la transcription », copiez le texte et collez-le ci-dessous.",1);return}
+      const t=await gemCall([{text:P_YT},{file_data:{file_uri:"https://www.youtube.com/watch?v="+yt}}]);
+      srcAdd({type:"yt",title:(t.split("\n")[0]||"Vidéo YouTube").replace(/^[#*\s]+|[*\s]+$/g,"").slice(0,70),url:u,text:t,ia:true});return}
+    if(k&&k.prov==="gemini"){
+      const t=await gemCall([{text:P_WEB+"\nAdresse : "+u}],[{url_context:{}}]);
+      if(!t||/PAGE INACCESSIBLE/i.test(t)){srcSt("Cette page n'a pas pu être lue (accès protégé ou vide). Collez son texte ci-dessous.",1);return}
+      srcAdd({type:"web",title:(t.split("\n")[0]||url.hostname).replace(/^[#*\s]+|[*\s]+$/g,"").slice(0,70),url:u,text:t,ia:true});return}
+    if($("src-jina").checked){
+      const r=await fetch("https://r.jina.ai/"+u,{headers:{accept:"text/plain"}});if(!r.ok)throw new Error("le service de lecture a répondu "+r.status);
+      const t=await r.text();srcAdd({type:"web",title:(t.match(/^Title:\s*(.+)$/m)||[])[1]||url.hostname,url:u,text:t.replace(/^(?:Title|URL Source|Published Time|Markdown Content):.*\n?/gm,"")});return}
+    srcSt("Pour lire une page web : activez une clé Gemini (lecture directe), ou cochez le service de lecture r.jina.ai ci-dessous, ou collez le texte de la page.",1)
+  }catch(e){srcSt("Lecture impossible : "+((e&&e.message)||"erreur")+".",1)}finally{$("src-link").disabled=false}}
+/* --- fichiers --- */
+const FEXT=n=>(String(n).toLowerCase().match(/\.([a-z0-9]+)$/)||[])[1]||"";
+async function srcFile(f){
+  const ext=FEXT(f.name),mime=f.type||"",title=f.name.replace(/\.\w+$/,"").slice(0,70);srcSt("Lecture de « "+f.name+" »…");
+  try{
+    if(ext==="pdf"||mime==="application/pdf"){const buf=await f.arrayBuffer();let r=null;
+      try{r=await pdfText(buf)}catch(e){if(window.claude)throw new Error("la lecture des PDF n'est pas disponible dans Claude : ouvrez la version du site");r=null}
+      if(r&&r.text.replace(/\s/g,"").length>=60){srcAdd({type:"pdf",title,text:r.text});if(r.pages>r.read)srcSt("PDF lu sur les "+r.read+" premières pages (sur "+r.pages+").");return}
+      if(aiKey()){srcSt("PDF sans texte (scanné ?) : lecture par votre IA…");const t=await llmFile(f,"application/pdf",P_PDF);srcAdd({type:"pdf",title,text:t,ia:true});return}
+      srcSt("Ce PDF ne contient pas de texte (scan). Enregistrez une clé IA (Menu, Rédaction IA) pour le lire, ou ajoutez-le comme photo.",1);return}
+    if(ext==="docx"){srcAdd({type:"docx",title,text:await docxText(await f.arrayBuffer())});return}
+    if(ext==="pptx"){srcAdd({type:"pptx",title,text:await pptxText(await f.arrayBuffer())});return}
+    if(ext==="doc"||ext==="ppt"||ext==="xls"||ext==="xlsx"){srcSt("Format ."+ext+" non lu : enregistrez-le en .docx, .pptx ou PDF, ou collez le texte.",1);return}
+    if(/^image\//.test(mime)||/^(jpe?g|png|webp|gif|heic)$/.test(ext)){
+      if(!aiKey()){srcSt("Lire le texte d'une image demande une clé IA (Menu, Rédaction IA). Sans clé, utilisez le bouton « Photo » de la synthèse pour l'insérer telle quelle.",1);return}
+      const t=await llmFile(f,mime||"image/jpeg",P_IMG);if(srcAdd({type:"img",title,text:t,ia:true})&&typeof curH!=="undefined"&&curH){try{const r=await fileToJpeg(f);await addVisuel(r.url,r.w,r.h,title)}catch(e){}}return}
+    if(/^audio\//.test(mime)||/^(mp3|m4a|wav|ogg|opus|aac|flac|webm)$/.test(ext)&&!/^video\//.test(mime)){
+      const id="s"+Date.now().toString(36);await idb("set","aud:"+id,f);try{const r=await audTxt(id);srcAdd({type:"aud",title,text:r.t,ia:true})}finally{idb("del","aud:"+id).catch(()=>{})}return}
+    if(/^video\//.test(mime)||/^(mp4|mov|mkv|3gp)$/.test(ext)){
+      if(!aiKey()||aiKey().prov!=="gemini"){srcSt("Les vidéos se lisent avec une clé Gemini (Menu, Rédaction IA). Sinon, extrayez le son ou mettez la vidéo sur YouTube (non répertoriée) et collez le lien.",1);return}
+      const t=await llmFile(f,mime||"video/mp4",P_VID);srcAdd({type:"vid",title,text:t,ia:true});return}
+    if(/^text\//.test(mime)||/^(txt|md|csv|json|html?|xml|srt|vtt|log|rtf)$/.test(ext)){let t=await f.text();if(/^html?$/.test(ext))t=t.replace(/<(script|style)[\s\S]*?<\/\1>/gi,"").replace(/<\/(p|div|li|h\d|tr)>/gi,"\n").replace(/<[^>]+>/g,"");
+      if(/^(srt|vtt)$/.test(ext))t=t.replace(/^\d+\s*$/gm,"").replace(/^[\d:.,]+ --> .*$/gm,"").replace(/^WEBVTT.*$/gm,"");srcAdd({type:"txt",title,text:t});return}
+    srcSt("Type de fichier non pris en charge ("+(ext||mime||"inconnu")+"). Formats : PDF, Word .docx, PowerPoint .pptx, texte, image, audio, vidéo.",1)
+  }catch(e){srcSt("« "+f.name+" » : "+((e&&(e.msg||e.message))||"lecture impossible")+".",1)}}
+$("src-link").onclick=srcLink;$("src-url").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();srcLink()}};
+$("src-pick").onclick=()=>$("src-file").click();
+$("src-file").onchange=async e=>{const fs=[...e.target.files].slice(0,5);e.target.value="";for(const f of fs)await srcFile(f)};
+$("src-paste").onclick=()=>{const t=$("src-txt").value;if(srcAdd({type:"paste",title:"Texte collé "+(rSources.filter(s=>s.type==="paste").length+1),text:t}))$("src-txt").value=""};
+$("src-open").onclick=()=>{srcList();$("src").hidden=false};
+$("src-close").onclick=()=>{$("src").hidden=true};
+$("qk-src").onclick=()=>{closeAll();resetRec();setMode("note");open("rec");$("src").hidden=false};
+const _rr2=resetRec;resetRec=function(){rSources=[];const r=_rr2.apply(this,arguments);srcList();return r};
+const _on=openNote;openNote=function(h){const r=_on.apply(this,arguments);rSources=((h&&h.sources)||[]).slice();srcList();return r};
+srcList();
+window.__dbg&&(window.__dbg.src={srcAdd,docxText,pptxText,pdfText,zipRead,reflow,ytId});
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
   recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);setTab(h.mode==="reunion"?"S":"A");naAuto(h);
@@ -2578,7 +2694,7 @@ async function analyse0(t){
   const meta={mode,obj:$("m-obj").value.trim(),who:$("m-who").value.trim()};
   try{const r=await extract(t,meta);recText=t;
     const acts=(r.actions||[]).filter(a=>a&&a.summary&&a.date&&a.time).map(a=>({...a,type:TYPES[a.type]?a.type:"tache",on:!a.owner||a.owner==="Moi"}));
-    curH={t:Date.now(),marks:(window.rMarks||[]).slice(),...meta,titre:r.titre||"",points:(r.points||[]).map(String),dur:Math.round(elapsed()/6e4),text:t,resume:r.resume||"",loc:!!r.loc,decisions:(r.decisions||[]).map(String),risques:(r.risques||[]).map(String),questions:(r.questions||[]).map(q=>typeof q==="string"?{q,r:""}:{q:String(q.q||""),r:String(q.r||"")}).filter(q=>q.q),chrono:(r.chrono||[]).map(String),actions:acts};
+    curH={t:Date.now(),marks:(window.rMarks||[]).slice(),sources:(window.rSources||[]).slice(),...meta,titre:r.titre||"",points:(r.points||[]).map(String),dur:Math.round(elapsed()/6e4),text:t,resume:r.resume||"",loc:!!r.loc,decisions:(r.decisions||[]).map(String),risques:(r.risques||[]).map(String),questions:(r.questions||[]).map(q=>typeof q==="string"?{q,r:""}:{q:String(q.q||""),r:String(q.r||"")}).filter(q=>q.q),chrono:(r.chrono||[]).map(String),actions:acts};
     showRes(curH);aiRewrite(false);$("rstate").textContent="Vérifiez puis inscrivez ce qui vous convient.";saveHist(curH);
     $("rres").scrollIntoView({behavior:"smooth",block:"start"});
     if(store.get("consigne-auto")!=="0"&&driveOK())saveDrive(curH);
@@ -2831,7 +2947,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="52";
+const VERSION="53";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;

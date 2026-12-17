@@ -33,3 +33,6 @@ Capacités déclarées : `dictation`, `sample`, `mcp` (Google Calendar : create_
 
 ## Agent de synthèse (v15)
 Analyse locale déterministe et extractive : nettoyage de la transcription, phrases clés, décisions, actions (responsable, échéance citée), risques, questions. Rien n'est inventé ; une section sans contenu n'apparaît pas. Option : modèle externe avec une clé personnelle (stockée sur l'appareil), avec contrôle anti-invention (nombres et noms propres vérifiés dans la transcription, texte refusé si trop d'écarts).
+
+## Composants tiers
+- `vendor/pdfjs/` : PDF.js (Mozilla, licence Apache 2.0, copie de la licence incluse) pour lire le texte des PDF sur l'appareil, sans envoi à un serveur.
