@@ -2968,6 +2968,162 @@ document.addEventListener("visibilitychange",()=>{if(!lt)return;
     lkStop()},1500)});
 window.__dbg&&(window.__dbg.v57={lkOpen});
 
+/* ---- v58 : écran Paramètres unique + contrôle des vidéos/liens ---- */
+(function(){
+  const nv=$("opencx");if(nv&&!$("opencfg"))nv.insertAdjacentHTML("beforebegin",'<button class="nav" id="opencfg"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Paramètres</button>');
+  document.body.insertAdjacentHTML("beforeend",'<section class="sheet" id="cfg" hidden role="dialog" aria-modal="true" aria-labelledby="cfgt" style="z-index:31;overflow-y:auto;max-height:94vh"><h2 id="cfgt">Paramètres</h2><div id="cfg-body"></div><button type="button" class="btn g" id="cfg-close" style="margin-top:10px">Fermer</button></section><style>#cfg h3{margin:16px 0 6px;font-size:1rem}#cfg .cr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}#cfg .cr small{display:block;color:var(--mute,#667)}#cfg .cr>span{flex:1;min-width:0}#cfg select,#cfg textarea{max-width:48%}#cfg .cr.col{flex-wrap:wrap}#cfg .cr.col>*{flex:1 1 100%;max-width:100%}#cfg-diag div{padding:3px 0;font-size:.92rem}</style>')})();
+const cfgRow=(id,t,s,ctl)=>'<div class="cr"><span>'+t+(s?'<small>'+s+'</small>':"")+'</span>'+ctl+'</div>';
+const cfgSw=(id,on)=>'<input type="checkbox" id="'+id+'"'+(on?" checked":"")+' style="width:22px;height:22px">';
+const cfgBtn=(id,t)=>'<button type="button" class="btn g" id="'+id+'">'+t+'</button>';
+function cfgRender(){
+  const c=window.claude?null:LLM.get(),th=store.get("consigne-theme")||"auto",fm=store.get("consigne-fmt")||"pdf";
+  const ia=window.claude?"IA de Claude (dans Claude)":c&&c.key?(c.prov+(c.model?" · "+c.model:"")+" · clé enregistrée"):"Agent local (aucune clé)";
+  $("cfg-body").innerHTML=
+  '<h3>Affichage</h3>'+cfgRow("","Thème","",'<select id="c-theme" class="f"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select>')+
+  '<h3>Intelligence artificielle</h3>'+cfgRow("","Moteur actuel",esc(ia),cfgBtn("c-llm","Clé IA"))+
+  cfgRow("","Réglages du rendu","longueur, sections, gras, sources, glossaire",cfgBtn("c-rc","Ouvrir"))+
+  '<div class="cr col"><span>Mémoire (rôle, format préféré)<small>Ajoutée à chaque demande à l\'IA. 600 caractères.</small></span><textarea id="c-mem" class="f" rows="2" maxlength="600" placeholder="Ex. : responsable sûreté ; conclusions d\'abord"></textarea></div>'+
+  '<h3>Dictée et langues</h3>'+cfgRow("","Langue parlée","reconnaissance de la dictée",'<select id="c-lang" class="f"></select>')+
+  cfgRow("","Langue du rendu","",'<select id="c-out" class="f"><option value="fr">Français</option><option value="en">English</option></select>')+
+  cfgRow("","Corriger les fautes de dictée","IA vérifiée : chiffres et noms conservés",cfgSw("c-corr",corrOn()))+
+  cfgRow("","Dictée précise","enregistre puis transcrit à l\'arrêt (clé IA requise)",cfgSw("c-prec",store.get("consigne-prec")==="1"))+
+  '<h3>Enregistrements</h3>'+cfgRow("","Sauver chaque note sur Drive","fichier .txt dans « Consigne - Enregistrements »",cfgSw("c-auto",store.get("consigne-auto")!=="0"))+
+  cfgRow("","Format compact (.gz)","illisible sans décompresser",cfgSw("c-gz",store.get("consigne-gz")==="1"))+
+  cfgRow("","Format d\'export par défaut","",'<select id="c-fmt" class="f"><option value="pdf">PDF</option><option value="docx">Word</option><option value="pptx">PowerPoint</option><option value="png">Image</option><option value="md">Texte</option></select>')+
+  cfgRow("","Enregistrer écran verrouillé","réglages Android et test de 20 secondes",cfgBtn("c-lk","Régler"))+
+  '<h3>Alarmes et rappels</h3>'+cfgRow("","Alarmes automatiques sur les échéances citées","30 minutes avant",cfgSw("c-na",store.get("consigne-naauto")!=="0"))+
+  cfgRow("","Revue de la semaine chaque lundi","ouverte après 9 h",cfgSw("c-rev",store.get("consigne-revue-on")==="1"))+
+  cfgRow("","Alarmes","voir, ajouter, inscrire dans Agenda",cfgBtn("c-al","Ouvrir"))+
+  '<h3>Sources : liens, vidéos, fichiers</h3>'+cfgRow("","Ranger les fichiers joints sur Drive","",'<select id="c-drv" class="f"><option value="ask">Me demander</option><option value="always">Toujours</option><option value="never">Jamais</option></select>')+
+  cfgRow("","Lire les pages web sans clé (r.jina.ai)","l\'adresse du lien est envoyée à ce service",cfgSw("c-jina",store.get("consigne-jina")==="1"))+
+  cfgRow("","Ajouter une source","lien, YouTube, PDF, Word, image, vidéo",cfgBtn("c-src","Ouvrir"))+
+  '<div class="cr col"><span><b>Tester YouTube, vidéos et liens</b><small>Lit une vidéo d\'exemple de 19 secondes et une page web avec votre clé. Quelques appels IA.</small></span>'+cfgBtn("c-diag","Lancer le test")+'<div id="cfg-diag" role="status" aria-live="polite"></div></div>'+
+  '<h3>Comptes et données</h3>'+cfgRow("","Connexion Google","Agenda et Drive",cfgBtn("c-cx","Connexions"))+
+  cfgRow("","Sécurité des données","sauvegarde, restauration, effacement",cfgBtn("c-sec","Ouvrir"));
+  $("c-theme").value=th;$("c-out").value=outLang();$("c-fmt").value=fm;$("c-drv").value=drvMode();$("c-mem").value=memGet();
+  $("c-lang").innerHTML=LANGS.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join("");$("c-lang").value=selLang()}
+function cfgOpen(){closeAll();cfgRender();open("cfg")}
+$("opencfg").onclick=cfgOpen;$("cfg-close").onclick=()=>{$("cfg").hidden=true;$("scrim").hidden=true};
+const cfgSet=(k,id,inv)=>{$(id).onchange=()=>store.set(k,($(id).checked!==!!inv)?"1":"0")};
+$("cfg-body").onchange=e=>{const i=e.target.id,v=e.target.value,ck=e.target.checked;
+  if(i==="c-theme")setTheme(v);
+  else if(i==="c-out")outSet(v);
+  else if(i==="c-lang"){store.set("consigne-lang",v);const s=$("rlang");if(s)s.value=v}
+  else if(i==="c-corr"){store.set("consigne-corr",ck?"1":"0");const s=$("rcorr");if(s)s.checked=ck}
+  else if(i==="c-prec"){store.set("consigne-prec",ck?"1":"0");const s=$("rprec");if(s)s.checked=ck;if(ck&&!audGem())toast("La dictée précise utilise votre clé IA (Menu, Rédaction IA).")}
+  else if(i==="c-auto"){store.set("consigne-auto",ck?"1":"0");const s=$("o-auto");if(s)s.checked=ck}
+  else if(i==="c-gz"){store.set("consigne-gz",ck?"1":"0");const s=$("o-gz");if(s)s.checked=ck}
+  else if(i==="c-fmt"){store.set("consigne-fmt",v);const b=[...$("fmt").children].find(x=>x.dataset.f===v);if(b)b.click()}
+  else if(i==="c-na"){store.set("consigne-naauto",ck?"1":"0");for(const k of["naauto","alauto"]){const s=$(k);if(s)s.checked=ck}}
+  else if(i==="c-rev"){store.set("consigne-revue-on",ck?"1":"0");$("rev-on").checked=ck}
+  else if(i==="c-drv"){store.set("consigne-src-drive",v);$("src-drv").value=v}
+  else if(i==="c-jina"){store.set("consigne-jina",ck?"1":"0");$("src-jina").checked=ck}
+  else if(i==="c-mem"){store.set("consigne-memoire",v.slice(0,600));$("rcmem").value=v.slice(0,600)}
+  toast("Réglage enregistré.")};
+$("cfg-body").oninput=e=>{if(e.target.id==="c-mem")store.set("consigne-memoire",e.target.value.slice(0,600))};
+$("cfg-body").onclick=e=>{const i=e.target.id;
+  if(i==="c-llm")llmOpen();else if(i==="c-rc")rcOpen();else if(i==="c-lk")lkOpen();
+  else if(i==="c-al"){$("cfg").hidden=true;closeAll();const b=$("tb-alarm");if(b)b.click();else if($("als")){$("als").hidden=false;open("als")}}
+  else if(i==="c-src"){$("src").hidden=false}
+  else if(i==="c-cx"){initCx();$("cx").hidden=false}
+  else if(i==="c-sec"){secRender();$("sec").hidden=false}
+  else if(i==="c-diag")vidDiag()};
+$("src-jina").checked=store.get("consigne-jina")==="1";$("src-jina").addEventListener("change",()=>store.set("consigne-jina",$("src-jina").checked?"1":"0"));
+/* ---- test de lecture YouTube / vidéo / page web ---- */
+async function vidDiag(){
+  const el=$("cfg-diag"),L=[];const show=()=>{el.innerHTML=L.map(x=>"<div>"+x+"</div>").join("")};
+  const add=(ok,t)=>{L.push((ok===null?"… ":ok?"✔ ":"✘ ")+esc(t));show()};
+  const k=aiKey();
+  if(window.claude){add(false,"Vous êtes dans Claude : les liens, PDF et vidéos ne sont pas lus. Ouvrez le site (ytl1-ops.github.io/AGENDA-VOICE).");return}
+  if(!k||!k.key){add(false,"Aucune clé IA enregistrée. Sans clé : fichiers texte, PDF, Word, PowerPoint lus sur le téléphone ; liens, YouTube, images et vidéos non lus.");add(null,"Ajoutez une clé Gemini (gratuite) : elle lit YouTube, pages web, PDF scannés, images, audios et vidéos.");return}
+  add(true,"Clé "+k.prov+" enregistrée.");
+  if(k.prov!=="gemini"){add(false,"YouTube et vidéos exigent Gemini. Votre clé "+k.prov+" lit seulement "+(k.prov==="anthropic"?"images et PDF":k.prov==="openai"?"images":"l\'audio")+". Pages web : cochez le service r.jina.ai.");
+    if(store.get("consigne-jina")==="1"){try{const j=await jinaRead("https://example.com");add(true,"Service r.jina.ai joignable ("+j.t.length+" caractères lus).")}catch(e){add(false,"r.jina.ai : "+e.message)}}return}
+  $("c-diag").disabled=true;
+  try{
+    add(null,"Test de la clé et du modèle…");
+    const a=await gemCall2([{text:"Réponds uniquement : OK"}]);L.pop();add(!!a.text,"Clé acceptée, modèle "+a.model+".");
+    add(null,"Lecture d\'une vidéo YouTube d\'exemple (19 s)…");
+    try{const y=await gemCall2([{text:P_YT},{file_data:{file_uri:"https://www.youtube.com/watch?v=jNQXAC9IVRw"}}]);L.pop();add(y.text.length>60,y.text.length>60?"YouTube lu ("+y.text.length+" caractères, modèle "+y.model+").":"YouTube : réponse vide.")}
+    catch(e){L.pop();add(false,"YouTube : "+ytMsg(e))}
+    add(null,"Lecture d\'une page web d\'exemple…");
+    try{const w=await gemCall2([{text:P_WEB+"\nAdresse : https://example.com"}],[{url_context:{}}]);L.pop();const ms=w.meta&&(w.meta.urlMetadata||w.meta.url_metadata);const ok=w.text.length>40&&(!ms||ms.some(x=>/SUCCESS/i.test(String(x.urlRetrievalStatus||x.url_retrieval_status||""))));add(ok,ok?"Pages web lues.":"Pages web : la lecture directe n\'a pas abouti.")}
+    catch(e){L.pop();add(false,"Pages web : "+ytMsg(e))}
+    add(true,"Fichiers vidéo : jusqu\'à 14 Mo (extrait court). Au-delà : mettez la vidéo sur YouTube en « non répertoriée » et collez le lien.")}
+  catch(e){L.pop();add(false,"Test impossible : "+ytMsg(e))}
+  finally{$("c-diag").disabled=false}}
+/* ---- liens vidéo d'autres plateformes et fichiers distants ---- */
+const VIDHOST=/(^|\.)(vimeo\.com|dailymotion\.com|dai\.ly|tiktok\.com|fb\.watch|instagram\.com|twitch\.tv|loom\.com|zoom\.us|streamable\.com|bilibili\.com|rumble\.com)$|^(www\.)?(facebook\.com|x\.com|twitter\.com|linkedin\.com)$/i;
+const MEDIAEXT=/\.(mp4|mov|webm|3gp|mkv|m4a|mp3|wav|ogg|opus|aac|flac|pdf|png|jpe?g|webp|gif)(?:$|[?#])/i;
+async function srcLink3(){
+  const raw=$("src-url").value.trim();if(!raw)return;
+  const m=raw.match(URLRE);let u=m?m[0].replace(/[.,;:!?]+$/,""):raw;if(!/^https?:\/\//i.test(u))u="https://"+u;let url;try{url=new URL(u)}catch(e){return srcLink2()}
+  if(window.claude||isYT(u))return srcLink2();
+  if(VIDHOST.test(url.hostname)&&!/\.(mp4|mov|webm|m4a|mp3)(?:$|[?#])/i.test(url.pathname)){
+    srcSt("« "+url.hostname.replace(/^www\./,"")+" » ne laisse pas lire ses vidéos depuis une appli. Solutions : télécharger la vidéo (ou son audio) puis l\'ajouter comme fichier ; la mettre sur YouTube en « non répertoriée » et coller ce lien ; ou coller les sous-titres / la transcription.",1);return}
+  if(MEDIAEXT.test(url.pathname+url.search)){
+    srcSt("Récupération du fichier…");$("src-link").disabled=true;
+    try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);const r=await fetch(u,{signal:ac.signal});clearTimeout(to);
+      if(!r.ok)throw new Error("code "+r.status);const b=await r.blob();if(b.size>25e6)throw new Error("fichier de plus de 25 Mo");
+      const nm=decodeURIComponent(url.pathname.split("/").pop()||"fichier");await srcFile(new File([b],nm,{type:b.type||""}));return}
+    catch(e){
+      if(/\.(pdf|png|jpe?g|webp|gif)(?:$|[?#])/i.test(url.pathname)&&aiKey()&&aiKey().prov==="gemini"){$("src-link").disabled=false;return srcLink2()}
+      srcSt("Ce fichier ne peut pas être récupéré depuis le navigateur ("+((e&&e.message)||"accès refusé")+"), souvent à cause de la protection du site. Téléchargez-le puis ajoutez-le comme fichier.",1);return}
+    finally{$("src-link").disabled=false}}
+  return srcLink2()}
+$("src-link").onclick=srcLink3;$("src-url").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();srcLink3()}};
+window.__dbg&&(window.__dbg.v58={cfgOpen,vidDiag,srcLink3});
+
+/* ---- Accord et autorisations (écran verrouillé, micro, notifications, stockage) ---- */
+const ACCK="consigne-accord";let accSkip=false,accBypass=false;
+const accGet=()=>{try{return JSON.parse(store.get(ACCK)||"null")}catch(e){return null}};
+async function accStatus(){
+  const o={};
+  try{const q=await navigator.permissions.query({name:"microphone"});o.mic=q.state}catch(e){o.mic="inconnu"}
+  o.notif="Notification" in window?Notification.permission:"non pris en charge";
+  try{o.store=navigator.storage&&navigator.storage.persisted?(await navigator.storage.persisted()?"granted":"prompt"):"non pris en charge"}catch(e){o.store="inconnu"}
+  o.wake=!!navigator.wakeLock;o.media="mediaSession" in navigator;return o}
+const accLab=s=>s==="granted"?"✔ autorisé":s==="denied"?"✘ refusé (à changer dans les réglages de Chrome)":s==="prompt"?"○ pas encore demandé":s==="inconnu"?"○ à vérifier":"✘ "+s;
+document.body.insertAdjacentHTML("beforeend",'<section class="sheet" id="acc" hidden role="dialog" aria-modal="true" aria-labelledby="acct" style="z-index:37;overflow-y:auto;max-height:94vh"><h2 id="acct">Votre accord pour enregistrer</h2>'+
+ '<p class="mute">Consigne a besoin de quelques autorisations pour enregistrer sans perdre votre voix. Lisez, puis acceptez ou reportez.</p><div id="acc-body"></div>'+
+ '<label class="mute" style="display:flex;gap:8px;align-items:flex-start;margin:12px 0"><input type="checkbox" id="acc-ck" style="width:22px;height:22px;flex:none"><span>J\'ai compris : si je verrouille le téléphone avec le bouton latéral, Android peut couper l\'enregistrement. Je garde l\'écran allumé ou j\'utilise le test de verrouillage.</span></label>'+
+ '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn p" id="acc-ok" disabled>J\'accepte et j\'autorise</button><button type="button" class="btn g" id="acc-later">Plus tard</button><button type="button" class="btn g" id="acc-lk">Régler l\'écran verrouillé</button></div><p id="acc-st" role="status" aria-live="polite" class="mute"></p></section>');
+async function accRender(){
+  const s=await accStatus();
+  $("acc-body").innerHTML=
+   [["Micro","enregistrer votre voix et l\'audio",accLab(s.mic)],
+    ["Stockage durable","empêche Android d\'effacer les enregistrements en attente",accLab(s.store)],
+    ["Notifications","alarmes, et boutons Pause/Stop sur l\'écran verrouillé",accLab(s.notif)],
+    ["Écran maintenu allumé","automatique pendant l\'enregistrement",s.wake?"✔ pris en charge":"✘ non pris en charge par ce navigateur"],
+    ["Commandes écran verrouillé","notification média",s.media?"✔ pris en charge":"✘ non pris en charge"]]
+   .map(r=>'<div class="cr" style="display:flex;gap:10px;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span><b>'+r[0]+'</b><small style="display:block;color:var(--mute,#667)">'+r[1]+'</small></span><span style="text-align:right;min-width:35%">'+r[2]+'</span></div>').join("")+
+   '<p class="mute" style="margin-top:10px">Vos données : texte et audio restent sur ce téléphone. Rien n\'est envoyé à une IA sans votre clé, ni sur Drive sans votre accord (Menu, Paramètres).</p>'}
+async function accOpen(){$("acc-ck").checked=!!accGet();$("acc-ok").disabled=!$("acc-ck").checked;$("acc-st").textContent="";await accRender();closeAll();open("acc")}
+$("acc-ck").onchange=()=>{$("acc-ok").disabled=!$("acc-ck").checked};
+function accClose(){$("acc").hidden=true;$("scrim").hidden=true}
+$("acc-later").onclick=()=>{accSkip=true;accClose();$("rstate")&&0};
+$("acc-lk").onclick=()=>{accClose();lkOpen()};
+$("acc-ok").onclick=async()=>{
+  const st=$("acc-st");st.textContent="Demande des autorisations…";const res={};
+  try{if(navigator.storage&&navigator.storage.persist)res.store=await navigator.storage.persist()}catch(e){}
+  try{if("Notification" in window&&Notification.permission==="default")res.notif=await Notification.requestPermission()}catch(e){}
+  try{if(navigator.mediaDevices){const m=await navigator.mediaDevices.getUserMedia({audio:true});m.getTracks().forEach(t=>t.stop());res.mic=true}}catch(e){res.mic=false}
+  store.set(ACCK,JSON.stringify({at:Date.now(),v:1,res}));
+  await accRender();
+  const s=await accStatus();const manque=[s.mic==="denied"?"micro":"",s.notif==="denied"?"notifications":""].filter(Boolean);
+  st.textContent=manque.length?"Accord enregistré. À autoriser dans les réglages de Chrome (cadenas de la barre d\'adresse) : "+manque.join(", ")+".":"Accord enregistré. Vous pouvez enregistrer.";
+  setTimeout(()=>{accClose();toast(manque.length?"Accord enregistré. Autorisez dans Chrome : "+manque.join(", ")+".":"Accord enregistré.")},manque.length?2800:900)};
+/* demande d'accord avant le premier enregistrement */
+for(const id of["mic","aud-rec","qk-reu"]){const el=$(id);if(!el)continue;
+  el.addEventListener("click",e=>{if(accBypass||window.claude||accGet()||accSkip||(navigator.webdriver&&!window.__accGate))return;e.stopImmediatePropagation();e.preventDefault();
+    accOpen();const unhook=()=>{if(!$("acc").hidden)return;clearInterval(iv);if(accGet()||accSkip){accBypass=true;try{el.click()}finally{accBypass=false}}};const iv=setInterval(unhook,400);setTimeout(()=>clearInterval(iv),120000)},true)}
+/* dans Paramètres */
+const cfgRender0=cfgRender;
+cfgRender=function(){cfgRender0();const a=accGet();
+  $("cfg-body").insertAdjacentHTML("afterbegin",'<h3>Accord et autorisations</h3><div class="cr"><span>Accord pour enregistrer<small>'+(a?"donné le "+new Date(a.at).toLocaleDateString("fr-FR"):"pas encore donné")+' · micro, stockage, notifications, écran verrouillé</small></span><button type="button" class="btn g" id="c-acc">'+(a?"Revoir":"Donner")+'</button></div>'+(a?'<div class="cr"><span>Retirer mon accord<small>la question sera reposée au prochain enregistrement</small></span><button type="button" class="btn g" id="c-accno">Retirer</button></div>':""))};
+$("cfg-body").addEventListener("click",e=>{if(e.target.id==="c-acc")accOpen();if(e.target.id==="c-accno"){store.set(ACCK,"");cfgRender();toast("Accord retiré.")}});
+window.__dbg&&(window.__dbg.v58b={accOpen,accGet});
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
   recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);setTab(h.mode==="reunion"?"S":"A");naAuto(h);
