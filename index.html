@@ -3550,6 +3550,67 @@ infoClean=function(j){const o=_ic66.apply(this,arguments);if(!o)return o;
     return a});
   return o};
 
+/* ---- v68 : comme Plaud, en mieux : flux automatique, chapitres, intervenants attribués à la main ---- */
+const FL68={get(){try{return JSON.parse(store.get("consigne-flow")||"{}")}catch(e){return{}}},set(o){store.set("consigne-flow",JSON.stringify(o))}};
+const FL68M=[["reunion","Réunion"],["appel","Appel"],["note","Note"]],FL68D={reunion:"pv",appel:"appel",note:"complet"};
+function flowTpls68(){try{return allTpls().filter(t=>!/^\+/.test(t[0])&&t[0]!=="infographie"||t[0]==="infographie").map(t=>[t[0],t[1]])}catch(e){return[]}}
+/* 1. flux automatique : à la fin d'un enregistrement, le modèle choisi est appliqué seul */
+const _sr68=showRes;
+showRes=function(h){const r=_sr68.apply(this,arguments);
+  try{const f=FL68.get();
+    if(f.on&&h&&!h.af68&&Date.now()-(h.t||0)<15000){h.af68=1;
+      const t=f[h.mode||"note"]||FL68D[h.mode||"note"]||"complet",b=document.querySelector('#tpl [data-p="'+t+'"]');
+      if(b){b.click();const n=(allTpls().find(x=>x[0]===t)||[])[1]||t;
+        toast("Flux automatique : modèle « "+n+" » appliqué. Touchez Envoyer pour partager.")}}}catch(e){}
+  return r};
+const _cr68=cfgRender;
+cfgRender=function(){const r=_cr68.apply(this,arguments);
+  try{const f=FL68.get(),tp=flowTpls68(),opt=(v)=>tp.map(([k,n])=>`<option value="${esc(k)}"${k===v?" selected":""}>${esc(n)}</option>`).join("");
+    const h=document.createElement("div");h.id="flow68";
+    h.innerHTML='<h3>Flux automatique</h3><label class="cr"><span>À la fin d\'un enregistrement, appliquer un modèle seul<small>Comme l\'AutoFlow de Plaud : réunion, appel ou note arrivent déjà mis en forme. Le rangement sur Drive suit votre réglage Drive.</small></span><input type="checkbox" id="fl-on"'+(f.on?" checked":"")+'></label>'+
+      FL68M.map(([m,n])=>`<div class="cr"><span>${n}</span><select id="fl-${m}" class="f">${opt(f[m]||FL68D[m])}</select></div>`).join("");
+    $("cfg-body").append(h)}catch(e){}
+  return r};
+$("cfg-body").addEventListener("change",e=>{const i=e.target.id||"";if(!/^fl-/.test(i))return;const f=FL68.get();
+  if(i==="fl-on")f.on=e.target.checked;else f[i.slice(3)]=e.target.value;FL68.set(f)});
+/* 2. chapitres : premières paroles de chaque tranche, dans l'ordre, sans reformuler */
+function chaps68(h){if(!h)return[];
+  if(h.segs&&h.segs.length>=3){const S=h.segs,n=Math.min(6,Math.max(2,Math.round(S.length/4))),sz=Math.ceil(S.length/n),o=[];
+    for(let i=0;i<S.length;i+=sz){const x=S[i];o.push({s:+x.s||0,t:String(x.t||"").split(/\s+/).slice(0,9).join(" ")})}return o}
+  const ps=String(h.text||"").replace(/\s+/g," ").split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(x=>x.split(" ").length>=3);
+  if(ps.length<6)return[];const n=Math.min(6,Math.round(ps.length/3)),sz=Math.ceil(ps.length/n),o=[];
+  for(let i=0;i<ps.length;i+=sz)o.push({s:null,t:ps[i].split(/\s+/).slice(0,9).join(" ")});return o}
+/* 3. intervenants : attribués à la main, jamais devinés */
+const spk68=h=>String(h&&h.who||"").split(/,|;|\bet\b/).map(x=>x.trim()).filter(Boolean).slice(0,8);
+let sm68=false;
+const _ut68=updateTr;
+updateTr=function(){const r=_ut68.apply(this,arguments);try{ui68()}catch(e){}return r};
+function ui68(){if(!curH)return;
+  let box=$("trx68");if(!box){box=document.createElement("div");box.id="trx68";box.className="doc";$("trtxt").parentNode.insertBefore(box,$("trtxt"))}
+  const C=chaps68(curH),sp=spk68(curH);
+  let hh="";
+  if(C.length)hh+='<b>Chapitres</b><p class="mute" style="margin:2px 0 6px">Début de chaque partie, mots exacts de l\'enregistrement.'+(curH.aud?" Touchez pour écouter.":"")+'</p>'+C.map((c,i)=>`<button type="button" class="tsg" data-c="${c.s==null?"":c.s}"><span>${c.s==null?(i+1):mmss(c.s*1000)}</span><em style="font-style:normal">${esc(c.t)}…</em></button>`).join("");
+  hh+='<div style="margin-top:10px"><b>Intervenants</b> '+(sp.length?`<button type="button" id="sm68" class="chip" aria-pressed="${sm68}">${sm68?"Terminer l'attribution":"Attribuer les propos"}</button><p class="mute" style="margin:4px 0">${sm68?"Touchez une phrase pour passer au nom suivant (ou à aucun). Liste : "+esc(sp.join(", "))+".":"Choisis par vous, jamais devinés. Noms pris dans « Participants »."}</p>`:'<p class="mute" style="margin:4px 0">Renseignez « Participants » (noms séparés par des virgules) pour attribuer les propos.</p>')+"</div>";
+  box.innerHTML=hh;
+  const sp2=curH.spk||{};document.querySelectorAll("#trtxt .sn").forEach(d=>{const n=sp2[d.dataset.i];if(n&&!d.querySelector(".sp68")){const s=document.createElement("b");s.className="sp68";s.textContent=n+" : ";s.style.color="#0b6e6d";d.append(s);d.insertBefore(s,d.querySelector(".tg")?d.querySelector(".tg").nextSibling:d.firstChild.nextSibling)}})}
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest("#trx68 .tsg");if(b&&b.dataset.c!==""&&typeof trPlay==="function"){trPlay(+b.dataset.c);return}
+  if(e.target.id==="sm68"){sm68=!sm68;ui68();return}
+  const d=sm68&&e.target.closest&&e.target.closest("#trtxt .sn");
+  if(d&&curH){e.stopPropagation();e.preventDefault();const sp=spk68(curH),i=d.dataset.i;curH.spk=curH.spk||{};
+    const k=sp.indexOf(curH.spk[i]),nx=k+1>=sp.length?null:sp[k+1];
+    if(nx)curH.spk[i]=nx;else delete curH.spk[i];saveHist(curH);updateTr()}},true);
+/* chapitres et propos par intervenant dans le PV et le modèle complet */
+const _g68=genMd;
+genMd=function(h,p){const md=_g68.apply(this,arguments);if(typeof md!=="string"||!(p==="pv"||p==="complet"))return md;
+  let add="";const C=chaps68(h).filter(c=>c.s!=null);
+  if(C.length>=3)add+="\n## Chapitres\n\n"+C.map(c=>"- **"+mmss(c.s*1000)+"** — "+c.t+"…").join("\n")+"\n";
+  const sp=h.spk||{},ks=Object.keys(sp);
+  if(ks.length){let ss=[];try{ss=recapStat(h).A.ss}catch(e){}
+    const by={};ks.forEach(i=>{if(ss[i])(by[sp[i]]=by[sp[i]]||[]).push(ss[i])});
+    const names=Object.keys(by);if(names.length)add+="\n## Propos par intervenant\n\n"+names.map(n=>"**"+n+"**\n"+by[n].map(x=>"- "+x).join("\n")).join("\n\n")+"\n"}
+  return add?md.replace(/\n*$/,"\n")+add:md};
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
   recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);setTab(h.mode==="reunion"?"S":"A");naAuto(h);
@@ -3813,7 +3874,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="67";
+const VERSION="68";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
