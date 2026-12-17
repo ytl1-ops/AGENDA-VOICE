@@ -1114,10 +1114,10 @@ function diag(kind,h){
   const c=({carte:drawMap,plan:drawPlan,processus:drawProc,dessin:drawDessin,infographie:drawInfo,couverture:drawCover})[kind](h);
   if(!c)return dcache[key]=null;
   const png=b64u8(c.toDataURL("image/png").split(",")[1]);
-  return dcache[key]={w:c.width,h:c.height,bytes:png,ext:"png",jpg:b64u8(c.toDataURL("image/jpeg",.93).split(",")[1]),url:c.toDataURL("image/png")};
+  return dcache[key]={cv:c,w:c.width,h:c.height,bytes:png,ext:"png",jpg:b64u8(c.toDataURL("image/jpeg",.93).split(",")[1]),url:c.toDataURL("image/png")};
 }
 const IMGN={infographie:"Infographie",carte:"Carte mentale",plan:"Plan d'actions",processus:"Processus",dessin:"Dessin"};
-const imgName=(k,h)=>{if(IMGN[k])return IMGN[k];const v=h&&(h.visuels||[])[+k.slice(6)-1];return v&&v.nom||"Image"};
+const imgName=(k,h)=>{const mm=/^([a-z]+)#(\d+)\/(\d+)$/.exec(k);if(mm){const b=imgName(mm[1],h);return (IMGN[mm[1]]||(mm[1]==="infographie"?"Infographie":b))+" ("+mm[2]+"/"+mm[3]+")"}if(IMGN[k])return IMGN[k];const v=h&&(h.visuels||[])[+k.slice(6)-1];return v&&v.nom||"Image"};
 function mdHtml(md,h){
   let o="";for(const b of parseMd(md)){switch(b.t){
     case"h1":o+=`<h4 class="t">${esc(b.x)}</h4>`;break;
@@ -1825,7 +1825,7 @@ function genMd(h,p){
     if(SC.dec)S("Décisions",ulS(sl(dec,N.dec).map(srcN)));if(SC.risk)S("Risques",ulS(sl(risk,N.risk).map(srcN)));
     if(SC.q)S("Questions ouvertes",ulS(sl(qs,N.q).map(q=>srcN(q.q))));if(SC.act)S("Actions",actTab(sl(acts,N.act)))
   }
-  if(h.sources&&h.sources.length&&!/^(?:carte|processus|plan|croquis|infographie|presentation|actions)$/.test(p))S("Sources",h.sources.map(s=>"- "+s.title+" ("+((window.SRCT||{})[s.type]||s.type)+")"+(s.url?" — "+s.url:"")+(s.drive&&s.drive.url?" — Drive : "+s.drive.url:"")+(s.ia?" — lecture par IA, à vérifier":"")));
+  if(h.sources&&h.sources.length&&!/^(?:carte|processus|plan|croquis|infographie|presentation|actions)$/.test(p))S("Sources",h.sources.map(s=>"- "+s.title+" ("+((window.SRCT||{})[s.type]||s.type)+")"+(s.url?" — "+s.url:"")+(s.drive&&s.drive.url?" — Drive : "+s.drive.url:"")+(s.ia?" — lecture automatique, à vérifier":"")));
   if(h.marks&&h.marks.length&&!/^(?:carte|processus|plan|croquis|infographie|presentation|actions)$/.test(p))S("Repères posés pendant l'enregistrement",h.marks.map(m=>"- "+mmss(m.ms)+(m.txt?" — "+m.txt:"")));
   if(L.length<=2&&!/^(?:carte|processus|plan|croquis|infographie)$/.test(p))L.push("","Pas assez de contenu dans l'enregistrement pour ce modèle.");
   let out=L.join("\n");
@@ -3168,22 +3168,22 @@ window.__dbg&&(window.__dbg.v59={missedScan,showMissed,rgPref});
 const INFO_SPEC=`Tu analyses la transcription d'un enregistrement (réunion, appel, note) produite par dictée automatique : elle peut contenir des erreurs, des mots mal reconnus, des voix de fond et des passages incompréhensibles. Fais comme un très bon assistant de direction : comprends l'essentiel et restitue-le proprement.
 RÈGLES : français clair, phrases COMPLÈTES, courtes (20 mots max), autonomes. N'invente AUCUN fait, nombre, nom, date ou responsable : si ce n'est pas dit, laisse vide. Ignore les fragments incompréhensibles ou hors sujet au lieu de les recopier. Corrige les mots manifestement mal reconnus seulement si le sens est certain. Une action = quelque chose à FAIRE par quelqu'un, pas un fait passé. N'ajoute pas de date d'échéance par défaut.
 Réponds uniquement par un JSON :
-{"titre":"titre précis, 60 car. max","enbref":"2 phrases max sur l'essentiel","synthese":"paragraphe de 5 à 8 phrases complètes : contexte, sujets traités, positions exprimées, chiffres et noms cités, conclusions. La première phrase donne l'essentiel. Du fond, pas de généralités","points":["faits et informations importants évoqués, avec chiffres et noms exacts, une phrase complète chacun, 6 max"],"qualite":"bonne|moyenne|faible (qualité de la transcription : faible si beaucoup de passages incompréhensibles)","themes":[{"t":"sujet en 4 mots max","n":1 à 5 selon le temps passé dessus}],"deroule":["étapes ou moments clés dans l'ordre, 5 max, une phrase chacune"],"chiffres":[{"v":"valeur dite (nombre, montant, date)","l":"ce qu'elle désigne"}],"decisions":["..."],"actions":[{"summary":"verbe à l'infinitif + objet","owner":"","date":"AAAA-MM-JJ ou vide","time":"HH:MM ou vide"}],"risques":[{"t":"...","niveau":"faible|moyen|élevé"}],"questions":["points restant à clarifier"]}
-Maximum : 6 points, 5 thèmes, 5 étapes, 4 chiffres, 5 décisions, 7 actions, 4 risques, 4 questions. Tableaux vides autorisés.`;
+{"titre":"titre précis, 60 car. max","enbref":"2 phrases max sur l'essentiel","synthese":"paragraphe de 5 à 8 phrases complètes : contexte, sujets traités, positions exprimées, chiffres et noms cités, conclusions. La première phrase donne l'essentiel. Du fond, pas de généralités","points":["faits et informations importants évoqués, avec chiffres et noms exacts, une phrase complète chacun, 6 max"],"qualite":"bonne|moyenne|faible (qualité de la transcription : faible si beaucoup de passages incompréhensibles)","themes":[{"t":"sujet en 4 mots max","n":1 à 5 selon le temps passé dessus}],"deroule":["étapes ou moments clés dans l'ordre, 5 max, une phrase chacune"],"chiffres":[{"v":"valeur dite (nombre, montant, date)","l":"ce qu'elle désigne"}],"decisions":["..."],"constats":["constats : faits observés, écarts, problèmes relevés, une phrase complète chacun, 6 max"],"actions":[{"summary":"verbe à l'infinitif + objet","owner":"responsable cité, sinon vide","date":"AAAA-MM-JJ ou vide","time":"HH:MM ou vide","constat":"constat auquel l'action répond, sinon vide","observation":"remarque, condition ou précision dite, sinon vide"}],"risques":[{"t":"...","niveau":"faible|moyen|élevé"}],"questions":["points restant à clarifier"]}
+Maximum : 6 constats, 6 points, 5 thèmes, 5 étapes, 4 chiffres, 5 décisions, 7 actions, 4 risques, 4 questions. Tableaux vides autorisés.`;
 const arr=(v,n)=>(Array.isArray(v)?v:[]).slice(0,n);
 const cs=(v,n)=>String(v==null?"":v).replace(/\s+/g," ").trim().slice(0,n||200);
 function infoClean(j){
   if(!j||typeof j!=="object")return null;
-  const o={titre:cs(j.titre,70),enbref:cs(j.enbref,320),synthese:cs(j.synthese,1400),points:arr(j.points,6).map(x=>cs(x,260)).filter(Boolean),qualite:/^(bonne|moyenne|faible)$/.test(j.qualite)?j.qualite:"",
+  const o={constats:arr(j.constats,6).map(x=>cs(x,260)).filter(Boolean),titre:cs(j.titre,70),enbref:cs(j.enbref,320),synthese:cs(j.synthese,1400),points:arr(j.points,6).map(x=>cs(x,260)).filter(Boolean),qualite:/^(bonne|moyenne|faible)$/.test(j.qualite)?j.qualite:"",
     themes:arr(j.themes,5).map(x=>({t:cs(x&&x.t,40),n:Math.max(1,Math.min(5,+(x&&x.n)||1))})).filter(x=>x.t),
     deroule:arr(j.deroule,5).map(x=>cs(x,200)).filter(Boolean),
     chiffres:arr(j.chiffres,4).map(x=>({v:cs(x&&x.v,24),l:cs(x&&x.l,50)})).filter(x=>x.v),
     decisions:arr(j.decisions,5).map(x=>cs(x,220)).filter(Boolean),
-    actions:arr(j.actions,7).map(a=>({summary:cs(a&&a.summary,220),owner:cs(a&&a.owner,40),date:/^\d{4}-\d{2}-\d{2}$/.test(String(a&&a.date))?a.date:"",time:/^\d{1,2}:\d{2}$/.test(String(a&&a.time))?a.time:""})).filter(a=>a.summary),
+    actions:arr(j.actions,7).map(a=>({summary:cs(a&&a.summary,220),owner:cs(a&&a.owner,40),date:/^\d{4}-\d{2}-\d{2}$/.test(String(a&&a.date))?a.date:"",time:/^\d{1,2}:\d{2}$/.test(String(a&&a.time))?a.time:"",constat:cs(a&&a.constat,220),observation:cs(a&&a.observation,220)})).filter(a=>a.summary),
     risques:arr(j.risques,4).map(r=>({t:cs(r&&(r.t||r),220),niveau:/^(faible|moyen|élevé)$/.test(r&&r.niveau)?r.niveau:""})).filter(r=>r.t),
     questions:arr(j.questions,4).map(x=>cs(x,200)).filter(Boolean)};
   return(o.enbref||o.synthese||o.points.length||o.actions.length||o.decisions.length||o.risques.length||o.questions.length||o.deroule.length)?o:null}
-const infoText=o=>[o.titre,o.enbref,o.synthese,...o.points,...o.themes.map(x=>x.t),...o.deroule,...o.chiffres.map(x=>x.v+" "+x.l),...o.decisions,...o.actions.map(a=>a.summary+" "+a.owner),...o.risques.map(r=>r.t),...o.questions].join("\n");
+const infoText=o=>[o.titre,...(o.constats||[]),o.enbref,o.synthese,...o.points,...o.themes.map(x=>x.t),...o.deroule,...o.chiffres.map(x=>x.v+" "+x.l),...o.decisions,...o.actions.map(a=>a.summary+" "+a.owner+" "+(a.constat||"")+" "+(a.observation||"")),...o.risques.map(r=>r.t),...o.questions].join("\n");
 let infoBusy=false;
 async function aiInfoRun(force){
   if(!sample||!curH||editing||infoBusy)return;const h=curH;
@@ -3239,7 +3239,7 @@ function drawInfo(h){
   const meta=[dd,h.dur?h.dur+" min":"",h.who?h.who:""].filter(Boolean).join(" · ");
   t.font="700 48px "+FONT;const TL=wrapL(t,title,IW-64,2);t.font="500 24px "+FONT;const ML=wrapL(t,meta,IW-64,1);
   const hdrH=36+TL.length*58+(meta?38:0)+34;
-  B.push({h:hdrH,d:(x,y)=>{x.fillStyle="#12232e";rrect(x,P,y,IW,hdrH,26);x.fill();x.fillStyle="#ffb400";rrect(x,P+32,y+30,14,14,4);x.fill();x.font="700 20px "+FONT;x.fillText("Consigne"+(ai?" · analysé par l'IA":""),P+54,y+26);
+  B.push({h:hdrH,d:(x,y)=>{x.fillStyle="#12232e";rrect(x,P,y,IW,hdrH,26);x.fill();x.fillStyle="#ffb400";rrect(x,P+32,y+30,14,14,4);x.fill();x.font="700 20px "+FONT;x.fillText("Consigne",P+54,y+26);
     x.fillStyle="#fff";x.font="700 48px "+FONT;TL.forEach((s,i)=>x.fillText(s,P+32,y+58+i*58));if(meta){x.fillStyle="#9fb4bd";x.font="500 24px "+FONT;x.fillText(ML[0],P+32,y+58+TL.length*58+4)}}});
   if(X&&X.qualite==="faible")B.push({h:70,d:(x,y)=>{x.fillStyle="#fff3d6";rrect(x,P,y,IW,70,18);x.fill();x.fillStyle="#7a5200";x.font="700 26px "+FONT;x.fillText("⚠ Transcription de mauvaise qualité : vérifiez avant diffusion.",P+28,y+21)}});
   if(D.resume){t.font="500 34px "+FONT;const BL=wrapL(t,fullL(D.resume),IW-64,4),bh=34+BL.length*46+30;
@@ -3293,16 +3293,16 @@ function drawInfo(h){
         yy+=it.h+14})}})});
   const H=P+B.reduce((a,b)=>a+b.h+24,0)+60,[c,x]=mkC(W,H);x.fillStyle="#eef3f4";x.fillRect(0,0,W,H);x.textBaseline="top";x.textAlign="left";
   let y=P;B.forEach(b=>{b.d(x,y);x.textAlign="left";x.textBaseline="top";y+=b.h+24});
-  x.fillStyle="#5d6b74";x.font="500 20px "+FONT;x.textAlign="center";x.fillText("Fait avec Consigne d'après la transcription du "+dd+(ai?" · reformulé par l'IA":"")+". À vérifier avant diffusion.",W/2,H-P-10);
+  x.fillStyle="#5d6b74";x.font="500 20px "+FONT;x.textAlign="center";x.fillText("Fait avec Consigne d'après la transcription du "+dd+". À vérifier avant diffusion.",W/2,H-P-10);
   return c}
 window.__dbg&&(window.__dbg.v60={infoClean,aiInfoRun,drawInfo});
 
 /* ---- l'IA alimente TOUS les rendus : AG.of renvoie les contenus de l'analyse IA quand elle existe ---- */
 const _of=AG.of;
 AG.of=function(h){const A=_of.apply(this,arguments),o=h&&h.aiinfo;if(!o)return A;
-  const acts=o.actions.map(a=>{const b=localParse(a.summary);b.summary=a.summary;b.owner=a.owner||"";b.src=a.summary;
+  const acts=o.actions.map(a=>{const b=localParse(a.summary);b.summary=a.summary;b.owner=a.owner||"";b.constat=a.constat||"";b.obs=a.observation||"";b.src=a.summary;
     if(a.date){b.date=a.date;b.time=a.time||b.time||"09:00";b.dl=dmy(b)+(a.time?" "+tmS(b):"")}else{b.dl="";b.def=1}return b});
-  return{...A,resume:o.synthese||o.enbref||A.resume,decisions:o.decisions,actions:acts,questions:o.questions.map(q=>({q,r:""})),risques:o.risques.map(r=>r.t),points:o.points.length?o.points:(o.deroule.length?o.deroule:A.points),chrono:o.deroule.length?o.deroule:A.chrono,who:A.who,keys:o.points.slice(0,4)}};
+  return{...A,constats:o.constats||[],resume:o.synthese||o.enbref||A.resume,decisions:o.decisions,actions:acts,questions:o.questions.map(q=>({q,r:""})),risques:o.risques.map(r=>r.t),points:o.points.length?o.points:(o.deroule.length?o.deroule:A.points),chrono:o.deroule.length?o.deroule:A.chrono,who:A.who,keys:o.points.slice(0,4)}};
 /* lancement automatique dès qu'un rendu s'affiche et qu'une IA est disponible */
 const _rd=renderDoc;
 renderDoc=function(){const r=_rd.apply(this,arguments);try{const h=curH;if(sample&&h&&!h.aiinfo&&!h.aiinfoKo&&!infoBusy&&!editing&&$("rres")&&!$("rres").hidden&&String(h.text||"").trim().length>=40)setTimeout(()=>{if(curH===h)aiInfoRun(false)},300)}catch(e){}return r};
@@ -3460,6 +3460,80 @@ $("zoom63-t").onclick=()=>{const z=$("zoom63");z.classList.toggle("big");$("zoom
 /* résumé plus complet : 2 phrases en standard, 4 en détaillé */
 RCN.std.rs=2;RCN.det.rs=4;
 window.__dbg&&(window.__dbg.v63={});
+
+/* ---- v64 : PV structuré (constat, action, responsable, délai, observations) + partage robuste ---- */
+const cell64=v=>String(v==null||v===""?"—":v).replace(/\|/g,"/").replace(/\s+/g," ").trim();
+const _genMd64=genMd;
+genMd=function(h,p){const md=_genMd64.apply(this,arguments);
+  if(p!=="pv"||typeof md!=="string")return md;
+  const i=md.indexOf("\n## Points abordés");if(i<0)return md;
+  let A;try{A=AG.of(h)}catch(e){return md}
+  const cons=(A.constats&&A.constats.length?A.constats:[...(A.points||[]).slice(0,4),...(A.risques||[]).slice(0,2)]).filter(Boolean);
+  const acts=(A.actions||[]).slice();
+  const L=[md.slice(0,i)];
+  if(cons.length)L.push("\n## Constats\n\n"+cons.map((c,k)=>"- C"+(k+1)+" — "+c).join("\n"));
+  if((A.decisions||[]).length)L.push("\n## Décisions\n\n"+A.decisions.map((d,k)=>"- D"+(k+1)+" — "+d).join("\n"));
+  if(acts.length){
+    const rows=acts.map((a,k)=>{const dl=a.dl||(a.date?dmy(a)+(a.time&&!a.def?" "+a.time:""):"");
+      return "| A"+(k+1)+" | "+cell64(a.constat)+" | "+cell64(a.summary)+" | "+cell64(a.owner||"Non précisé")+" | "+cell64(dl||"Non précisé")+" | "+cell64(a.obs)+" |"});
+    L.push("\n## Actions à mener\n\n| N° | Constat | Action à mener | Responsable | Délai | Observations |\n|---|---|---|---|---|---|\n"+rows.join("\n"))}
+  const obs=[...(A.questions||[]).map(q=>q.q||q)].filter(Boolean);
+  if(obs.length)L.push("\n## Observations\n\n"+obs.map(q=>"- "+q).join("\n"));
+  return L.join("\n")+"\n"};
+/* ---- partage : fichier préparé à l'avance, partage immédiat, repli téléchargement jamais silencieux ---- */
+const SH64={k:"",blob:null,p:null,fail:0,t:0};
+const hash64=s=>{let x=5381;for(let i=0;i<s.length;i++)x=((x<<5)+x+s.charCodeAt(i))|0;return x};
+function key64(){try{return curH?[curH.t,tpl,fmt,hash64(docMd(curH,tpl))].join("|"):""}catch(e){return""}}
+function prep64(){if(!curH)return Promise.reject(new Error("rien"));const k=key64();
+  if(SH64.k===k){if(SH64.blob)return Promise.resolve(SH64.blob);if(SH64.p)return SH64.p}
+  SH64.k=k;SH64.blob=null;SH64.fail=0;
+  const p=buildFile().then(b=>{if(SH64.k===k)SH64.blob=b;SH64.p=null;return b},e=>{SH64.p=null;SH64.k="";throw e});SH64.p=p;p.catch(()=>{});return p}
+const _rd64=renderDoc;
+renderDoc=function(){const r=_rd64.apply(this,arguments);
+  try{$("sh-native").hidden=false}catch(e){}
+  clearTimeout(SH64.t);SH64.t=setTimeout(()=>{if(curH&&!editing)prep64().catch(()=>{})},700);return r};
+$("fmt").addEventListener("click",()=>{clearTimeout(SH64.t);SH64.t=setTimeout(()=>{if(curH&&!editing)prep64().catch(()=>{})},300)});
+$("sh-native").onclick=async()=>{if(!curH)return;
+  const name=outName(fmt),mime=MIMES[fmt],sp=$("sh-native").querySelector("span"),t0=sp&&sp.textContent;
+  let blob;
+  try{if(!(SH64.k===key64()&&SH64.blob)){if(sp)sp.textContent="Préparation…";$("sh-native").disabled=true}
+    blob=await prep64()}
+  catch(e){toast("Création du fichier impossible : "+((e&&e.message)||"erreur"));return}
+  finally{$("sh-native").disabled=false;if(sp&&t0)sp.textContent=t0}
+  const title=docTitle(curH),mk=(ty)=>new File([blob],name,{type:ty});
+  if(!navigator.share){await saveBlob(blob,name);toast("Partage indisponible ici : fichier téléchargé ("+name+"), joignez-le depuis Téléchargements.");return}
+  const cands=[mk(mime)];if(fmt==="md")cands.push(mk("text/plain"));
+  const f=cands.find(x=>{try{return navigator.canShare&&navigator.canShare({files:[x]})}catch(e){return false}});
+  if(f){
+    try{await navigator.share({files:[f],title});SH64.fail=0;return}
+    catch(e){if(e&&e.name==="AbortError")return;
+      if(e&&e.name==="NotAllowedError"&&SH64.fail++<1){toast("Fichier prêt : touchez Envoyer une nouvelle fois.");return}
+      await saveBlob(blob,name);toast("Le partage direct a échoué : fichier téléchargé ("+name+"), joignez-le depuis Téléchargements.");return}}
+  await saveBlob(blob,name);toast("Ce navigateur ne partage pas ce type de fichier : il est téléchargé ("+name+"). Utilisez WhatsApp ou E-mail pour le texte.")};
+/* WhatsApp et e-mail : si le lien est bloqué (cadre), copier le texte */
+for(const id of["sh-wa","sh-mail"]){const a=$(id);if(a&&!a.dataset.k64){a.dataset.k64=1;a.addEventListener("click",()=>{if(!SA)try{copyTxt(docPlain(curH,tpl),"Texte copié (au cas où le lien serait bloqué).")}catch(e){}})}}
+/* ---- exports : image haute découpée en tranches pleine largeur (Word, PDF : 1 page par tranche ; PowerPoint : 1 diapo) ---- */
+let EXP64=0;
+const _diag64=diag;
+diag=function(kind,h){const m=/^(.+)#(\d+)\/(\d+)$/.exec(kind);
+  if(!m)return _diag64.apply(this,arguments);
+  const d=_diag64(m[1],h);if(!d||!d.cv)return d;
+  const i=+m[2]-1,n=+m[3],key="s64|"+m[1]+"|"+h.t+"|"+d.w+"x"+d.h+"|"+i+"/"+n+"|"+d.bytes.length;
+  if(dcache[key])return dcache[key];
+  const sh=Math.ceil(d.h/n),y=i*sh,hh=Math.min(sh,d.h-y),c=document.createElement("canvas");c.width=d.w;c.height=hh;
+  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,hh);x.drawImage(d.cv,0,y,d.w,hh,0,0,d.w,hh);
+  return dcache[key]={w:c.width,h:hh,bytes:b64u8(c.toDataURL("image/png").split(",")[1]),ext:"png",jpg:b64u8(c.toDataURL("image/jpeg",.93).split(",")[1]),url:null}};
+const _pm64=parseMd;
+parseMd=function(md){const B=_pm64.apply(this,arguments);if(!EXP64||!curH)return B;
+  const lim=EXP64===2?.5:1.3,out=[];
+  for(const b of B){if(b.t!=="img"||/#/.test(b.k)){out.push(b);continue}
+    let d=null;try{d=diag(b.k,curH)}catch(e){}
+    if(!d||!d.cv||d.h/d.w<=lim){out.push(b);continue}
+    const n=Math.ceil(d.h/(d.w*lim));for(let i=1;i<=n;i++)out.push({...b,k:b.k+"#"+i+"/"+n,part:i,of:n})}
+  return out};
+const _mk64={pdf:makePdf,docx:makeDocx,pptx:makePptx};
+const w64=(f,fl)=>function(){EXP64=fl;try{return f.apply(this,arguments)}finally{EXP64=0}};
+makePdf=w64(_mk64.pdf,1);makeDocx=w64(_mk64.docx,1);makePptx=w64(_mk64.pptx,2);
 
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
@@ -3724,7 +3798,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="54";
+const VERSION="64";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
