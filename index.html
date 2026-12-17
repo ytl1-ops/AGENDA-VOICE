@@ -3166,7 +3166,7 @@ window.__dbg&&(window.__dbg.v59={missedScan,showMissed,rgPref});
 
 /* ---- v60 : synthèse structurée par l'IA (infographie, présentation) + objets visuels (anneau, thèmes, déroulé, échéances) ---- */
 const INFO_SPEC=`Tu analyses la transcription d'un enregistrement (réunion, appel, note) produite par dictée automatique : elle peut contenir des erreurs, des mots mal reconnus, des voix de fond et des passages incompréhensibles. Fais comme un très bon assistant de direction : comprends l'essentiel et restitue-le proprement.
-RÈGLES : français clair, phrases COMPLÈTES, courtes (20 mots max), autonomes. N'invente AUCUN fait, nombre, nom, date ou responsable : si ce n'est pas dit, laisse vide. Ignore les fragments incompréhensibles ou hors sujet au lieu de les recopier. Corrige les mots manifestement mal reconnus seulement si le sens est certain. Une action = quelque chose à FAIRE par quelqu'un, pas un fait passé. N'ajoute pas de date d'échéance par défaut.
+RÈGLES : français clair, phrases COMPLÈTES, courtes (20 mots max), autonomes. FIDÉLITÉ : reste au plus près des mots employés par les intervenants ; ne change ni le sens, ni les noms, ni les chiffres, ni l'ordre des échanges ; reprends les formulations dites (ne les enjolive pas, ne généralise pas) et n'omets pas un sujet traité même s'il est bref. N'invente AUCUN fait, nombre, nom, date ou responsable : si ce n'est pas dit, laisse vide. Ignore les fragments incompréhensibles ou hors sujet au lieu de les recopier. Corrige les mots manifestement mal reconnus seulement si le sens est certain. Une action = quelque chose à FAIRE par quelqu'un, pas un fait passé. N'ajoute pas de date d'échéance par défaut.
 Réponds uniquement par un JSON :
 {"titre":"titre précis, 60 car. max","enbref":"2 phrases max sur l'essentiel","synthese":"paragraphe de 5 à 8 phrases complètes : contexte, sujets traités, positions exprimées, chiffres et noms cités, conclusions. La première phrase donne l'essentiel. Du fond, pas de généralités","points":["faits et informations importants évoqués, avec chiffres et noms exacts, une phrase complète chacun, 6 max"],"qualite":"bonne|moyenne|faible (qualité de la transcription : faible si beaucoup de passages incompréhensibles)","themes":[{"t":"sujet en 4 mots max","n":1 à 5 selon le temps passé dessus}],"deroule":["étapes ou moments clés dans l'ordre, 5 max, une phrase chacune"],"chiffres":[{"v":"valeur dite (nombre, montant, date)","l":"ce qu'elle désigne"}],"decisions":["..."],"constats":["constats : faits observés, écarts, problèmes relevés, une phrase complète chacun, 6 max"],"actions":[{"summary":"verbe à l'infinitif + objet","owner":"responsable cité, sinon vide","date":"AAAA-MM-JJ ou vide","time":"HH:MM ou vide","constat":"constat auquel l'action répond, sinon vide","observation":"remarque, condition ou précision dite, sinon vide"}],"risques":[{"t":"...","niveau":"faible|moyen|élevé"}],"questions":["points restant à clarifier"]}
 Maximum : 6 constats, 6 points, 5 thèmes, 5 étapes, 4 chiffres, 5 décisions, 7 actions, 4 risques, 4 questions. Tableaux vides autorisés.`;
@@ -3479,6 +3479,8 @@ genMd=function(h,p){const md=_genMd64.apply(this,arguments);
     L.push("\n## Actions à mener\n\n| N° | Constat | Action à mener | Responsable | Délai | Observations |\n|---|---|---|---|---|---|\n"+rows.join("\n"))}
   const obs=[...(A.questions||[]).map(q=>q.q||q)].filter(Boolean);
   if(obs.length)L.push("\n## Observations\n\n"+obs.map(q=>"- "+q).join("\n"));
+  const ps=String(h.text||"").replace(/\s+/g," ").split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(x=>x.split(" ").length>=3).slice(0,60);
+  if(ps.length)L.push("\n## Propos relevés (dans l'ordre, tels que dictés)\n\n"+ps.map(x=>"- "+x).join("\n"));
   return L.join("\n")+"\n"};
 /* ---- partage : fichier préparé à l'avance, partage immédiat, repli téléchargement jamais silencieux ---- */
 const SH64={k:"",blob:null,p:null,fail:0,t:0};
@@ -3798,7 +3800,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="64";
+const VERSION="65";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
