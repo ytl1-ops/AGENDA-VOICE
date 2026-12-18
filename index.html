@@ -956,7 +956,7 @@ Transcription : """${t}"""
 Réponds uniquement en JSON : {"titre":string court (6 mots max),"resume":string (${meet?"3 à 4 phrases courtes : l'essentiel seulement, sans détail superflu, sans rien inventer":"3 à 5 phrases courtes, factuelles"}),"points":[3 à 6 points clés, phrases courtes],"decisions":[string courtes],"risques":[risques, menaces ou points d'attention cités, phrases courtes],"questions":[{"q":question posée,"r":réponse donnée ou ""}],"chrono":[faits datés dans l'ordre, "heure ou moment : fait", ou [] s'il n'y a pas de récit],"actions":[{"type":"appel"|"tache"|"rdv","summary":string court à l'infinitif (ex. "Appeler M. Kouassi (commissariat)"),"owner":string (qui doit le faire, "" si c'est l'utilisateur ou inconnu),"date":"AAAA-MM-JJ","time":"HH:MM","duration":minutes,"reminders":[minutes],"notes":string}]}
 Pas de doublons. Une action par consigne dictée (« rappelle-moi », « je dois », « il faut »…), avec SA propre heure. Règles anti-invention, strictes : n'utilise que ce qui est dit dans la transcription ; aucun nom, chiffre, lieu, numéro, montant ni détail absent de la transcription ; si une information manque, laisse le champ vide ("") ; résumé et points reprennent les faits dits, sans interprétation. Règles : "lundi" = le prochain lundi ; "dans 2 heures" = maintenant + 2 h ; "ce soir" = 19:00 ; "matin" = 08:00 ; "midi" = 12:00 ; "après-midi" = 15:00 ; sans date : aujourd'hui si l'heure est à venir, sinon demain ; sans heure : 08:00 et rappel [0]. Rappels sans indication : appel→[0,10], tache→[0,30], rdv→[15,60]. Durée par défaut : appel 15, tache 30, rdv 60. Mets dans notes uniquement les détails dits (numéro, lieu, personne), sinon "".`;
   try{const r=await sample.json(p,{modelTier:meet&&t.length>6000?"standard":"quick"});if(r&&Array.isArray(r.actions)){const bad=ungrounded(r,t,meta);if(!bad.length)return r;
-      const l=localExtract(t);l.aiRefus=bad.slice(0,4);return l}}catch(e){if(e&&e.code==="not_granted")sample=null}
+      const l=localExtract(t);l.aiRefus=bad.slice(0,4);return l}}catch(e){const l=localExtract(t);l.aiErr=aiWhy(e);return l}
   return localExtract(t);
 }
 const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,0,222,556,333,1000,556,556,333,1000,667,333,1000,0,611,0,0,222,222,333,333,350,556,1000,333,1000,500,333,944,0,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],HB=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,0,278,556,500,1000,556,556,333,1000,667,333,1000,0,611,0,0,278,278,500,500,350,556,1000,333,1000,556,333,944,0,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556];
@@ -1531,7 +1531,7 @@ function cleanMd(md){md=String(md||"").trim().replace(/^```(?:markdown|md)?\s*/i
 async function aiRewrite(force){
   if(!sample||!curH||!AIT(tpl)||editing)return;
   const h=curH,p=tpl;
-  if(!force&&((h.docs&&h.docs[p]!=null)||(h.aiko&&h.aiko[p])))return;
+  if(!force&&((h.docs&&h.docs[p]!=null)||(h.aiko&&h.aiko[p]&&Date.now()-h.aiko[p]<6e5)))return;
   if(String(h.text||"").trim().length<40)return;
   const my=++aiSeq;setAi("Rédaction en cours…");
   try{
@@ -1543,11 +1543,10 @@ async function aiRewrite(force){
     if(!force&&h.docs&&h.docs[p]!=null)return;
     h.docs=h.docs||{};h.docs[p]=bad.length?md+"\n\n## À vérifier\nCes éléments ne figurent pas dans la transcription : "+bad.join(", ")+".":md;h.ai=h.ai||{};h.ai[p]=1;saveHist(h);
     if(curH===h&&tpl===p&&!editing)renderDoc();
-    if(my===aiSeq)setAi(bad.length?"Rédigé par l'IA. Contrôle anti-invention : "+bad.length+" élément(s) à vérifier, listés en bas du document.":"Rédigé par l'IA. Contrôle anti-invention : tout figure dans la transcription.");
+    if(my===aiSeq)setAi(bad.length?"Rédigé par l'IA ("+aiWho()+"). Contrôle anti-invention : "+bad.length+" élément(s) à vérifier, listés en bas du document.":"Rédigé par l'IA ("+aiWho()+"). Contrôle anti-invention : tout figure dans la transcription.");
   }catch(e){
-    if(e&&e.code==="not_granted")sample=null;
-    h.aiko=h.aiko||{};h.aiko[p]=1;
-    if(my===aiSeq)setAi(e&&e.message==="invention"?"Texte de l'IA refusé : trop d'éléments absents de la transcription. Version de l'agent local conservée.":"IA indisponible : version de l'agent local conservée.");
+    h.aiko=h.aiko||{};h.aiko[p]=Date.now();
+    if(my===aiSeq)setAi(e&&e.message==="invention"?"Texte de l'IA refusé : trop d'éléments absents de la transcription. Version simple conservée.":"⚠ IA non utilisée : "+aiWhy(e)+". Version simple conservée. Touchez « Rédiger avec l'IA » pour réessayer.");
   }finally{uiExtra()}
 }
 function uiExtra(){
@@ -1904,7 +1903,13 @@ function llmShim(c){
     return JSON.parse(t.slice(a,b+1));
   }}
 }
-function llmApply(){if(window.claude)return;const c=LLM.get();sample=c?llmShim(c):null}
+function llmApply(){if(window.claude)return;let c=LLM.get();
+  if(!c){try{const k=k62();const p=["gemini","anthropic","openai","groq"].find(x=>k[x]);if(p)c={prov:p,key:k[p],model:""}}catch(e){}}
+  sample=c?llmShim(c):null}
+/* v70 : dire clairement quelle IA travaille, et pourquoi elle échoue */
+const PRN={gemini:"Gemini",anthropic:"Claude",openai:"OpenAI",groq:"Groq"};
+function aiWho(){const l=window.lastLLM;if(!l)return"";const p=String(l.prov||"").replace(/^gw\//,"");return(PRN[p]||p||"IA")+(l.fallback?", clé de secours":"")}
+function aiWhy(e){const m=String((e&&e.message)||"");return /clé refusée|not_granted|401|403/.test(m)||(e&&e.code==="not_granted")?"clé refusée ou expirée : vérifiez-la dans Paramètres":/quota/.test(m)?"quota de la clé atteint pour aujourd'hui":/réseau|délai|injoignable/.test(m)?"pas de réseau ou réponse trop lente":"l'IA n'a pas répondu ("+m.slice(0,80)+")"}
 async function llmModels(key){try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",{headers:{"x-goog-api-key":key}});if(!r.ok)return[];const j=await r.json();const ms=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")&&/flash/i.test(m.name)&&!/image|tts|live|audio|thinking|exp|embed|robotics|computer|preview/i.test(m.name)).map(m=>m.name.replace(/^models\//,""));
   const rank=n=>(/lite/i.test(n)?1:0)+(/latest/i.test(n)?-0.5:0);return ms.sort((a,b)=>rank(a)-rank(b)||b.localeCompare(a))}catch(e){return[]}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -3504,6 +3509,7 @@ const cfgR2=cfgRender;
 cfgRender=function(){cfgR2();const k=k62(),c=LLM.get(),L=[["gemini","Gemini (Google)"],["anthropic","Claude (Anthropic)"],["openai","OpenAI"],["groq","Groq"]].filter(x=>!c||x[0]!==c.prov);
   const html='<h3>Clés de secours (optionnel)</h3><p class="mute" style="margin:0 0 6px">Si votre clé principale atteint son quota ou tombe en panne, l\'appli essaie ces clés, dans l\'ordre. Elles restent sur ce téléphone.</p>'+
     L.map(x=>'<div class="cr col"><span>'+x[1]+'</span><input class="f" type="password" autocomplete="off" spellcheck="false" id="k2-'+x[0]+'" placeholder="'+(k[x[0]]?"clé enregistrée ("+k[x[0]].length+" caractères)":"coller la clé")+'"></div>').join("")+
+    '<p class="mute" style="margin:6px 0">'+(()=>{const o=[];const c0=LLM.get();if(c0&&c0.prov!=="gw")o.push((PRN[c0.prov]||c0.prov)+" (principale)");else if(c0&&c0.prov==="gw")o.push("Passerelle");for(const p of["gemini","anthropic","openai","groq"])if(k[p]&&!(c0&&c0.prov===p))o.push(PRN[p]+(c0?" (secours)":o.length?" (secours)":" (utilisée comme principale)"));return o.length?"Ordre utilisé sur cet appareil : "+o.join(", puis ")+". Les clés restent sur l'appareil où vous les avez tapées : à refaire sur le téléphone et sur le PC.":"Aucune clé d'IA sur cet appareil : les synthèses seront simples (phrases triées)."})()+'</p>'+
     '<div class="cr"><span>Moteur<small id="k2-st">Meilleur modèle par tâche : analyses profondes puis tâches rapides, essai automatique du modèle suivant puis du fournisseur suivant.</small></span><button type="button" class="btn g" id="k2-save">Enregistrer</button></div>';
   const ins=$("cfg-body").querySelector("h3:nth-of-type(3)");$("cfg-body").insertAdjacentHTML("beforeend",html)};
 $("cfg-body").addEventListener("click",e=>{if(e.target.id!=="k2-save")return;const k=k62();for(const p of["gemini","anthropic","openai","groq"]){const i=$("k2-"+p);if(i&&i.value.trim())k[p]=i.value.trim().replace(/\s+/g,"");}
@@ -3741,7 +3747,7 @@ async function analyse0(t){
     const prev=sameNote(curH,t);
     if(prev)for(const a of acts){const o=(prev.actions||[]).find(x=>x.done&&x.summary===a.summary&&x.date===a.date&&x.time===a.time);if(o){a.done=true;a.on=false}}
     curH={t:prev?prev.t:Date.now(),...(prev&&prev.drive?{drive:prev.drive}:{}),...(prev&&prev.pc?{pc:prev.pc}:{}),...(prev&&prev.aud?{aud:prev.aud,segs:prev.segs}:{}),marks:(window.rMarks||[]).slice(),sources:(window.rSources||[]).slice(),...meta,titre:r.titre||"",points:(r.points||[]).map(String),dur:Math.round(elapsed()/6e4),text:t,resume:r.resume||"",loc:!!r.loc,decisions:(r.decisions||[]).map(String),risques:(r.risques||[]).map(String),questions:(r.questions||[]).map(q=>typeof q==="string"?{q,r:""}:{q:String(q.q||""),r:String(q.r||"")}).filter(q=>q.q),chrono:(r.chrono||[]).map(String),actions:acts};
-    showRes(curH);aiRewrite(false);$("rstate").textContent=r.aiRefus?"L'IA avait ajouté des éléments absents de votre dictée ("+r.aiRefus.join(", ")+") : j'ai gardé l'analyse fidèle, mot pour mot. Vérifiez puis inscrivez.":"Vérifiez puis inscrivez ce qui vous convient.";saveHist(curH);
+    showRes(curH);aiRewrite(false);$("rstate").textContent=r.aiErr?"⚠ IA non utilisée : "+r.aiErr+". Analyse simple à la place (phrases triées, pas rédigées).":r.aiRefus?"L'IA avait ajouté des éléments absents de votre dictée ("+r.aiRefus.join(", ")+") : j'ai gardé l'analyse fidèle, mot pour mot. Vérifiez puis inscrivez.":"Vérifiez puis inscrivez ce qui vous convient.";saveHist(curH);
     $("rres").scrollIntoView({behavior:"smooth",block:"start"});
     if(store.get("consigne-auto")!=="0"&&driveOK())saveDrive(curH);else if(curH.drive)showDrive(curH);
     if(typeof pcDir!=="undefined"&&pcDir)savePC(curH,true)}
