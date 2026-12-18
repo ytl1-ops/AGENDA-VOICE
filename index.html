@@ -904,7 +904,7 @@ async function modify(e,it,src){
   watch();return{msg};
 }
 /* ---------- enregistreur : note vocale ou réunion ---------- */
-let base="",recT0=0,recAcc=0,recIv=null,recItems=[],editIdx=null,recText="",mode="note",userStop=false,lock=null,curH=null;
+let base="",recT0=0,recAcc=0,recIv=null,recItems=[],editIdx=null,recText="",mode="note",userStop=false,lock=null,curH=null,autoRe=0;
 $("wave").innerHTML=Array.from({length:28},(_,i)=>`<span style="animation-delay:${(i*137%900)/1000}s"></span>`).join("");
 const mmss=ms=>{const m=Math.floor(ms/6e4);return(m>=60?Math.floor(m/60)+":"+pad(m%60):pad(m))+":"+pad(Math.floor(ms/1e3)%60)};
 const elapsed=()=>recAcc+(listening&&recT0?Date.now()-recT0:0);
@@ -914,7 +914,7 @@ function recStart(){
   if(mr&&mr.state==="recording"){audStop();return}
   if(window.MediaRecorder&&typeof audStart==="function"&&(!navigator.onLine||(store.get("consigne-prec")==="1"&&audGem()))){$("rstate").textContent=navigator.onLine?"Dictée précise : j'enregistre, puis l'IA transcrit à l'arrêt.":"Pas d'Internet : j'enregistre l'audio, à transcrire plus tard.";audStart();return}
   if(!dict){$("rstate").textContent="Dictée non disponible ici : touchez la zone de texte puis le micro de votre clavier.";$("rtxt").focus();return}
-  base=$("rtxt").value.trim();if(base)base+=" ";userStop=false;
+  base=$("rtxt").value.trim();if(base)base+=" ";userStop=false;autoRe=0;
   dict.start().catch(e=>{if(e&&e.code==="not_granted"){$("rstate").textContent="Micro refusé : autorisez le micro pour ce site (cadenas de la barre d'adresse), ou écrivez et utilisez le micro du clavier."}else $("rstate").textContent="Dictée indisponible ("+((e&&e.message)||"erreur")+") : touchez la zone de texte puis le micro du clavier."});
   if(mode==="reunion"&&navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>lock=l).catch(()=>{});
 }
@@ -928,21 +928,35 @@ function onDictState({state,reason,err}){
   $("rbtn").setAttribute("aria-label",listening?"Arrêter l'enregistrement":"Démarrer l'enregistrement");
   if(listening&&!was){recT0=Date.now();clearInterval(recIv);recIv=setInterval(()=>$("timer").textContent=mmss(elapsed()),500);$("rstate").textContent=mode==="reunion"?"Réunion en cours… gardez l'écran allumé":"J'enregistre… touchez pour arrêter"}
   if(!listening&&was){recAcc+=Date.now()-recT0;recT0=0;clearInterval(recIv);$("timer").textContent=mmss(recAcc);
-    if(reason==="silent"&&mode!=="reunion"){$("rstate").textContent="Je n'ai rien entendu"+(err&&err!=="no-speech"?" (code : "+err+")":"")+". Touchez le micro et parlez dès que « J'enregistre » s'affiche. Si cela recommence, fermez les autres applis qui utilisent le micro, ou utilisez le micro du clavier.";return}
+    if(reason==="silent"&&mode!=="reunion"&&!$("rtxt").value.trim()){$("rstate").textContent="Je n'ai rien entendu"+(err&&err!=="no-speech"?" (code : "+err+")":"")+". Touchez le micro et parlez dès que « J'enregistre » s'affiche. Si cela recommence, fermez les autres applis qui utilisent le micro, ou utilisez le micro du clavier.";return}
     if(reason==="hidden"){$("rstate").textContent="Enregistrement interrompu (écran éteint ou page masquée). Touchez pour reprendre.";return}
     if(mode==="reunion"&&!userStop&&!$("rec").hidden){base=$("rtxt").value.trim()+" ";dict.start().catch(()=>{$("rstate").textContent="Pause de la dictée : touchez le bouton pour reprendre la réunion."});return}
+    /* v70 : en note vocale, le navigateur coupe la dictée à la moindre pause. Avant, chaque coupure créait une note (et un fichier Drive) de plus.
+       Maintenant la dictée reprend seule tant que vous n'avez pas touché « Arrêter » ; un vrai silence (rien entendu) termine la note. */
+    if(mode!=="reunion"&&mode!=="alarme"&&reason==="ended"&&!userStop&&!$("rec").hidden&&!(window.rPausedFlag&&window.rPausedFlag())&&autoRe<40){autoRe++;base=$("rtxt").value.trim();if(base)base+=" ";
+      dict.start().then(()=>{$("rstate").textContent="J'écoute toujours… touchez pour arrêter"}).catch(()=>{if($("rtxt").value.trim())analyse($("rtxt").value);else $("rstate").textContent="Touchez pour enregistrer"});return}
     if(lock){lock.release().catch(()=>{});lock=null}
     if(window.rPausedFlag&&window.rPausedFlag()){$("rstate").textContent="En pause. Touchez « Reprendre » pour continuer.";return}if($("rtxt").value.trim()&&!$("rec").hidden)analyse($("rtxt").value);else $("rstate").textContent="Touchez pour enregistrer"}
 }
 function localExtract(t){return AG.extract(t)}
+/* v70 : noms propres et nombres écrits par l'IA qui ne figurent pas dans la dictée */
+function ungrounded(r,t,meta){
+  const src=AG.sp([t,meta&&meta.obj,meta&&meta.who].join(" ")),srcW=new Set(src.replace(/[^a-z0-9' -]/g," ").split(/[\s'-]+/).filter(Boolean)),srcN=new Set((src.match(/\d+/g)||[]).map(x=>String(+x)));
+  const txt=[r.titre,r.resume,...(r.points||[]),...(r.decisions||[]),...(r.risques||[]).map(x=>typeof x==="string"?x:x&&x.t),...(r.actions||[]).flatMap(a=>[a&&a.summary,a&&a.notes,a&&a.owner])].filter(Boolean).map(String);
+  const bad=[];for(const l of txt){
+    for(const n of l.match(/\d+/g)||[])if(!srcN.has(String(+n))&&!bad.includes(n))bad.push(n);
+    l.split(/\s+/).forEach((w,i,ws)=>{const m=w.replace(/^[^A-Za-zÀ-ÿ]+|[^A-Za-zÀ-ÿ]+$/g,"");if(!/^[A-ZÉÈ][a-zà-ÿ]{2,}$/.test(m)&&!/^[A-Z]{2,}$/.test(m))return;if(i===0||/[.!?:]$/.test(ws[i-1]))return;
+      const k=AG.sp(m);if(!srcW.has(k)&&!src.includes(k)&&!bad.includes(m))bad.push(m)})}
+  return bad}
 async function extract(t,meta){
   if(!sample)return localExtract(t);
   const now=new Date(),meet=meta.mode==="reunion";
   const p=`Tu analyses la transcription d'${meet?"une réunion":"une note vocale"} en français, pour un responsable sûreté. Maintenant : ${JOURS[now.getDay()]} ${ymd(now)} ${hm(now)} (heure locale).${meet?`\nObjet : ${meta.obj||"non précisé"}. Participants : ${meta.who||"non précisés"}.`:""}
 Transcription : """${t}"""
 Réponds uniquement en JSON : {"titre":string court (6 mots max),"resume":string (${meet?"3 à 4 phrases courtes : l'essentiel seulement, sans détail superflu, sans rien inventer":"3 à 5 phrases courtes, factuelles"}),"points":[3 à 6 points clés, phrases courtes],"decisions":[string courtes],"risques":[risques, menaces ou points d'attention cités, phrases courtes],"questions":[{"q":question posée,"r":réponse donnée ou ""}],"chrono":[faits datés dans l'ordre, "heure ou moment : fait", ou [] s'il n'y a pas de récit],"actions":[{"type":"appel"|"tache"|"rdv","summary":string court à l'infinitif (ex. "Appeler M. Kouassi (commissariat)"),"owner":string (qui doit le faire, "" si c'est l'utilisateur ou inconnu),"date":"AAAA-MM-JJ","time":"HH:MM","duration":minutes,"reminders":[minutes],"notes":string}]}
-Pas de doublons. Règles : "lundi" = le prochain lundi ; "dans 2 heures" = maintenant + 2 h ; "ce soir" = 19:00 ; "matin" = 08:00 ; "midi" = 12:00 ; "après-midi" = 15:00 ; sans date : aujourd'hui si l'heure est à venir, sinon demain ; sans heure : 08:00 et rappel [0]. Rappels sans indication : appel→[0,10], tache→[0,30], rdv→[15,60]. Durée par défaut : appel 15, tache 30, rdv 60. Mets dans notes les détails utiles (numéro, lieu, personne).`;
-  try{const r=await sample.json(p,{modelTier:meet&&t.length>6000?"standard":"quick"});if(r&&Array.isArray(r.actions))return r}catch(e){if(e&&e.code==="not_granted")sample=null}
+Pas de doublons. Une action par consigne dictée (« rappelle-moi », « je dois », « il faut »…), avec SA propre heure. Règles anti-invention, strictes : n'utilise que ce qui est dit dans la transcription ; aucun nom, chiffre, lieu, numéro, montant ni détail absent de la transcription ; si une information manque, laisse le champ vide ("") ; résumé et points reprennent les faits dits, sans interprétation. Règles : "lundi" = le prochain lundi ; "dans 2 heures" = maintenant + 2 h ; "ce soir" = 19:00 ; "matin" = 08:00 ; "midi" = 12:00 ; "après-midi" = 15:00 ; sans date : aujourd'hui si l'heure est à venir, sinon demain ; sans heure : 08:00 et rappel [0]. Rappels sans indication : appel→[0,10], tache→[0,30], rdv→[15,60]. Durée par défaut : appel 15, tache 30, rdv 60. Mets dans notes uniquement les détails dits (numéro, lieu, personne), sinon "".`;
+  try{const r=await sample.json(p,{modelTier:meet&&t.length>6000?"standard":"quick"});if(r&&Array.isArray(r.actions)){const bad=ungrounded(r,t,meta);if(!bad.length)return r;
+      const l=localExtract(t);l.aiRefus=bad.slice(0,4);return l}}catch(e){if(e&&e.code==="not_granted")sample=null}
   return localExtract(t);
 }
 const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,0,222,556,333,1000,556,556,333,1000,667,333,1000,0,611,0,0,222,222,333,333,350,556,1000,333,1000,500,333,944,0,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],HB=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,0,278,556,500,1000,556,556,333,1000,667,333,1000,0,611,0,0,278,278,500,500,350,556,1000,333,1000,556,333,944,0,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556];
@@ -1607,8 +1621,22 @@ function seg(s){
   for(const x of out){let q=[x];while(nw(q[q.length-1])>26){const last=q.pop(),ps=last.split(CONJ);let a="",i=0;while(i<ps.length-1&&nw(a+" "+ps[i])<14){a+=" "+ps[i];i++}if(!a||i>=ps.length){q.push(last);break}q.push(a.trim(),ps.slice(i).join(" "));}fin.push(...q)}
   return fin.map(x=>x.trim()).filter(Boolean);
 }
+/* v70 : « je dois appeler Stéphane à 8h30 rappelle-moi … rappelle-moi à 7h10 je dois faire du sport » = 3 consignes, pas une */
+const TMX=/(?:^|[^\d])\d{1,2}\s?(?:h|heures?)(?:\s?\d{2})?(?![\da-z])/gi;
+const CUE=/(?:^|\s)(?:je dois|il faut|j'ai à|n'oublie pas|pense à|rappelle[- ]?moi)(?=\s|$)/gi;
+function cueSplit(s){
+  s=s.replace(/\b(rappelle[- ]?moi)(?:[\s,]+rappelle[- ]?moi\b)+/gi,"$1");
+  if((s.match(TMX)||[]).length<2&&(s.match(CUE)||[]).length<2)return[s];
+  const parts=s.split(/\s+(?=(?:je dois|il faut|j'ai à|n'oublie pas|pense à|rappelle[- ]?moi\s+(?:à|a|vers|pour|demain|ce soir|ce matin|dans|le|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|\d))(?=\s|$|\d))/i);
+  const out=[];
+  for(let i=0;i<parts.length;i++){const x=parts[i].trim();if(!x)continue;
+    /* « rappelle-moi à 7h10 » seul : l'heure va avec la consigne qui suit */
+    if(/^rappelle[- ]?moi\b/i.test(x)&&x.split(/\s+/).length<=5&&i<parts.length-1){parts[i+1]=x+" "+parts[i+1];continue}
+    out.push(x.replace(/[\s,]+(?:et|puis|ensuite|donc|mais)$/i,""))}
+  return out.length?out:[s];
+}
 function sentences(t){
-  const raw=String(t||"").replace(/\r/g,"").replace(/’/g,"'").split(/(?<=[.!?…])\s+|\n+/);
+  const raw=String(t||"").replace(/\r/g,"").replace(/’/g,"'").split(/(?<=[.!?…])\s+|\n+/).flatMap(cueSplit);
   const out=[];
   for(let s of raw.flatMap(seg)){
     s=s.replace(INL," ").replace(/\s+/g," ").trim();
@@ -1629,7 +1657,7 @@ const rx={
  dec:R(/\b(?:décid[ée]s?|décision|retenu|acté|il est convenu|on garde|on valide|validé|accord (?:pour|sur)|on opte|nous optons)\b/i),
  obl:R(/\b(?:doit|doivent|il faut)\b/i),
  past:R(/\b(?:hier|la semaine dernière|ce matin|il y a eu|a eu lieu|avait|m'aviez|promis)\b/i),
- fut:R(/\b(?:doit|doivent|devra|devront|dois|devons|il faut|faut que|je vais|on va|nous allons|ils vont|vais|à faire|n'oubli\w*|pense[rz]? à|prévoir|à prévoir|il va me|elle va me)\b/i),
+ fut:R(/\b(?:doit|doivent|devra|devront|dois|devons|il faut|faut que|je vais|on va|nous allons|ils vont|vais|à faire|n'oubli\w*|pense[rz]? à|prévoir|à prévoir|il va me|elle va me|rappelle[- ]?moi)\b/i),
  imp:R(/^(?:préparer|envoyer|appeler|rappeler|commander|réparer|valider|transmettre|confirmer|vérifier|contacter|planifier|organiser|réviser|remplacer|installer|former|relire|signer|faire|passer|mettre|poser|doubler)\b/i),
  risk:R(/\b(?:(?<!analyse de )(?<!l')risques?|dangers?|menaces?|vulnérabilités?|failles?|brèche|urgent\w*|critique|grave|aggrav\w+|tant que|pourrait|élevé)\b/i),
  def:R(/^(?:le|la|l'|un|une|les)\s?[^,]{2,50}?\b(?:(?:est|sont)\s+(?:un|une|le|la|l'|les|des|du|de la)\b|désigne|signifie|correspond à|consiste à|se définit)/i),
@@ -1666,7 +1694,10 @@ function mkAct(c0,full){
   if(o2&&!/^(?:il|elle|on|je|nous|vous|ils|elles|ce|cela|ça|qui|que|tout|tous|chacun|donc|alors)$/.test(o2[1])){owner=cap(o2[1]);c=o2[3]}
   else if(o&&!PRON.test(o[1])){owner=o[1];const v=VB[o[2]];c=(["doit","doivent","va","devra"].includes(o[2])?o[3]:(v+" "+o[3]))}
   else if(R(/\b(?:je vais|je dois|dois|j'ai à)\b/i).test(c)){owner="Moi";c=c.replace(R(/^.*?\b(?:je vais|je dois|dois)\s+/i),"")}
-  c=c.replace(R(/^(?:il|elle)\s+va\s+me\s+/i),"Me ");c=cap(c.replace(/\s+/g," ").trim());
+  c=c.replace(R(/^(?:il|elle)\s+va\s+me\s+/i),"Me ");
+  /* v70 : l'intitulé ne garde ni « rappelle-moi » ni l'heure, qui va dans le champ heure */
+  c=c.replace(/^\s*rappelle[- ]?moi\s+(?:de\s+|d')?/i,"").replace(/\s*,?\s*rappelle[- ]?moi\b/gi,"").replace(/\s+(?:à|a|vers)\s+\d{1,2}\s?(?:h|heures?)(?:\s?\d{2})?(?![\da-z])/gi,"").replace(/^(?:à|a|vers)\s+\d{1,2}\s?(?:h|heures?)(?:\s?\d{2})?\s+(?:de\s+|d')?/i,"").replace(R(/^(?:demain|ce soir|ce matin|aujourd'hui)\s+(?:à\s+\d{1,2}\s?h(?:\s?\d{2})?\s+)?(?:de\s+|d')?/i),"").replace(R(/^(?:je dois|je vais|il faut)\s+/i),"");
+  c=cap(c.replace(/\s+/g," ").trim());
   const a=localParse(full||c0);a.summary=c.length>3?c:a.summary;a.owner=owner;a.dl=dl;a.src=c0;return a;
 }
 function nameAfter(ss){for(const s of ss){let m=s.match(/\b(?:avec)\s+([A-ZÉ][\wéèêëîïôöûüç-]+(?:\s+[A-ZÉ][\wéèêëîïôöûüç-]+)?)/);if(m)return m[1];m=s.match(/\b((?:Monsieur|Madame|Mme|M\.)\s+[A-ZÉ][\wéèêëîïôöûüç-]+)/);if(m)return m[1]}return""}
@@ -2149,12 +2180,13 @@ function audGem(){const c=LLM.get();return c&&(c.prov==="gemini"||c.prov==="groq
 async function audTxt(id){
   const c=audGem(),blob=await audGetBlob(id),E=m=>{const e=new Error("x");e.msg=m;return e};
   if(!blob)throw E("Enregistrement introuvable.");
+  {const o=audGet().find(x=>x.id===id);if(o&&o.dur&&o.dur<1500){const e=E("Enregistrement trop court (moins de 2 secondes) : rien à transcrire.");e.perm=1;throw e}}
   const lim=c.prov==="gemini"?14e6:24e6;
   if(blob.size>lim){const e=E("Enregistrement trop long pour la transcription en ligne (limite environ "+Math.round(lim/1e6)+" Mo). Téléchargez-le.");e.perm=1;throw e}
   const L0=selLang(),lg=L0==="auto"?"":L0.slice(0,2);let r;
   try{
     if(c.prov==="gemini"){const data=await b64(blob);
-      r=await fetch(LLMDEF.gemini.base+encodeURIComponent(c.model||LLMDEF.gemini.model)+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":c.key},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Transcris fidèlement cet enregistrement dans la langue parlée (français ou anglais). Le locuteur peut avoir un accent africain (Afrique de l'Ouest ou centrale, Côte d'Ivoire) : comprends-le. Commence chaque phrase par son horodatage exact au format [mm:ss]. Écris uniquement ce qui est dit, sans résumer, sans ajouter, sans commentaire, sans traduire. Si un passage est inaudible, écris [inaudible]."},{inline_data:{mime_type:(blob.type||"audio/webm").split(";")[0],data}}]}],generationConfig:{temperature:0}})})}
+      r=await fetch(LLMDEF.gemini.base+encodeURIComponent(c.model||LLMDEF.gemini.model)+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":c.key},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Transcris fidèlement cet enregistrement dans la langue parlée (français ou anglais). Le locuteur peut avoir un accent africain (Afrique de l'Ouest ou centrale, Côte d'Ivoire) : comprends-le. Commence chaque phrase par son horodatage exact au format [mm:ss]. Écris uniquement ce qui est dit, sans résumer, sans ajouter, sans commentaire, sans traduire. Si un passage est inaudible, écris [inaudible]. Si l'enregistrement ne contient aucune parole, réponds exactement [silence] et rien d'autre."},{inline_data:{mime_type:(blob.type||"audio/webm").split(";")[0],data}}]}],generationConfig:{temperature:0}})})}
     else{const G=c.prov==="groq",fd=new FormData(),ext=(blob.type||"").includes("mp4")?"m4a":(blob.type||"").includes("ogg")?"ogg":"webm";
       fd.append("file",blob,"audio."+ext);fd.append("model",G?"whisper-large-v3-turbo":"whisper-1");if(lg)fd.append("language",lg);fd.append("temperature","0");fd.append("response_format","verbose_json");
       r=await fetch(G?"https://api.groq.com/openai/v1/audio/transcriptions":"https://api.openai.com/v1/audio/transcriptions",{method:"POST",headers:{authorization:"Bearer "+c.key},body:fd})}}
@@ -2166,7 +2198,12 @@ async function audTxt(id){
     segs.forEach((x,i)=>x.e=i<segs.length-1?segs[i+1].s:x.s+5);
     if(segs.length>=2)t=segs.map(x=>x.t).join(" ");else{segs=[];t=raw.replace(/\[\d{1,2}:\d{2}\]\s*/g,"").trim()}}
   else{t=String(j.text||"").trim();segs=(j.segments||[]).map(s=>({s:+s.start||0,e:+s.end||0,t:String(s.text||"").trim()})).filter(x=>x.t)}
-  if(!t){const e=E("Aucun texte reconnu dans cet enregistrement.");e.perm=1;throw e}
+  /* v70 : phrases que la transcription automatique invente sur du silence ou du bruit */
+  const HALP=/(?:sous-titres? réalisés? par[^.!]*|sous-titrage[^.!]*|[^.!]*amara\.org[^.!]*|merci d'avoir regardé[^.!]*|abonnez-vous à la chaîne[^.!]*|thanks for watching[^.!]*)[.!]?/gi,SIL=/^\s*\[?(?:silence|musique|music|inaudible|rires?)\]?\s*[.…]*\s*$/i,clr=x=>String(x||"").replace(HALP,"").trim();
+  if(c.prov!=="gemini"){const ns=(j.segments||[]);if(ns.length){segs=ns.filter(x=>!(+x.no_speech_prob>0.6&&+x.avg_logprob<-0.8)).map(x=>({s:+x.start||0,e:+x.end||0,t:clr(x.text)})).filter(x=>x.t&&!SIL.test(x.t));t=segs.map(x=>x.t).join(" ").trim()}}
+  if(segs.length){segs=segs.map(x=>({...x,t:clr(x.t)})).filter(x=>x.t&&!SIL.test(x.t));t=segs.map(x=>x.t).join(" ").trim()}else t=clr(t);
+  if(SIL.test(t))t="";
+  if(!t){const e=E("Aucune parole reconnue dans cet enregistrement (silence ou bruit).");e.perm=1;throw e}
   return{t,segs}}
 let pendAud=null;
 const audMark=id=>{const L=audGet(),o=L.find(x=>x.id===id);if(o){o.txt=1;audSet(L)}};
@@ -2240,7 +2277,8 @@ window.__dbg&&(window.__dbg.looksEnglish=looksEnglish,window.__dbg.langOf=langOf
 /* ---- correction des erreurs de transcription (IA vérifiée) ---- */
 const corrOn=()=>store.get("consigne-corr")!=="0";
 const acr=s=>String(s).match(/\b[A-ZÉ]{2,}\b/g)||[]
-function okCorr(a,b){if(numsOf(a).sort().join()!==numsOf(b).sort().join())return false;const r=b.length/Math.max(1,a.length);if(r<.8||r>1.3)return false;if(acr(a).some(x=>!b.includes(x)))return false;return true}
+function okCorr(a,b){if(numsOf(a).sort().join()!==numsOf(b).sort().join())return false;
+  {const sa=AG.sp(a);if((b.match(/(?<=\S\s+)[A-ZÉÈ][a-zà-ÿ]{2,}/g)||[]).some(w=>!sa.includes(AG.sp(w))))return false}const r=b.length/Math.max(1,a.length);if(r<.8||r>1.3)return false;if(acr(a).some(x=>!b.includes(x)))return false;return true}
 function localFix(t){let x=String(t).replace(/\s+/g," ").trim();
   x=x.replace(/\b(\w{2,})\s+\1\b/gi,"$1").replace(/\s+([,.;:!?])/g,"$1").replace(/(\d)\s*(?:h|heures?)\s*(\d{2})\b/gi,"$1 h $2").replace(/(\d)\s*(?:h|heures?)\b(?!\s*\d)/gi,"$1 h");
   x=x.replace(/(^|[.!?]\s+)([a-zà-ÿ])/g,(m,a,b)=>a+b.toUpperCase());if(x&&!/[.!?]$/.test(x))x+=".";return x}
@@ -3662,13 +3700,19 @@ async function analyse0(t){
   const meta={mode,obj:$("m-obj").value.trim(),who:$("m-who").value.trim()};
   try{const r=await extract(t,meta);recText=t;
     const acts=(r.actions||[]).filter(a=>a&&a.summary&&a.date&&a.time).map(a=>({...a,type:TYPES[a.type]?a.type:"tache",on:!a.owner||a.owner==="Moi"}));
-    curH={t:Date.now(),marks:(window.rMarks||[]).slice(),sources:(window.rSources||[]).slice(),...meta,titre:r.titre||"",points:(r.points||[]).map(String),dur:Math.round(elapsed()/6e4),text:t,resume:r.resume||"",loc:!!r.loc,decisions:(r.decisions||[]).map(String),risques:(r.risques||[]).map(String),questions:(r.questions||[]).map(q=>typeof q==="string"?{q,r:""}:{q:String(q.q||""),r:String(q.r||"")}).filter(q=>q.q),chrono:(r.chrono||[]).map(String),actions:acts};
-    showRes(curH);aiRewrite(false);$("rstate").textContent="Vérifiez puis inscrivez ce qui vous convient.";saveHist(curH);
+    const prev=sameNote(curH,t);
+    if(prev)for(const a of acts){const o=(prev.actions||[]).find(x=>x.done&&x.summary===a.summary&&x.date===a.date&&x.time===a.time);if(o){a.done=true;a.on=false}}
+    curH={t:prev?prev.t:Date.now(),...(prev&&prev.drive?{drive:prev.drive}:{}),...(prev&&prev.pc?{pc:prev.pc}:{}),...(prev&&prev.aud?{aud:prev.aud,segs:prev.segs}:{}),marks:(window.rMarks||[]).slice(),sources:(window.rSources||[]).slice(),...meta,titre:r.titre||"",points:(r.points||[]).map(String),dur:Math.round(elapsed()/6e4),text:t,resume:r.resume||"",loc:!!r.loc,decisions:(r.decisions||[]).map(String),risques:(r.risques||[]).map(String),questions:(r.questions||[]).map(q=>typeof q==="string"?{q,r:""}:{q:String(q.q||""),r:String(q.r||"")}).filter(q=>q.q),chrono:(r.chrono||[]).map(String),actions:acts};
+    showRes(curH);aiRewrite(false);$("rstate").textContent=r.aiRefus?"L'IA avait ajouté des éléments absents de votre dictée ("+r.aiRefus.join(", ")+") : j'ai gardé l'analyse fidèle, mot pour mot. Vérifiez puis inscrivez.":"Vérifiez puis inscrivez ce qui vous convient.";saveHist(curH);
     $("rres").scrollIntoView({behavior:"smooth",block:"start"});
-    if(store.get("consigne-auto")!=="0"&&driveOK())saveDrive(curH);
+    if(store.get("consigne-auto")!=="0"&&driveOK())saveDrive(curH);else if(curH.drive)showDrive(curH);
     if(typeof pcDir!=="undefined"&&pcDir)savePC(curH,true)}
   finally{b.disabled=false;b.textContent="Extraire les actions"}
 }
+/* v70 : la nouvelle analyse prolonge-t-elle la note affichée (dictée reprise, ou « Extraire » relancé) ? */
+function sameNote(h,t){if(!h||!h.text)return null;const n=x=>AG.sp(String(x||"")).replace(/[^a-z0-9]/g,"");const a=n(h.text),b=n(t);if(!a||!b)return null;
+  const k=Math.min(60,a.length);return b.slice(0,k)===a.slice(0,k)?h:null}
+const noteSig=txt=>{let x=0;for(let i=0;i<txt.length;i++)x=(x*31+txt.charCodeAt(i))|0;return txt.length+":"+x};
 function renderItems(){
   const n=recItems.filter(a=>a.on&&!a.done).length;
   $("rh").textContent=recItems.length?`Actions repérées (${recItems.length})`:"Aucune action repérée";
@@ -3721,14 +3765,23 @@ async function folderId(fresh){
 }
 function showDrive(h){
   const s=$("dstat");s.textContent="";
-  if(h&&h.drive){s.append("Sauvé sur Drive · "+ko(h.drive.size)+" ");if(/^https:\/\//.test(h.drive.url||"")){const a=document.createElement("a");a.href=h.drive.url;a.target="_blank";a.rel="noopener";a.textContent="ouvrir";s.append(a)}$("dsave").hidden=true}
+  if(h&&h.drive&&h.drive.sig&&h.drive.sig!==noteSig(compact(h))){s.textContent="Version sur Drive plus courte que la note : touchez « Sauver sur Drive » pour la remplacer.";$("dsave").hidden=!driveOK()}
+  else if(h&&h.drive){s.append("Sauvé sur Drive · "+ko(h.drive.size)+" ");if(/^https:\/\//.test(h.drive.url||"")){const a=document.createElement("a");a.href=h.drive.url;a.target="_blank";a.rel="noopener";a.textContent="ouvrir";s.append(a)}$("dsave").hidden=true}
   else{const on=driveOK();s.textContent=on?"Pas encore sauvegardé sur Drive":h&&h.txt?"Gardé sur ce téléphone · .txt téléchargé":"Gardé sur ce téléphone (Drive non connecté)";$("dsave").hidden=!on}
   if(typeof showPC==="function")showPC();
 }
-async function saveDrive(h){
-  if(!h||h.drive)return;const b=$("dsave");b.disabled=true;$("dstat").textContent="Sauvegarde sur Drive…";
+async function saveDrive(h,manual){
+  if(!h)return;const txt0=compact(h),sig=noteSig(txt0);
+  if(h.drive){if(!h.drive.id||h.drive.sig===sig||(!h.drive.sig&&!manual))return;
+    /* la note a grandi : on réécrit le même fichier (version installée), sinon on prévient sans créer de doublon */
+    if(SA&&!(h.drive.gz)){try{$("dstat").textContent="Mise à jour sur Drive…";await mcp.callTool(DRV,"update_content",{fileId:h.drive.id,textContent:txt0,contentMimeType:"text/plain"});
+        h.drive.sig=sig;h.drive.size=new Blob([txt0]).size;saveHist(h);if(curH===h){showDrive(h);renderDoc()}return}
+      catch(e){if(!manual){$("dstat").textContent="Version sur Drive à mettre à jour : touchez « Sauver sur Drive ».";$("dsave").hidden=false;return}}}
+    else if(!manual){$("dstat").textContent="Version sur Drive plus courte que la note : touchez « Sauver sur Drive » pour la remplacer.";$("dsave").hidden=false;return}
+  }
+  const b=$("dsave");b.disabled=true;$("dstat").textContent="Sauvegarde sur Drive…";
   try{
-    const txt=compact(h),gz=store.get("consigne-gz")==="1",d=new Date(h.t);
+    const txt=txt0,gz=store.get("consigne-gz")==="1",d=new Date(h.t);
     const name=`Consigne ${ymd(d)} ${pad(d.getHours())}h${pad(d.getMinutes())} - ${(h.obj||h.resume||h.text).replace(/[\\/:*?"<>|\n]+/g," ").slice(0,48).trim()}.txt${gz?".gz":""}`;
     const input={title:name,disableConversionToGoogleType:true};let size;
     if(gz){const [b64,n]=await gzipB64(txt);input.base64Content=b64;input.contentMimeType="application/gzip";size=n}
@@ -3737,11 +3790,12 @@ async function saveDrive(h){
     if(pid)input.parentId=pid;
     let f;try{f=payload(await mcp.callTool(DRV,"create_file",input))}
     catch(e){if(e&&e.code==="tool_error"&&pid){store.set("consigne-drv-dossier","");pid=await folderId(true).catch(()=>"");if(pid)input.parentId=pid;else delete input.parentId;f=payload(await mcp.callTool(DRV,"create_file",input))}else throw e}
-    h.drive={id:(f&&f.id)||"",url:(f&&(f.viewUrl||f.webViewLink||f.alternateLink))||"",size};drvState="ok";saveHist(h);if(curH===h){showDrive(h);renderDoc()}toast("Enregistrement rangé sur Drive ("+ko(size)+").")
+    const old=h.drive;h.drive={id:(f&&f.id)||"",url:(f&&(f.viewUrl||f.webViewLink||f.alternateLink))||"",size,sig,gz:gz?1:0};drvState="ok";
+    if(old&&old.id&&old.id!==h.drive.id)try{await mcp.callTool(DRV,"trash_file",{fileId:old.id})}catch(e){}saveHist(h);if(curH===h){showDrive(h);renderDoc()}toast("Enregistrement rangé sur Drive ("+ko(size)+").")
   }catch(e){$("dstat").textContent=drvMsg(e);if(e&&["server_not_connected","needs_reauth","not_in_manifest","blocked_by_policy"].includes(e.code))drvState="ko"}
   finally{b.disabled=false}
 }
-$("dsave").onclick=()=>{if(curH)saveDrive(curH)};
+$("dsave").onclick=()=>{if(curH)saveDrive(curH,true)};
 $("tsave").onclick=()=>{if(!curH)return;const d=new Date(curH.t),name=`Consigne ${ymd(d)} ${pad(d.getHours())}h${pad(d.getMinutes())} - ${(curH.obj||curH.resume||curH.text).replace(/[\\/:*?"<>|\n]+/g," ").slice(0,48).trim()}.txt`;
   dlFile(fname(name.slice(0,-4))+".txt",compact(curH),"text/plain;charset=utf-8",SA?"Fichier .txt téléchargé (dossier Téléchargements).":"Si rien ne se télécharge, le texte est copié.");curH.txt=1;saveHist(curH);showDrive(curH)};
 
@@ -3756,11 +3810,11 @@ function showPC(){
 async function pcPerm(ask){
   if(!pcDir)return false;try{let p=await pcDir.queryPermission({mode:"readwrite"});if(p!=="granted"&&ask)p=await pcDir.requestPermission({mode:"readwrite"});return p==="granted"}catch(e){return false}}
 async function savePC(h,ask){
-  if(!h||h.pc||!pcDir)return;
+  if(!h||!pcDir)return;const pcTxt=compact(h),pcSig=noteSig(pcTxt);if(h.pc&&(h.pc.sig===pcSig||!h.pc.sig))return;
   if(!await pcPerm(ask)){$("psave").hidden=false;toast("Dossier du PC : touchez « Sauver sur le PC » pour l'autoriser.");return}
-  try{const d=new Date(h.t),name=`Consigne ${ymd(d)} ${pad(d.getHours())}h${pad(d.getMinutes())} - ${(h.obj||h.resume||h.text).replace(/[\\/:*?"<>|\n]+/g," ").slice(0,48).trim()}.txt`;
-    const w=await(await pcDir.getFileHandle(name,{create:true})).createWritable();await w.write(compact(h));await w.close();
-    h.pc={name,dir:pcDir.name};saveHist(h);showPC();toast("Enregistrement rangé dans le dossier "+pcDir.name+".")}
+  try{const d=new Date(h.t),name=(h.pc&&h.pc.dir===pcDir.name&&h.pc.name)||`Consigne ${ymd(d)} ${pad(d.getHours())}h${pad(d.getMinutes())} - ${(h.obj||h.resume||h.text).replace(/[\\/:*?"<>|\n]+/g," ").slice(0,48).trim()}.txt`;
+    const w=await(await pcDir.getFileHandle(name,{create:true})).createWritable();await w.write(pcTxt);await w.close();
+    h.pc={name,dir:pcDir.name,sig:pcSig};saveHist(h);showPC();toast("Enregistrement rangé dans le dossier "+pcDir.name+".")}
   catch(e){toast("Dossier du PC injoignable : choisissez-le de nouveau.")}}
 $("pcpick").onclick=async()=>{try{const d=await window.showDirectoryPicker({mode:"readwrite",id:"consigne"});pcDir=d;showPC();toast("Dossier choisi : "+d.name);try{await idb("set","pcdir",d)}catch(e){toast("Dossier choisi, mais à redonner à la prochaine ouverture.")}}catch(e){if(e&&e.name!=="AbortError")toast("Choix du dossier impossible ici : ouvrez la page directement dans Chrome.")}};
 $("pcoff").onclick=async()=>{pcDir=null;try{await idb("del","pcdir")}catch(e){}showPC();toast("Dossier du PC retiré.")};
@@ -3978,7 +4032,9 @@ const SA_TOOLS={
       else{const data=a.textContent!=null?new Blob([a.textContent],{type:a.contentMimeType}):new Blob([Uint8Array.from(atob(a.base64Content),c=>c.charCodeAt(0))],{type:a.contentMimeType});
         const fd=new FormData();fd.append("metadata",new Blob([JSON.stringify(meta)],{type:"application/json"}));fd.append("file",data);
         f=await gapi("POST","https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink",fd,{})}
-      return{id:f.id,title:f.name,viewUrl:f.webViewLink}}
+      return{id:f.id,title:f.name,viewUrl:f.webViewLink}},
+    async update_content(a){const f=await gapi("PATCH",`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(a.fileId)}?uploadType=media&fields=id,name,webViewLink`,new Blob([a.textContent],{type:a.contentMimeType||"text/plain"}),{"Content-Type":a.contentMimeType||"text/plain"});return{id:f.id,title:f.name,viewUrl:f.webViewLink}},
+    async trash_file(a){return gapi("PATCH",`${DRVAPI}/files/${encodeURIComponent(a.fileId)}`,{trashed:true})}
   }
 };
 const saMcp={
