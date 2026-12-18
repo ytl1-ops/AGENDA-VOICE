@@ -1761,7 +1761,7 @@ function label(s,max){max=max||7;s=String(s||"").replace(/\s*\[\d+\]$/,"").repla
   for(let k=0;k<2;k++)s=s.replace(R(/^(?:donc|alors|on a décidé de|nous avons décidé de|il (?:est|a été) décidé de|décision\s*:|il y a eu|il y a|on a mis|le risque(?: principal)?,?\s*c'est que|est-ce qu'on peut|est-ce que|il faut (?:aussi )?que|il faut)\s*/i),"");
   const pr=s.split(/\s*[;:]\s+|,\s+|\s+(?:mais|car|parce que|tant que)\s+/);s=(pr[0].split(/\s+/).length<=3&&pr[1]?pr[0]+" : "+pr[1]:pr[0]).replace(/[?.!]+$/,"");const w=s.split(/\s+/).filter(Boolean);
   return cap((w.length>max?w.slice(0,max).join(" ")+"…":w.join(" "))+(q?" ?":""))}
-return{sentences,analyse,of,extract,short,sp,rx,topics,gloss,label};
+return{sentences,cueSplit,analyse,of,extract,short,sp,rx,topics,gloss,label};
 })();
 /* ---- contrôle anti-invention : tout nombre ou nom propre du rendu doit figurer dans la transcription ---- */
 function verify(md,h){
@@ -2017,11 +2017,30 @@ $("qk-ics").onclick=()=>$("icsall").click();
 const ALCUE=/\b(?:\d{1,2}\s*(?:h|heures?|:)\s*\d{0,2}|dans\s+\d+|dans\s+(?:une|un|deux|trois)\b|demain|après-demain|ce soir|ce matin|cet après-midi|midi|minuit|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)/i;
 function alTitle(s,sum){let t=String(sum||s||"").trim();
   t=t.replace(/^(?:s'il te plaît[,\s]*|stp[,\s]*)/i,"").replace(/^(?:rappelle[- ]moi|rappel(?:er)?[- ]moi|mets?[- ]moi|mettre|crée|programme|règle)\s+(?:une?\s+)?(?:alarme|rappel|réveil)?\s*(?:pour|à|de|d'|que|qu')?\s*/i,"").replace(/^(?:une?\s+)?(?:alarme|rappel|réveil)\s*(?:pour|à|de|d'|:)?\s*/i,"");
-  t=t.replace(/\s+/g," ").trim();return t?t.charAt(0).toUpperCase()+t.slice(1):"Rappel"}
+  t=t.replace(/\brappel(?:le|er)?[- ]moi\b/gi," ").replace(/\b(?:à|vers)\s+\d{1,2}\s*(?:h|heures?|:)\s*\d{0,2}\b/gi," ").replace(/\bdans\s+(?:\d+|une?|deux|trois)\s+(?:minutes?|min|heures?|h)\b/gi," ")
+   .replace(/^\s*(?:(?:après-demain|demain|ce soir|ce matin|cet après-midi|aujourd'hui|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s+)+/i,"").replace(/^\s*(?:à|pour)\s+/i,"").replace(/^\s*(?:je dois|je vais|il faut que je|il faut|j'ai à|n'oublie pas de|pense à)\s+/i,"").replace(/^\s*(?:de|d'|à|pour)\s*/i,"").replace(/\s+(?:et|puis|ensuite)\s*$/i,"");
+  t=t.replace(/\s+/g," ").replace(/\s+([,.])/g,"$1").trim();return t?t.charAt(0).toUpperCase()+t.slice(1):"Rappel"}
+/* v70 : plusieurs rappels dans une même dictée = plusieurs alarmes */
+const ALDAY=/\b(?:après-demain|demain|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|\d{1,2}[\/.]\d{1,2}|\d{1,2}\s+(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre))\b/i;
+function alParts(text){let raw;try{raw=String(text).replace(/’/g,"'").split(/(?<=[.!?…;])\s+|\n+/).flatMap(AG.cueSplit)}catch(e){raw=[text]}
+  raw=raw.flatMap(x=>(x.match(/\b\d{1,2}\s*(?:h|heures?)\b/gi)||[]).length>1?x.split(/\s+(?:et|puis|ensuite)\s+(?=(?:à|vers)\s+\d{1,2}\s*(?:h|heures?)\b)/i):[x]);
+  const P=raw.map(x=>x.trim()).filter(x=>x&&ALCUE.test(x));if(P.length<2)return[text];
+  let day="";return P.map(x=>{const m=x.match(ALDAY);if(m){day=m[0];return x}return day?day+" "+x:x})}
+async function voiceAlarms(parts){$("rstate").textContent="Je règle "+parts.length+" alarmes…";const ok=[],ko=[];
+  for(const x of parts){let r;try{r=await parse(x)}catch(e){r=localParse(x)}
+    const at=r&&r.date&&r.time?new Date(r.date+"T"+r.time+":00").getTime():NaN;
+    if(!(at>Date.now())){ko.push(x);continue}
+    const title=alTitle(x,r.summary).slice(0,80);if(NA.some(a=>!a.off&&a.at===at&&a.title===title))continue;
+    naAdd({t:0,ty:r.type==="appel"?"appel":"tache",title,at});ok.push(title+" ("+naWhen(at)+")")}
+  if(listening){userStop=true;dict.stop().catch(()=>{})}
+  if(!ok.length){$("rstate").textContent="Ces heures sont déjà passées. Dites une heure à venir, par exemple « demain à 8 h ».";return}
+  closeAll();resetRec();renderAls();alBadge();open("als");setNav("alarm");
+  toast(ok.length+" alarme"+(ok.length>1?"s":"")+" réglée"+(ok.length>1?"s":"")+(ko.length?" ("+ko.length+" ignorée"+(ko.length>1?"s":"")+" : heure passée)":"")+". Touchez « Inscrire dans Agenda » sur chacune pour qu'elle sonne même téléphone fermé.")}
 async function voiceAlarm(text){
   text=String(text||"").trim();
   if(!text){$("rstate").textContent="Je n'ai rien entendu. Touchez le micro et dites par exemple : rappelle-moi d'appeler M. Kouassi demain à 9 h.";return}
   if(!ALCUE.test(text)){$("rstate").textContent="Il me manque le moment. Ajoutez-le, par exemple « demain à 8 h » ou « dans 30 minutes », puis touchez Créer l'alarme.";return}
+  const parts=alParts(text);if(parts.length>1)return voiceAlarms(parts);
   $("rstate").textContent="Je règle l'alarme…";
   let r;try{r=await parse(text)}catch(e){r=localParse(text)}
   const at=new Date(r.date+"T"+r.time+":00").getTime();
