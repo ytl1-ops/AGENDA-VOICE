@@ -1486,6 +1486,9 @@ $("gen-ins").onclick=async()=>{if(!genRes)return;if(await addVisuel(genRes.url,g
 
 /* ---- rédaction experte (méthode) + modèles personnalisés ---- */
 const CHARTE=`Tu rédiges la synthèse d'un enregistrement (réunion, appel, cours, note vocale) comme un relecteur expert. Règles :
+- Tu écris un compte rendu rédigé, pas une transcription : ne recopie jamais la dictée, ni phrase par phrase ni en morceaux. Le lecteur ne doit pas reconnaître les phrases parlées.
+- Contexte d'abord : dis en 2 ou 3 phrases de quoi il s'agit, pourquoi, qui est concerné, où et quand, seulement avec ce qui est dit.
+- Intervenants : quand plusieurs personnes parlent, rends ce que chacune a apporté (position, information, demande, engagement), sous son nom s'il est dit, sinon « un participant ». N'invente jamais un nom ni une fonction.
 - Fidélité : n'utilise que ce qui est dit. N'invente rien. Si une information manque, écris « À confirmer ».
 - Garde exactement les noms, chiffres, dates et lieux.
 - Sépare les faits, les décisions, les avis, les questions ouvertes et les actions.
@@ -1503,13 +1506,13 @@ const CHARTE=`Tu rédiges la synthèse d'un enregistrement (réunion, appel, cou
 - Format : Markdown. Commence par un titre « # ». Sections « ## ». Listes « - », tableaux avec « | ». Pas de bloc de code.`;
 const SPEC={
 securite:"Plan d'analyse de sûreté : # titre ; ## Faits (quoi, où, quand, qui, chronologie courte) ; ## Menaces et vulnérabilités ; ## Impact (humain, matériel, financier, image : seulement ce qui est dit) ; ## Niveau de risque (Faible, Moyen, Élevé ou Critique, avec une phrase de justification tirée de l'enregistrement) ; ## Mesures immédiates ; ## Actions correctives (tableau Action | Responsable | Échéance | Priorité) ; ## Points à vérifier. Omets toute section sans information. Maximum 120 mots.",
-complet:"Structure : # titre ; ligne contexte ; ## Résumé (6 à 10 phrases : contexte, enjeux, déroulé) ; ## Points clés ; ## Décisions ; ## Risques (tableau Risque | Niveau | Pourquoi) ; ## Questions ouvertes ; ## Actions (tableau N° | Action | Responsable | Échéance | Priorité).",
-court:"Structure : # titre ; ## L'essentiel (3 à 5 phrases) ; ## Décisions ; ## Actions. Maximum une page.",
+complet:"Structure : # titre ; ## Contexte (2 à 3 phrases) ; ## Interventions (une puce par intervenant, seulement s'il y a plusieurs personnes) ; ## Résumé (4 à 8 phrases rédigées : enjeux, déroulé, conclusions) ; ## Points clés ; ## Décisions ; ## Risques (tableau Risque | Niveau | Pourquoi) ; ## Questions ouvertes ; ## Actions (tableau N° | Action | Responsable | Échéance | Priorité).",
+court:"Structure : # titre ; ## L'essentiel (3 à 5 phrases rédigées, contexte compris) ; ## Décisions ; ## Actions. Maximum une page.",
 actions:"Structure : # titre ; ## Actions à faire en liste à cocher « - [ ] action (responsable) — échéance », classées par priorité ; ## À vérifier.",
 exec:"Structure pour la direction : # titre ; ## En bref (3 phrases) ; ## À retenir (3 à 5 puces) ; ## Décisions à prendre ou prises ; ## Risques majeurs ; ## Prochaines étapes. Une page.",
-pv:"Procès-verbal : # titre ; ## Informations (date, durée, participants) ; ## Points abordés (numérotés) ; ## Décisions (numérotées) ; ## Actions (tableau) ; ## Validation.",
-reunion:"Notes de réunion : # titre ; ## Contexte ; ## Confirmé ; ## À vérifier ; ## Décisions ; ## Actions par personne ; ## À transmettre (qui doit être informé de quoi) ; ## Mots-clés.",
-appel:"Compte rendu d'appel : # titre ; ## Interlocuteur ; ## Motif ; ## Échanges ; ## Engagements pris ; ## À faire ; ## À rappeler.",
+pv:"Procès-verbal : # titre ; ## Informations (date, durée, participants) ; ## Points abordés (numérotés, chacun rédigé en 2 phrases avec qui a dit quoi) ; ## Décisions (numérotées) ; ## Actions (tableau) ; ## Validation.",
+reunion:"Notes de réunion : # titre ; ## Contexte ; ## Interventions (une puce par intervenant : ce qu'il a dit, demandé ou proposé) ; ## Confirmé ; ## À vérifier ; ## Décisions ; ## Actions par personne ; ## À transmettre (qui doit être informé de quoi) ; ## Mots-clés.",
+appel:"Compte rendu d'appel : # titre ; ## Interlocuteur ; ## Motif ; ## Échanges (qui a dit quoi, rédigé) ; ## Engagements pris ; ## À faire ; ## À rappeler.",
 entretien:"Entretien : # titre ; ## Profil ; ## Synthèse de l'échange ; ## Points forts ; ## Points de vigilance ; ## Suites à donner.",
 cours:"Cours : # titre ; ## Notions clés (terme en gras : définition) ; ## À retenir ; ## Exemples ; ## Questions de révision.",
 qr:"Questions-réponses : # titre ; pour chaque question « ## Question » puis la réponse donnée, ou « Sans réponse ».",
