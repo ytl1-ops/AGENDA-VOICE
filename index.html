@@ -1414,7 +1414,7 @@ function rasterSvg(svg){return new Promise((ok,ko)=>{
   const im=new Image();im.onload=()=>{const[c,x]=mkC(1200,800);x.drawImage(im,0,0,1200,800);try{ok({url:c.toDataURL("image/jpeg",.93),w:1200,h:800})}catch(e){ko(new Error("dessin non exportable"))}};
   im.onerror=()=>ko(new Error("dessin illisible"));im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)})}
 /* v70 : image réaliste par Gemini (clé personnelle) */
-function gemKey(){const c=LLM.get();return c&&c.prov==="gemini"&&c.key?c.key:""}
+function gemKey(){const c=LLM.get();if(c&&c.prov==="gemini"&&c.key)return c.key;try{const k=k62();return k.gemini||""}catch(e){return""}}
 async function genPhoto(inst){const k=gemKey();if(!k)throw new Error("il faut une clé Gemini (Réglages, IA)");
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),90000);let r;
   try{r=await fetch(LLMDEF.gemini.base+"gemini-2.5-flash-image:generateContent",{signal:ac.signal,method:"POST",headers:{"content-type":"application/json","x-goog-api-key":k},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Crée une image claire et professionnelle, format paysage, pour illustrer une note de travail. Demande : "+inst+". N'écris aucun texte dans l'image, sauf si la demande le précise."}]}],generationConfig:{responseModalities:["IMAGE"]}})})}
@@ -3483,7 +3483,8 @@ async function co62(prov,key,model,prompt,o){
   let t=prov==="anthropic"?"{"+((j.content&&j.content[0]&&j.content[0].text)||""):prov==="gemini"?((j.candidates&&j.candidates[0]&&j.candidates[0].content&&(j.candidates[0].content.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join(""))||""):((j.choices&&j.choices[0]&&j.choices[0].message.content)||"");
   const v=rj62(t);if(!v)throw e62("réponse illisible","json");return v}
 function llmShim2(c){
-  const chain=()=>{const L=[{prov:c.prov,key:c.key,model:c.model}],k=k62();for(const p of["gemini","anthropic","openai","groq"])if(p!==c.prov&&k[p])L.push({prov:p,key:k[p]});return L};
+  /* v70 : Gemini d'abord dès qu'une clé Gemini existe (principale ou secours), les autres seulement en secours */
+  const chain=()=>{const L=[{prov:c.prov,key:c.key,model:c.model}],k=k62();for(const p of["gemini","anthropic","openai","groq"])if(p!==c.prov&&k[p])L.push({prov:p,key:k[p]});const g=L.findIndex(x=>x.prov==="gemini");if(g>0)L.unshift(L.splice(g,1)[0]);return L};
   return{json:async(prompt,o)=>{
     const deep=!(o&&o.modelTier==="quick"),errs=[],CH=chain();let allRefused=true;
     for(const P of CH){
@@ -3509,7 +3510,7 @@ const cfgR2=cfgRender;
 cfgRender=function(){cfgR2();const k=k62(),c=LLM.get(),L=[["gemini","Gemini (Google)"],["anthropic","Claude (Anthropic)"],["openai","OpenAI"],["groq","Groq"]].filter(x=>!c||x[0]!==c.prov);
   const html='<h3>Clés de secours (optionnel)</h3><p class="mute" style="margin:0 0 6px">Si votre clé principale atteint son quota ou tombe en panne, l\'appli essaie ces clés, dans l\'ordre. Elles restent sur ce téléphone.</p>'+
     L.map(x=>'<div class="cr col"><span>'+x[1]+'</span><input class="f" type="password" autocomplete="off" spellcheck="false" id="k2-'+x[0]+'" placeholder="'+(k[x[0]]?"clé enregistrée ("+k[x[0]].length+" caractères)":"coller la clé")+'"></div>').join("")+
-    '<p class="mute" style="margin:6px 0">'+(()=>{const o=[];const c0=LLM.get();if(c0&&c0.prov!=="gw")o.push((PRN[c0.prov]||c0.prov)+" (principale)");else if(c0&&c0.prov==="gw")o.push("Passerelle");for(const p of["gemini","anthropic","openai","groq"])if(k[p]&&!(c0&&c0.prov===p))o.push(PRN[p]+(c0?" (secours)":o.length?" (secours)":" (utilisée comme principale)"));return o.length?"Ordre utilisé sur cet appareil : "+o.join(", puis ")+". Les clés restent sur l'appareil où vous les avez tapées : à refaire sur le téléphone et sur le PC.":"Aucune clé d'IA sur cet appareil : les synthèses seront simples (phrases triées)."})()+'</p>'+
+    '<p class="mute" style="margin:6px 0"><b>IA utilisée</b> : '+(()=>{const c0=LLM.get();if(c0&&c0.prov==="gw")return"la passerelle Consigne.";const have=[];if(c0)have.push(c0.prov);for(const p of["gemini","anthropic","openai","groq"])if(k[p]&&!have.includes(p))have.push(p);if(!have.length)return"aucune clé sur cet appareil : les synthèses seront simples (phrases triées).";if(have.includes("gemini"))have.splice(0,have.length,"gemini",...have.filter(x=>x!=="gemini"));return PRN[have[0]]+" en principale"+(have.length>1?", puis "+have.slice(1).map(x=>PRN[x]).join(", ")+" seulement si elle échoue":"")+". Les clés restent sur l\'appareil où vous les avez tapées : à refaire sur le téléphone et sur le PC."})()+'</p>'+
     '<div class="cr"><span>Moteur<small id="k2-st">Meilleur modèle par tâche : analyses profondes puis tâches rapides, essai automatique du modèle suivant puis du fournisseur suivant.</small></span><button type="button" class="btn g" id="k2-save">Enregistrer</button></div>';
   const ins=$("cfg-body").querySelector("h3:nth-of-type(3)");$("cfg-body").insertAdjacentHTML("beforeend",html)};
 $("cfg-body").addEventListener("click",e=>{if(e.target.id!=="k2-save")return;const k=k62();for(const p of["gemini","anthropic","openai","groq"]){const i=$("k2-"+p);if(i&&i.value.trim())k[p]=i.value.trim().replace(/\s+/g,"");}
