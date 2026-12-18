@@ -2069,7 +2069,7 @@ $("tb-more").onclick=()=>{closeAll();open("drawer");setNav("more")};
 $("scrim").addEventListener("click",()=>setNav("agenda"));
 $("nsq").oninput=renderNotes;$("ns-close").onclick=()=>{closeAll();setNav("agenda")};$("al-close").onclick=()=>{closeAll();setNav("agenda")};
 $("nslist").onclick=e=>{const o=e.target.closest(".nso");if(o){const h=hist().find(x=>String(x.t)===o.dataset.t);if(h)openNote(h);return}
-  const x=e.target.closest("[data-x]");if(x){store.set("consigne-notes",JSON.stringify(hist().filter(h=>String(h.t)!==x.dataset.x)));try{showHist()}catch(e){}renderNotes();toast("Note supprimée.")}};
+  const x=e.target.closest("[data-x]");if(x){trashNote(x.dataset.x);renderNotes();toast("Note placée dans la corbeille : restaurable depuis Mes notes > Corbeille.")}};
 function toAgenda(a){const d=new Date(a.at);closeAll();resetCard();editIdx=null;fill({type:a.ty==="appel"?"appel":"tache",summary:a.ty==="appel"?a.title.replace(/^appel(?:er|le)\s+(?:à\s+)?/i,""):a.title,date:ymd(d),time:hm(d),duration:15,reminders:[0,10],notes:""},a.title);setNav("agenda")}
 $("allist").onclick=e=>{const hb=e.target.closest("[data-h]");if(hb){const a=NA.find(x=>x.id===hb.dataset.h);if(a)clockAlarm(a);return}const g=e.target.closest("[data-g]");if(g){const a=NA.find(x=>x.id===g.dataset.g);if(a)toAgenda(a);return}const b=e.target.closest("[data-d]");if(b){const a=NA.find(x=>x.id===b.dataset.d);if(a){a.off=1;saveNA();renderAls()}}};
 $("alauto").onchange=()=>{store.set("consigne-naauto",$("alauto").checked?"1":"0");toast($("alauto").checked?"Alarmes automatiques activées.":"Alarmes automatiques désactivées.")};
@@ -3883,6 +3883,51 @@ $("cfg-body").addEventListener("click",async e=>{const i=e.target.id,st=$("gw-st
     GW69.set({url:u,code:c});llmApply();st.textContent="✔ Passerelle active"+(j.name?" pour "+j.name:"")+(j.daily?" ("+j.used+"/"+j.daily+" aujourd'hui)":"")+".";toast("Passerelle enregistrée.")}
   catch(err){st.textContent="Passerelle injoignable : vérifiez l'adresse et votre connexion."}});
 
+/* ---- v70 : corbeille des rendus (une note supprimée y est rangée, restaurable) ---- */
+const TR70K="consigne-corbeille",TR70MAX=30;
+function tr70(){try{const l=JSON.parse(store.get(TR70K)||"[]");return Array.isArray(l)?l.filter(x=>x&&x.h&&x.h.t):[]}catch(e){return[]}}
+function tr70Save(l){let n=Math.min(TR70MAX,l.length);while(!store.set(TR70K,JSON.stringify(l.slice(0,n)))&&n>0)n=n>4?n-4:n-1;tr70Badge()}
+/* range des notes dans la corbeille (why : "manuel" ou "limite" quand la liste dépasse 15 notes) */
+function tr70Put(notes,why){if(!notes.length)return;const now=Date.now(),ids=new Set(notes.map(h=>String(h.t)));
+  tr70Save(notes.map(h=>({h,d:now,why})).concat(tr70().filter(x=>!ids.has(String(x.h.t)))))}
+function trashNote(t){const L=hist(),h=L.find(x=>String(x.t)===String(t));if(!h)return;
+  store.set("consigne-notes",JSON.stringify(L.filter(x=>String(x.t)!==String(t))));tr70Put([h],"manuel");
+  if(curH&&String(curH.t)===String(t))curH=null;try{showHist()}catch(e){}if(!hist().length)$("hist").innerHTML='<p class="mute" style="padding:0 14px">Aucun pour l\'instant.</p>'}
+function tr70Restore(t){const T=tr70(),it=T.find(x=>String(x.h.t)===String(t));if(!it)return 0;
+  const L=hist().filter(x=>String(x.t)!==String(t));L.unshift(it.h);const out=L.slice(15);
+  store.set("consigne-notes",JSON.stringify(L.slice(0,15)));tr70Save(T.filter(x=>x!==it));if(out.length)tr70Put(out,"limite");try{showHist()}catch(e){}return 1+out.length}
+function tr70Badge(){const n=tr70().length;for(const id of["tr70-nb","tr70-nb2"]){const b=$(id);if(b)b.textContent=n?" ("+n+")":""}}
+const tr70Title=h=>(h.obj||h.titre||h.resume||h.text||"Note").replace(/\s+/g," ").trim().slice(0,80);
+const tr70When=t=>{const d=new Date(t);return JC[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()]+" · "+fh(d)};
+document.body.insertAdjacentHTML("beforeend",'<section class="sheet" id="trash" hidden role="dialog" aria-modal="true" aria-labelledby="trt" style="z-index:34"><h2 id="trt">Corbeille</h2><p class="mute" id="tr-info" style="margin:0 0 8px"></p><div id="tr-list"></div><div class="acts stick" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn g" id="tr-empty">Vider la corbeille</button><button type="button" class="btn p" id="tr-close">Fermer</button></div></section>'+
+  '<style>#trash .tri{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}#trash .tri>div:first-child{flex:1 1 240px;min-width:0}#trash .tri b{display:block;overflow-wrap:anywhere}#trash .tri small{display:block;color:var(--mute,#667)}#trash .tri .ta{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}#trash .tri .btn{white-space:nowrap}#trash .btn.dz{color:#b3261e;border-color:#b3261e}@media(min-width:900px){#trash .tri{padding:12px 4px}}</style>');
+function tr70Render(){const T=tr70();
+  $("tr-info").textContent=T.length?"Une note supprimée reste ici jusqu'à sa suppression définitive. Restaurer la remet dans Mes notes, avec sa synthèse et ses actions. "+TR70MAX+" notes au plus : au-delà, la plus ancienne est effacée.":"";
+  $("tr-list").innerHTML=T.length?T.map(x=>{const h=x.h,n=(h.actions||[]).length;return'<div class="tri"><div><b>'+esc(tr70Title(h))+'</b><small>'+(h.mode==="reunion"?"Réunion · ":"Note · ")+esc(tr70When(h.t))+" · "+n+" action"+(n>1?"s":"")+'</small><small>'+(x.why==="limite"?"Sortie de Mes notes (plus de 15 notes) le ":"Supprimée le ")+esc(tr70When(x.d))+'</small></div><div class="ta"><button type="button" class="btn p" data-r="'+h.t+'">Restaurer</button><button type="button" class="btn g dz" data-k="'+h.t+'">Supprimer définitivement</button></div></div>'}).join(""):'<p class="mute">La corbeille est vide.</p>';
+  const e=$("tr-empty");e.hidden=!T.length;e.dataset.c="";e.textContent="Vider la corbeille";e.classList.remove("dz");tr70Badge()}
+function trOpen(){closeAll();try{$("cfg").hidden=true}catch(e){}tr70Render();open("trash")}
+const tr70Close=()=>{$("trash").hidden=true;$("scrim").hidden=true};
+$("tr-close").onclick=tr70Close;$("scrim").addEventListener("click",()=>{$("trash").hidden=true});
+$("tr-list").onclick=e=>{const r=e.target.closest("[data-r]");if(r){const n=tr70Restore(r.dataset.r);tr70Render();
+    toast(n>1?"Note restaurée dans Mes notes. La plus ancienne (au-delà de 15) est passée à la corbeille.":"Note restaurée dans Mes notes.");return}
+  const k=e.target.closest("[data-k]");if(!k)return;
+  if(k.dataset.c!=="1"){k.dataset.c="1";k.textContent="Confirmer : effacer";return}
+  tr70Save(tr70().filter(x=>String(x.h.t)!==k.dataset.k));tr70Render();toast("Note effacée définitivement.")};
+$("tr-empty").onclick=()=>{const b=$("tr-empty");if(b.dataset.c!=="1"){b.dataset.c="1";b.classList.add("dz");b.textContent="Confirmer : tout effacer ("+tr70().length+")";return}
+  const n=tr70().length;tr70Save([]);tr70Render();toast(n+" note"+(n>1?"s":"")+" effacée"+(n>1?"s":"")+" définitivement.")};
+/* accès : Menu, Mes notes, Paramètres */
+(function(){const s=$("opensec");if(s&&!$("opentrash"))s.insertAdjacentHTML("afterend",'<button class="nav" id="opentrash"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Corbeille<span id="tr70-nb"></span></button>');
+  $("opentrash").onclick=trOpen;
+  const c=$("ns-close");if(c&&!$("ns-trash")){c.insertAdjacentHTML("beforebegin",'<button class="btn g" id="ns-trash" type="button">Corbeille<span id="tr70-nb2"></span></button>');$("ns-trash").onclick=trOpen}
+  tr70Badge()})();
+const _cr70=cfgRender;
+cfgRender=function(){const r=_cr70.apply(this,arguments);
+  try{const n=tr70().length,h=document.createElement("div");h.id="tr70cfg";h.innerHTML='<h3>Corbeille</h3>'+cfgRow("","Notes supprimées",n?n+" note"+(n>1?"s":"")+" à restaurer ou effacer":"vide",cfgBtn("c-trash","Ouvrir"));
+    const sec=$("cfg-body").querySelector("#gw69");if(sec)sec.before(h);else $("cfg-body").append(h)}catch(e){}
+  return r};
+$("cfg-body").addEventListener("click",e=>{if(e.target.id==="c-trash")trOpen()});
+window.__dbg&&(window.__dbg.v70={tr70,trashNote,tr70Restore,trOpen});
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
   recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);setTab(h.mode==="reunion"?"S":"A");naAuto(h);
@@ -3927,10 +3972,12 @@ $("rsave").onclick=async()=>{
 function hist(){try{return JSON.parse(store.get("consigne-notes")||"[]")}catch(e){return[]}}
 function saveHist(h){const l=hist().filter(x=>x.t!==h.t&&x.text!==h.text);l.unshift(h);
   /* v71 : si la mémoire du téléphone est pleine, on garde moins de notes anciennes au lieu d'échouer sans rien dire */
-  let n=Math.min(15,l.length),ok=false;while(n>=1&&!(ok=store.set("consigne-notes",JSON.stringify(l.slice(0,n)))))n=n>3?n-3:n-1;
+  /* et la corbeille est vidée avant de toucher aux notes */
+  let n=Math.min(15,l.length),ok=store.set("consigne-notes",JSON.stringify(l.slice(0,n)));if(!ok&&tr70().length){tr70Save([]);ok=store.set("consigne-notes",JSON.stringify(l.slice(0,n)))}
+  while(!ok&&n>=1&&!(ok=store.set("consigne-notes",JSON.stringify(l.slice(0,n)))))n=n>3?n-3:n-1;
   if(!ok)toast("⚠ Mémoire du téléphone pleine : cette note n'a pas pu être gardée ici. Enregistrez-la sur Drive ou partagez-la tout de suite.");
   else if(n<Math.min(15,l.length))toast("Mémoire presque pleine : seules les "+n+" notes les plus récentes restent sur ce téléphone.");
-  showHist()}
+  if(ok&&l.length>n)tr70Put(l.slice(n),"limite");showHist()}
 function showHist(){const l=hist();if(!l.length)return;$("hist").innerHTML=l.slice(0,6).map((h,i)=>{const d=new Date(h.t);return`<button class="hist" data-h="${i}">${esc((h.obj||h.resume||h.text).slice(0,70))}<small>${h.mode==="reunion"?"Réunion · ":""}${JC[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} · ${fh(d)} · ${(h.actions||[]).length} action${(h.actions||[]).length>1?"s":""}${h.drive?" · sur Drive":""}</small></button>`}).join("")}
 $("hist").onclick=e=>{const b=e.target.closest("[data-h]");if(!b)return;const h=hist()[+b.dataset.h];if(!h)return;closeAll();
   curH=h;recText=h.text;$("rtxt").value=h.orig||h.text;setMode(h.mode||"note");$("m-obj").value=h.obj||"";$("m-who").value=h.who||"";showRes(h);$("timer").textContent=mmss((h.dur||0)*6e4);$("rstate").textContent="Enregistrement du "+new Date(h.t).toLocaleDateString("fr-FR");open("rec")};
@@ -4129,7 +4176,8 @@ function gcalUrl(r){
   return"https://calendar.google.com/calendar/render?"+q.toString();
 }
 const icsEsc=s=>String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
-const fold=l=>{const o=[];let x=l;while(x.length>73){o.push(x.slice(0,73));x=" "+x.slice(73)}o.push(x);return o.join("\r\n")};
+/* lignes de 75 octets au plus, sans couper un accent ni un émoji */
+const fold=l=>{const E=new TextEncoder(),o=[];let x="",n=0;for(const ch of l){const k=E.encode(ch).length;if(n+k>74){o.push(x);x=" ";n=1}x+=ch;n+=k}o.push(x);return o.join("\r\n")};
 function icsText(list){
   const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Consigne//Agenda vocal//FR","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-TIMEZONE:"+TZ],now=utc(new Date());
   for(const r of list){const t=typeOf(r.summary||"",r.colorId||"");
