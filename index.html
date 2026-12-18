@@ -1413,6 +1413,22 @@ function rasterSvg(svg){return new Promise((ok,ko)=>{
   svg=svg.replace(/(<svg[^>]*?)\swidth\s*=\s*"[^"]*"/i,"$1").replace(/(<svg[^>]*?)\sheight\s*=\s*"[^"]*"/i,"$1").replace(/<svg/i,'<svg width="1200" height="800"');
   const im=new Image();im.onload=()=>{const[c,x]=mkC(1200,800);x.drawImage(im,0,0,1200,800);try{ok({url:c.toDataURL("image/jpeg",.93),w:1200,h:800})}catch(e){ko(new Error("dessin non exportable"))}};
   im.onerror=()=>ko(new Error("dessin illisible"));im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)})}
+/* v70 : image réaliste par Gemini (clé personnelle) */
+function gemKey(){const c=LLM.get();return c&&c.prov==="gemini"&&c.key?c.key:""}
+async function genPhoto(inst){const k=gemKey();if(!k)throw new Error("il faut une clé Gemini (Réglages, IA)");
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),90000);let r;
+  try{r=await fetch(LLMDEF.gemini.base+"gemini-2.5-flash-image:generateContent",{signal:ac.signal,method:"POST",headers:{"content-type":"application/json","x-goog-api-key":k},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Crée une image claire et professionnelle, format paysage, pour illustrer une note de travail. Demande : "+inst+". N'écris aucun texte dans l'image, sauf si la demande le précise."}]}],generationConfig:{responseModalities:["IMAGE"]}})})}
+  catch(e){throw new Error("réseau")}finally{clearTimeout(to)}
+  if(r.status===429)throw new Error("quota Gemini atteint, réessayez plus tard");if(!r.ok)throw new Error("Gemini a refusé ("+r.status+")");
+  const j=await r.json(),pt=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).find(x=>x.inlineData||x.inline_data);
+  const d=pt&&(pt.inlineData||pt.inline_data);if(!d||!d.data)throw new Error("Gemini n'a pas rendu d'image (demande peut-être refusée)");
+  const url="data:"+(d.mimeType||d.mime_type||"image/png")+";base64,"+d.data;
+  return await new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok({url,w:im.naturalWidth,h:im.naturalHeight});im.onerror=()=>ko(new Error("image illisible"));im.src=url})}
+const IMGASK=/\b(?:génère|générer|crée|créer|fais|faire|dessine|dessiner|ajoute|ajouter|mets|mettre|insère|insérer)(?:[- ](?:moi|nous))?\s+(?:une?\s+)?(?:image|illustration|photo|dessin|schéma|visuel)\s+(?:de|d'|du|des|sur|qui montre|montrant|représentant|avec)\s*([^.!?\n]{3,160})/i;
+function imgAsk(t){const m=String(t||"").match(IMGASK);return m?m[0].replace(/\s+(?:et|puis)\s*$/i,"").trim():""}
+function offerImg(t){const q=imgAsk(t);if(!q||!curH||curH.imgAsk===q)return;curH.imgAsk=q;try{saveHist(curH)}catch(e){}
+  genMode=gemKey()?"photo":sample?"ia":"local";genRes=null;$("genimg").hidden=true;$("gen-ins").hidden=true;$("geninst").value=q;genChips();
+  $("genst").textContent="Vous avez demandé une image dans la dictée. Vérifiez la consigne, puis touchez Générer.";$("gen").hidden=false}
 async function genAI(inst){
   const r=await sample.json(SVGP(inst,docTitle(curH)),{modelTier:"standard"});
   const svg=cleanSvg(r&&r.svg||"");if(!/<svg[\s>]/i.test(svg))throw new Error("la réponse ne contient pas de dessin");
@@ -1455,16 +1471,16 @@ function genLocal(inst){
   const c=drawSteps(items.slice(0,9).map(t=>({t,s:"",c:COL.autre})));return{url:c.toDataURL("image/jpeg",.94),w:c.width,h:c.height};
 }
 let genMode="local",genRes=null;
-function genChips(){const ia=!!sample;$("genmode").innerHTML=`<button type="button" data-m="local" aria-pressed="${genMode==="local"}">Schéma d'après mon texte</button><button type="button" data-m="ia" aria-pressed="${genMode==="ia"}"${ia?"":" disabled"}>Illustration par IA${ia?"":" (dans Claude)"}</button>`;
-  $("genhint").textContent=genMode==="ia"?"L'IA dessine un schéma ou une illustration vectorielle d'après votre consigne (quelques secondes). Résultat simple : vous pouvez ensuite le compléter avec « Dessiner ».":"Écrivez les étapes séparées par →, ou « organigramme : Directeur (Chef A (Agent 1, Agent 2), Chef B) », ou « cycle : Prévenir, Détecter, Réagir ».";
+function genChips(){const ia=!!sample,ph=!!gemKey();$("genmode").innerHTML=`<button type="button" data-m="local" aria-pressed="${genMode==="local"}">Schéma d'après mon texte</button><button type="button" data-m="ia" aria-pressed="${genMode==="ia"}"${ia?"":" disabled"}>Illustration par IA${ia?"":" (dans Claude)"}</button><button type="button" data-m="photo" aria-pressed="${genMode==="photo"}"${ph?"":" disabled"}>Image réaliste${ph?"":" (clé Gemini)"}</button>`;
+  $("genhint").textContent=genMode==="photo"?"Image réaliste créée par Google Gemini d'après votre consigne. Chaque image est facturée sur votre clé Gemini (environ 0,04 dollar, soit à peu près 25 FCFA, selon le tarif de Google). Les noms et chiffres écrits dans l'image peuvent être faux : vérifiez avant de partager.":genMode==="ia"?"L'IA dessine un schéma ou une illustration vectorielle d'après votre consigne (quelques secondes). Résultat simple : vous pouvez ensuite le compléter avec « Dessiner ».":"Écrivez les étapes séparées par →, ou « organigramme : Directeur (Chef A (Agent 1, Agent 2), Chef B) », ou « cycle : Prévenir, Détecter, Réagir ».";
   $("geninst").placeholder=genMode==="ia"?"Ex. : plan d'un site avec deux portails, un poste de garde et trois caméras":"Ex. : Alerte → Poste de sécurité → Chef de site → Police"}
 $("genmode").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;genMode=b.dataset.m;genChips()};
-$("sh-gen").onclick=()=>{if(!curH)return;genMode=sample?"ia":"local";genRes=null;$("genimg").hidden=true;$("gen-ins").hidden=true;$("genst").textContent="";genChips();$("gen").hidden=false;$("geninst").focus()};
+$("sh-gen").onclick=()=>{if(!curH)return;genMode=gemKey()?"photo":sample?"ia":"local";genRes=null;$("genimg").hidden=true;$("gen-ins").hidden=true;$("genst").textContent="";genChips();$("gen").hidden=false;$("geninst").focus()};
 $("gen-close").onclick=()=>{$("gen").hidden=true};
 $("gen-go").onclick=async()=>{const t=$("geninst").value.trim();if(!t){toast("Décrivez d'abord ce que vous voulez voir.");return}
   const b=$("gen-go");b.disabled=true;$("genst").textContent="Génération en cours…";
-  try{genRes=genMode==="ia"&&sample?await genAI(t):genLocal(t);$("genimg").src=genRes.url;$("genimg").hidden=false;$("gen-ins").hidden=false;$("genst").textContent=genMode==="ia"?"Dessin généré d'après votre consigne. Insérez-le ou relancez.":"Schéma construit d'après votre texte. Insérez-le ou modifiez le texte."}
-  catch(e){genRes=null;$("genimg").hidden=true;$("gen-ins").hidden=true;$("genst").textContent="Échec : "+((e&&e.message)||"erreur")+(genMode==="ia"?". Reformulez ou réessayez.":". Exemple : Alerte → Poste de sécurité → Chef de site.")}
+  try{genRes=genMode==="photo"?await genPhoto(t):genMode==="ia"&&sample?await genAI(t):genLocal(t);$("genimg").src=genRes.url;$("genimg").hidden=false;$("gen-ins").hidden=false;$("genst").textContent=genMode==="photo"?"Image créée par Gemini d'après votre consigne. Insérez-la ou relancez.":genMode==="ia"?"Dessin généré d'après votre consigne. Insérez-le ou relancez.":"Schéma construit d'après votre texte. Insérez-le ou modifiez le texte."}
+  catch(e){genRes=null;$("genimg").hidden=true;$("gen-ins").hidden=true;$("genst").textContent="Échec : "+((e&&e.message)||"erreur")+(genMode!=="local"?". Reformulez ou réessayez.":". Exemple : Alerte → Poste de sécurité → Chef de site.")}
   finally{b.disabled=false}};
 $("gen-ins").onclick=async()=>{if(!genRes)return;if(await addVisuel(genRes.url,genRes.w,genRes.h,$("geninst").value.trim().slice(0,60))){$("gen").hidden=true;toast("Image ajoutée à la synthèse.")}};
 
@@ -2055,7 +2071,7 @@ function alarmMic(){closeAll();resetRec();setMode("alarme");
   $("rt").textContent="Alarme vocale";$("rdesc").textContent="Dites ce qu'il faut vous rappeler et quand. Exemples : « rappelle-moi d'appeler M. Kouassi demain à 9 h », « alarme dans 30 minutes pour relire le rapport ».";
   $("rtxt").placeholder="Ce que je comprends s'affiche ici. Vous pouvez aussi écrire.";open("rec");recStart()}
 $("al-mic").onclick=alarmMic;$("qk-alm").onclick=alarmMic;
-async function analyse(t){const pa=pendAud;pendAud=null;const orig=String(t||"").trim(),en=looksEnglish(t);let fr=await autoFr(t);if(fr===null)return;if(mode!=="alarme"&&!en)fr=await corrFr(fr);fromVoice=false;if(!en&&fr!==orig)$("rtxt").value=fr;if(mode==="alarme")return voiceAlarm(fr);await analyse0(fr);if(pa&&curH){curH.aud=pa.id;curH.segs=pa.segs;saveHist(curH);if(!$("tabT").hidden)updateTr()}if(en&&curH){curH.orig=orig;curH.lang="en";saveHist(curH);if(!$("tabT").hidden)updateTr();$("rstate").textContent="Langue détectée : anglais. Transcription gardée en anglais ; synthèse construite sur une version française."}else if(curH&&curH.lang){delete curH.orig;delete curH.lang}}
+async function analyse(t){const pa=pendAud;pendAud=null;const orig=String(t||"").trim(),en=looksEnglish(t);let fr=await autoFr(t);if(fr===null)return;if(mode!=="alarme"&&!en)fr=await corrFr(fr);fromVoice=false;if(!en&&fr!==orig)$("rtxt").value=fr;if(mode==="alarme")return voiceAlarm(fr);await analyse0(fr);try{offerImg(fr)}catch(e){}if(pa&&curH){curH.aud=pa.id;curH.segs=pa.segs;saveHist(curH);if(!$("tabT").hidden)updateTr()}if(en&&curH){curH.orig=orig;curH.lang="en";saveHist(curH);if(!$("tabT").hidden)updateTr();$("rstate").textContent="Langue détectée : anglais. Transcription gardée en anglais ; synthèse construite sur une version française."}else if(curH&&curH.lang){delete curH.orig;delete curH.lang}}
 $("mic").addEventListener("click",()=>{if(mode==="alarme")setMode("note")},true);
 
 /* ---- sécurité des données ---- */
