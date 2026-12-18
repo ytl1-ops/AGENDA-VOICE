@@ -632,7 +632,7 @@ const iso=d=>ymd(d)+"T"+hm(d)+":00",fh=d=>d.getHours()+" h"+(d.getMinutes()?" "+
 const day0=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x},addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tokStore={get:()=>{try{return sessionStorage.getItem("consigne-jeton")}catch(e){return null}},set:v=>{try{sessionStorage.setItem("consigne-jeton",v)}catch(e){}}};try{localStorage.removeItem("consigne-jeton")}catch(e){}
-const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}}};
 let mcp=null,sample=null,dict=null,listening=false,demo=false,events=[],cur=new Date(),view="liste";
 const narrow=()=>innerWidth<700;
 
@@ -3744,11 +3744,14 @@ async function analyse0(t){
   const b=$("ranal");b.disabled=true;b.textContent="Analyse…";$("rstate").textContent="Je résume et je repère les actions…";
   const meta={mode,obj:$("m-obj").value.trim(),who:$("m-who").value.trim()};
   try{const r=await extract(t,meta);recText=t;
-    const acts=(r.actions||[]).filter(a=>a&&a.summary&&a.date&&a.time).map(a=>({...a,type:TYPES[a.type]?a.type:"tache",on:!a.owner||a.owner==="Moi"}));
+    let dflt=0;const acts=(r.actions||[]).filter(a=>a&&a.summary).map(a=>{/* v71 : une action sans date ou sans heure reconnue n'est plus écartée en silence */
+      const now=new Date();let tm=/^\d{1,2}:\d{2}$/.test(String(a.time||"").trim())?String(a.time).trim().padStart(5,"0"):"",dt=/^\d{4}-\d{2}-\d{2}$/.test(String(a.date||"").trim())?String(a.date).trim():"";
+      if(!tm||!dt){dflt++;if(!tm)tm="08:00";if(!dt)dt=ymd(new Date(ymd(now)+"T"+tm+":00")>now?now:addD(now,1))}
+      return{...a,date:dt,time:tm,type:TYPES[a.type]?a.type:"tache",on:!a.owner||a.owner==="Moi"}});
     const prev=sameNote(curH,t);
     if(prev)for(const a of acts){const o=(prev.actions||[]).find(x=>x.done&&x.summary===a.summary&&x.date===a.date&&x.time===a.time);if(o){a.done=true;a.on=false}}
     curH={t:prev?prev.t:Date.now(),...(prev&&prev.drive?{drive:prev.drive}:{}),...(prev&&prev.pc?{pc:prev.pc}:{}),...(prev&&prev.aud?{aud:prev.aud,segs:prev.segs}:{}),marks:(window.rMarks||[]).slice(),sources:(window.rSources||[]).slice(),...meta,titre:r.titre||"",points:(r.points||[]).map(String),dur:Math.round(elapsed()/6e4),text:t,resume:r.resume||"",loc:!!r.loc,decisions:(r.decisions||[]).map(String),risques:(r.risques||[]).map(String),questions:(r.questions||[]).map(q=>typeof q==="string"?{q,r:""}:{q:String(q.q||""),r:String(q.r||"")}).filter(q=>q.q),chrono:(r.chrono||[]).map(String),actions:acts};
-    showRes(curH);aiRewrite(false);$("rstate").textContent=r.aiErr?"⚠ IA non utilisée : "+r.aiErr+". Analyse simple à la place (phrases triées, pas rédigées).":r.aiRefus?"L'IA avait ajouté des éléments absents de votre dictée ("+r.aiRefus.join(", ")+") : j'ai gardé l'analyse fidèle, mot pour mot. Vérifiez puis inscrivez.":"Vérifiez puis inscrivez ce qui vous convient.";saveHist(curH);
+    showRes(curH);aiRewrite(false);$("rstate").textContent=r.aiErr?"⚠ IA non utilisée : "+r.aiErr+". Analyse simple à la place (phrases triées, pas rédigées).":r.aiRefus?"L'IA avait ajouté des éléments absents de votre dictée ("+r.aiRefus.join(", ")+") : j'ai gardé l'analyse fidèle, mot pour mot. Vérifiez puis inscrivez.":(dflt?dflt+" action"+(dflt>1?"s":"")+" sans date ou heure dite : j'ai mis une valeur par défaut (8 h, aujourd'hui ou demain), à corriger avec Modifier. ":"")+"Vérifiez puis inscrivez ce qui vous convient.";saveHist(curH);
     $("rres").scrollIntoView({behavior:"smooth",block:"start"});
     if(store.get("consigne-auto")!=="0"&&driveOK())saveDrive(curH);else if(curH.drive)showDrive(curH);
     if(typeof pcDir!=="undefined"&&pcDir)savePC(curH,true)}
@@ -3774,7 +3777,12 @@ $("rsave").onclick=async()=>{
   else toast(`${ok} inscrit${ok>1?"s":""} dans Google Agenda${ko?`, ${ko} en échec : réessayez`:""}.`);
 };
 function hist(){try{return JSON.parse(store.get("consigne-notes")||"[]")}catch(e){return[]}}
-function saveHist(h){const l=hist().filter(x=>x.t!==h.t&&x.text!==h.text);l.unshift(h);store.set("consigne-notes",JSON.stringify(l.slice(0,15)));showHist()}
+function saveHist(h){const l=hist().filter(x=>x.t!==h.t&&x.text!==h.text);l.unshift(h);
+  /* v71 : si la mémoire du téléphone est pleine, on garde moins de notes anciennes au lieu d'échouer sans rien dire */
+  let n=Math.min(15,l.length),ok=false;while(n>=1&&!(ok=store.set("consigne-notes",JSON.stringify(l.slice(0,n)))))n=n>3?n-3:n-1;
+  if(!ok)toast("⚠ Mémoire du téléphone pleine : cette note n'a pas pu être gardée ici. Enregistrez-la sur Drive ou partagez-la tout de suite.");
+  else if(n<Math.min(15,l.length))toast("Mémoire presque pleine : seules les "+n+" notes les plus récentes restent sur ce téléphone.");
+  showHist()}
 function showHist(){const l=hist();if(!l.length)return;$("hist").innerHTML=l.slice(0,6).map((h,i)=>{const d=new Date(h.t);return`<button class="hist" data-h="${i}">${esc((h.obj||h.resume||h.text).slice(0,70))}<small>${h.mode==="reunion"?"Réunion · ":""}${JC[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} · ${fh(d)} · ${(h.actions||[]).length} action${(h.actions||[]).length>1?"s":""}${h.drive?" · sur Drive":""}</small></button>`}).join("")}
 $("hist").onclick=e=>{const b=e.target.closest("[data-h]");if(!b)return;const h=hist()[+b.dataset.h];if(!h)return;closeAll();
   curH=h;recText=h.text;$("rtxt").value=h.orig||h.text;setMode(h.mode||"note");$("m-obj").value=h.obj||"";$("m-who").value=h.who||"";showRes(h);$("timer").textContent=mmss((h.dur||0)*6e4);$("rstate").textContent="Enregistrement du "+new Date(h.t).toLocaleDateString("fr-FR");open("rec")};
@@ -4014,7 +4022,7 @@ const saveLbl=()=>demo?"Valider":"Inscrire";
 
 /* ---------- mode autonome (hors Claude) : Google direct + dictée du navigateur ---------- */
 const SA=!(window.claude&&window.claude.use);
-const VERSION="69";
+const VERSION="71";
 const CLIENT_ID_DEFAUT="";/* collez ici l'identifiant client OAuth Google (…apps.googleusercontent.com) */
 const SCOPES="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/drive.file";
 let tok=null,tokenClient=null;
