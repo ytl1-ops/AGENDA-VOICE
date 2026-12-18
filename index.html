@@ -794,7 +794,7 @@ $("types").innerHTML=["appel","tache","rdv"].map(k=>`<button type="button" data-
 $("chips").innerHTML=REMS.map(([m,l])=>`<button type="button" data-m="${m}" aria-pressed="false">${l}</button>`).join("");
 $("types").onclick=e=>{const b=e.target.closest("button");if(b)for(const x of $("types").children)x.setAttribute("aria-pressed",x===b)};
 $("chips").onclick=e=>{const b=e.target.closest("button");if(b)b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")};
-const clean=t=>t.replace(/’/g,"'").replace(/\bdans\s+\d+\s*(?:minutes?|min|heures?|h)\b/gi,"").replace(/^\s*(?:rappelle[- ]moi|n'oublie pas)\s+(?:de\s+|d')?/i,"").replace(/,?\s*(rappelle[- ]moi|rappel)\b.*$/i,"").replace(/\b\d+\s*(?:minutes?|min|heures?|h)\s+(?:avant|plus tôt)\b|\bune heure avant\b|\bla veille\b/gi,"").replace(/\b(?:dans l'|l'|en |le |ce |cet |à |a )?(?:après-midi|apres-midi|matinée|matin|soirée|soir|midi)\b/gi,"").replace(/\b(?:pour |le |ce |cet )?(?:après-demain|demain|aujourd'hui|ce soir|ce matin|cet après-midi|(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)(?: prochain)?)\b/gi,"").replace(/(?:\s(?:à|vers|pour))?\s*\b\d{1,2}\s*(?:h|heures?|:)\s*(?:\d{2})?\b/gi,"").replace(/\bdans\s+\d+\s*(?:minutes?|min|heures?|h)\b/gi,"").replace(/^(?:il faut|je dois|n'oublie pas de)\s+/i,"").replace(/\s{2,}/g," ").replace(/[\s,]+$/,"").replace(/\s+(?:à|vers|pour|le)$/i,"").trim().replace(/^./,c=>c.toUpperCase());
+const clean=t=>t.replace(/’/g,"'").replace(/\bdans\s+\d+\s*(?:minutes?|min|heures?|h)\b/gi,"").replace(/^\s*(?:rappelle[- ]moi|n'oublie pas)\s+(?:(?:aussi|également|encore)\s+)?(?:de\s+|d')?/i,"").replace(/,?\s*(rappelle[- ]moi|rappel)\b.*$/i,"").replace(/\b\d+\s*(?:minutes?|min|heures?|h)\s+(?:avant|plus tôt)\b|\bune heure avant\b|\bla veille\b/gi,"").replace(/\b(?:dans l'|l'|en |le |ce |cet |à |a )?(?:après-midi|apres-midi|matinée|matin|soirée|soir|midi)\b/gi,"").replace(/\b(?:pour |le |ce |cet )?(?:après-demain|demain|aujourd'hui|ce soir|ce matin|cet après-midi|(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)(?: prochain)?)\b/gi,"").replace(/(?:\s(?:à|vers|pour))?\s*\b\d{1,2}\s*(?:h|heures?|:)\s*(?:\d{2})?\b/gi,"").replace(/\bdans\s+\d+\s*(?:minutes?|min|heures?|h)\b/gi,"").replace(/^(?:il faut|je dois|n'oublie pas de)\s+/i,"").replace(/\s{2,}/g," ").replace(/[\s,]+$/,"").replace(/\s+(?:à|vers|pour|le)$/i,"").trim().replace(/^./,c=>c.toUpperCase());
 function localParse(t){
   const s=t.toLowerCase().replace(/’/g,"'"),now=new Date();let d=new Date(now),time=null,type="tache",rem=null,dated=false;
   if(/\b(?:appel|appeler|appelle|téléphoner|téléphone|rappeler)\b/.test(s))type="appel";else if(/\b(?:rendez|rdv|réunion|rencontre|rencontrer|visite)\b/.test(s))type="rdv";
@@ -1645,7 +1645,10 @@ const CUE=/(?:^|\s)(?:je dois|il faut|j'ai à|n'oublie pas|pense à|rappelle[- ]
 function cueSplit(s){
   s=s.replace(/\b(rappelle[- ]?moi)(?:[\s,]+rappelle[- ]?moi\b)+/gi,"$1");
   if((s.match(TMX)||[]).length<2&&(s.match(CUE)||[]).length<2)return[s];
-  const parts=s.split(/\s+(?=(?:je dois|il faut|j'ai à|n'oublie pas|pense à|rappelle[- ]?moi\s+(?:à|a|vers|pour|demain|ce soir|ce matin|dans|le|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|\d))(?=\s|$|\d))/i);
+  /* v72 : « rappelle-moi d'appeler … rappelle-moi aussi de … » : chaque « rappelle-moi » ouvre une consigne ; une réunion annoncée après une heure aussi */
+  s=s.replace(/(\d{1,2}\s?(?:h|heures?)(?:\s?\d{2})?)\s+(?=(?:la|le|les|l'|une?)\s*(?:réunion|rencontre|rendez-vous|rdv|visite|séance|point|formation|mission|patrouille|audience|conférence)\b)/gi,"$1 ¶ ");
+  s=s.replace(/\s+(?=[A-ZÀ-Ý][\wÀ-ÿ'-]+\s+(?:pense|estime|trouve|croit|propose|suggère)\s+qu)/g," ¶ ");
+  const parts=s.split(/\s+¶\s+|\s+(?=(?:je dois|il faut|j'ai à|n'oublie pas|pense à|rappelle[- ]?moi)(?=\s|$|\d))/i);
   const out=[];
   for(let i=0;i<parts.length;i++){const x=parts[i].trim();if(!x)continue;
     /* « rappelle-moi à 7h10 » seul : l'heure va avec la consigne qui suit */
@@ -1675,7 +1678,7 @@ const rx={
  dec:R(/\b(?:décid[ée]s?|décision|retenu|acté|il est convenu|on garde|on valide|validé|accord (?:pour|sur)|on opte|nous optons)\b/i),
  obl:R(/\b(?:doit|doivent|il faut)\b/i),
  past:R(/\b(?:hier|la semaine dernière|ce matin|il y a eu|a eu lieu|avait|m'aviez|promis)\b/i),
- fut:R(/\b(?:doit|doivent|devra|devront|dois|devons|il faut|faut que|je vais|on va|nous allons|ils vont|vais|à faire|n'oubli\w*|pense[rz]? à|prévoir|à prévoir|il va me|elle va me|rappelle[- ]?moi)\b/i),
+ fut:R(/\b(?:doit|doivent|devra|devront|dois|devons|il faut|faut que|je vais|on va|nous allons|ils vont|vais|à faire|n'oubli\w*|pense[rz]? à|prévoir|à prévoir|il va me|elle va me|rappelle[- ]?moi|(?:est|sont) (?:prévue?s?|programmée?s?|planifiée?s?)|aura lieu|auront lieu)\b/i),
  imp:R(/^(?:préparer|envoyer|appeler|rappeler|commander|réparer|valider|transmettre|confirmer|vérifier|contacter|planifier|organiser|réviser|remplacer|installer|former|relire|signer|faire|passer|mettre|poser|doubler)\b/i),
  risk:R(/\b(?:(?<!analyse de )(?<!l')risques?|dangers?|menaces?|vulnérabilités?|failles?|brèche|urgent\w*|critique|grave|aggrav\w+|tant que|pourrait|élevé)\b/i),
  def:R(/^(?:le|la|l'|un|une|les)\s?[^,]{2,50}?\b(?:(?:est|sont)\s+(?:un|une|le|la|l'|les|des|du|de la)\b|désigne|signifie|correspond à|consiste à|se définit)/i),
@@ -1687,10 +1690,12 @@ const rx={
  crit:R(/\b(?:blessés?|morts?|décès|arme|armé\w*|incendie|otages?|explosion)\b/i),
  time:R(/\b(?:à|vers|depuis)\s+\d{1,2}\s?h(?:\s?\d{2})?\b/i)
 };
+/* v72 : « Traoré pense qu'il faut … » est un avis rapporté, pas une action */
+const OPIN=/^(?:[A-ZÀ-Ý][\wÀ-ÿ'-]+|il|elle|ils|elles|on|le \w+|la \w+)\s+(?:pense|pensent|estime|estiment|trouve|trouvent|croit|croient|propose|proposent|suggère|suggèrent)\s+qu/i;
 const T={
  q:s=>/\?$/.test(s)||rx.qs.test(s),
  dec:s=>rx.dec.test(s)&&!rx.obl.test(s),
- act:s=>!rx.past.test(s)&&(rx.fut.test(s)||rx.imp.test(s)),
+ act:s=>!rx.past.test(s)&&!OPIN.test(s)&&(rx.fut.test(s)||rx.imp.test(s)),
  risk:s=>rx.risk.test(s),def:s=>rx.def.test(s)&&s.split(/\s+/).length<=26,key:s=>rx.key.test(s),
  pos:s=>rx.pos.test(s),neg:s=>rx.neg.test(s),meas:s=>rx.meas.test(s)&&!rx.time.test(s),
  time:s=>rx.time.test(s),thr:s=>rx.thr.test(s),num:s=>/\d/.test(s)
@@ -1714,7 +1719,7 @@ function mkAct(c0,full){
   else if(R(/\b(?:je vais|je dois|dois|j'ai à)\b/i).test(c)){owner="Moi";c=c.replace(R(/^.*?\b(?:je vais|je dois|dois)\s+/i),"")}
   c=c.replace(R(/^(?:il|elle)\s+va\s+me\s+/i),"Me ");
   /* v70 : l'intitulé ne garde ni « rappelle-moi » ni l'heure, qui va dans le champ heure */
-  c=c.replace(/^\s*rappelle[- ]?moi\s+(?:de\s+|d')?/i,"").replace(/\s*,?\s*rappelle[- ]?moi\b/gi,"").replace(/\s+(?:à|a|vers)\s+\d{1,2}\s?(?:h|heures?)(?:\s?\d{2})?(?![\da-z])/gi,"").replace(/^(?:à|a|vers)\s+\d{1,2}\s?(?:h|heures?)(?:\s?\d{2})?\s+(?:de\s+|d')?/i,"").replace(R(/^(?:demain|ce soir|ce matin|aujourd'hui)\s+(?:à\s+\d{1,2}\s?h(?:\s?\d{2})?\s+)?(?:de\s+|d')?/i),"").replace(R(/^(?:je dois|je vais|il faut)\s+/i),"");
+  c=c.replace(/^\s*rappelle[- ]?moi\s+(?:(?:aussi|également|encore)\s+)?(?:de\s+|d')?/i,"").replace(/\s*,?\s*rappelle[- ]?moi\b/gi,"").replace(/\s+(?:à|a|vers)\s+\d{1,2}\s?(?:h|heures?)(?:\s?\d{2})?(?![\da-z])/gi,"").replace(/^(?:à|a|vers)\s+\d{1,2}\s?(?:h|heures?)(?:\s?\d{2})?\s+(?:de\s+|d')?/i,"").replace(R(/^(?:demain|ce soir|ce matin|aujourd'hui)\s+(?:à\s+\d{1,2}\s?h(?:\s?\d{2})?\s+)?(?:de\s+|d')?/i),"").replace(R(/^(?:je dois|je vais|il faut)\s+/i),"");
   c=cap(c.replace(/\s+/g," ").trim());
   const a=localParse(full||c0);a.summary=c.length>3?c:a.summary;a.owner=owner;a.dl=dl;a.src=c0;return a;
 }
