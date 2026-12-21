@@ -18,12 +18,16 @@ export default{async fetch(req,env){
   const H={"access-control-allow-origin":allow.includes(o)?o:allow[0],"access-control-allow-headers":"content-type,x-access-code","access-control-allow-methods":"POST,OPTIONS",vary:"origin"};
   const out=(b,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...H,"content-type":"application/json"}});
   if(req.method==="OPTIONS")return new Response(null,{status:204,headers:H});
+  /* Une page d'un autre site ne peut pas user le quota d'un code (requête navigateur = en-tête origin). */
+  if(o&&!allow.includes(o))return out({error:"origine non autorisée"},403);
   const path=new URL(req.url).pathname;if(req.method!=="POST"||!/^\/v1\/(llm|ping)$/.test(path))return out({error:"introuvable"},404);
   let codes={};try{codes=JSON.parse(env.ACCESS_CODES||"{}")}catch(e){}
   const code=req.headers.get("x-access-code")||"",who=codes[code];if(!who)return out({error:"code d'accès refusé"},401);
   const day=new Date().toISOString().slice(0,10),qk="q:"+code+":"+day;let used=0;
-  if(env.QUOTA){used=+(await env.QUOTA.get(qk))||0;if(who.daily&&used>=who.daily)return out({error:"quota du jour atteint",used,daily:who.daily},429)}
+  if(env.QUOTA)used=+(await env.QUOTA.get(qk))||0;
+  /* Le test de connexion répond même quota atteint : il dit où en est la personne. */
   if(path==="/v1/ping")return out({ok:true,name:who.name||"",used,daily:who.daily||null});
+  if(env.QUOTA&&who.daily&&used>=who.daily)return out({error:"quota du jour atteint",used,daily:who.daily},429);
   let b;try{b=await req.json()}catch(e){return out({error:"requête illisible"},400)}
   const prompt=String(b.prompt||"").slice(0,400000);if(!prompt)return out({error:"vide"},400);
   const tier=b.tier==="quick"?"quick":"deep",order=(env.PROVIDER_ORDER||"gemini,groq,anthropic,openai").split(",").filter(p=>env[KEYS[p]]);
