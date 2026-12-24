@@ -1061,7 +1061,7 @@ const byDate=l=>[...l].sort((x,y)=>((x.def||!x.date?"9999-99-99":x.date)+(x.time
 const STOP=new Set("avec dans pour cette comme mais sont nous vous être avoir fait faire plus très aussi alors donc ainsi leur leurs elles ils elle cela celui celle entre depuis sans sous chez même tout tous toute toutes ceux dont quand quoi encore pourrait peut faut doit après avant cela voici".split(" "));
 function kw(h){const f={};for(const w of(String(h.text||"")+" "+(h.resume||"")).toLowerCase().replace(/[^a-zàâäçéèêëîïôöùûüÿœ'\- ]/g," ").split(/\s+/)){if(w.length<5||STOP.has(w))continue;f[w]=(f[w]||0)+1}
   return Object.entries(f).sort((a,b)=>b[1]-a[1]||b[0].length-a[0].length).slice(0,8).map(x=>x[0])}
-const docTitle=h=>h.obj||h.titre||(h.mode==="reunion"?"Compte rendu de réunion":"Note vocale");
+const docTitle=h=>h.obj||h.titre||(h.aiinfo&&h.aiinfo.titre)||(h.mode==="reunion"?"Compte rendu de réunion":"Note vocale");
 const docMd0=(h,p)=>h&&h.docs&&h.docs[p]!=null?h.docs[p]:genMd(h,p);
 const docMd=(h,p)=>outEn(docMd0(h,p),h,p);
 const docText=(h,p)=>docMd(h,p).replace(/^\{\{\w+\}\}\s*$/gm,"").replace(/\n{3,}/g,"\n\n").trim()+"\n\nCompte rendu généré avec Consigne";
@@ -2386,7 +2386,7 @@ function wordSegs(W,txt){const u=new TextEncoder().encode(txt),D=new TextDecoder
     if(!c)c={s:s0,e:e0,n:0,a:w.start_index,w:[]};c.e=Math.max(c.e,e0);c.n++;c.b=w.end_index;c.l=c.b!=null?D.decode(u.subarray(w.start_index||0,c.b+3)).replace(/\s.*$/,""):w.text;c.w.push(w.text)}
   if(c)out.push(c);
   return out.map((x,i)=>({s:x.s,e:x.e,t:(x.b!=null?D.decode(u.subarray(x.a||0,i<out.length-1&&out[i+1].a!=null?out[i+1].a:u.length)):x.w.join(" ").replace(/(['’]) /g,"$1")).trim()})).filter(x=>x.t)}
-const P_AUD="Transcris fidèlement cet enregistrement dans la langue parlée (français ou anglais). Le locuteur peut avoir un accent africain (Afrique de l'Ouest ou centrale, Côte d'Ivoire) : comprends-le. Commence chaque phrase par son horodatage exact au format [mm:ss]. Écris uniquement ce qui est dit, sans résumer, sans ajouter, sans commentaire, sans traduire. Si un passage est inaudible, écris [inaudible]. Si l'enregistrement ne contient aucune parole, réponds exactement [silence] et rien d'autre.";
+const P_AUD="Transcris fidèlement cet enregistrement dans la langue parlée (français ou anglais). Le locuteur peut avoir un accent africain (Afrique de l'Ouest ou centrale, Côte d'Ivoire) : comprends-le. Commence chaque phrase par son horodatage exact au format [mm:ss]. Écris uniquement ce qui est dit, sans résumer, sans ajouter, sans commentaire, sans traduire. Écris les noms de lieux, d'ouvrages et d'organisations connus avec leur orthographe officielle ; si tu n'es pas certain d'un nom, écris-le comme tu l'entends. Si un passage est inaudible, écris [inaudible]. Si l'enregistrement ne contient aucune parole, réponds exactement [silence] et rien d'autre.";
 const audVoc=()=>{const o=new Set();for(const l of String(store.get("consigne-gloss")||"").split("\n")){const m=l.split(/\s*(?:=|→|->)\s*/);if(m.length===2&&m[1].trim())o.add(m[1].trim())}for(const x of String(($("m-who")||{}).value||"").split(/[,;\n]/)){const t=x.trim();if(t.length>2)o.add(t)}for(const m of (String(($("m-obj")||{}).value||"")+" "+String(store.get("consigne-memoire")||"")).match(/(?<![\wÀ-ÿ])(?:[A-ZÉ]{2,}[A-Z0-9]*|(?<=[a-zà-ÿ,] )[A-ZÉ][a-zà-ÿ]{2,})(?![\wÀ-ÿ])/g)||[])o.add(m);return[...o].map(x=>x.slice(0,60)).slice(0,200)};
 /* envoie l'audio au service de la clé enregistrée : renvoie {t,segs}, ou lève une erreur avec .msg lisible.
    Chaque service a son modèle spécialisé, puis des modèles de repli si le premier est retiré, saturé ou en panne. */
@@ -3524,17 +3524,17 @@ window.__dbg&&(window.__dbg.v59={missedScan,showMissed,rgPref});
 
 /* ---- v60 : synthèse structurée par l'IA (infographie, présentation) + objets visuels (anneau, thèmes, déroulé, échéances) ---- */
 const INFO_SPEC=`Tu analyses la transcription d'un enregistrement (réunion, appel, note) produite par dictée automatique : elle peut contenir des erreurs, des mots mal reconnus, des voix de fond et des passages incompréhensibles. Fais comme un très bon assistant de direction : comprends l'essentiel et restitue-le proprement.
-RÈGLES : français clair, phrases COMPLÈTES et autonomes, 30 mots au plus, jamais terminées par « … ». Ne coupe jamais une idée : garde la négation (ne pas, jamais, aucun), la condition (si, sauf si, tant que), la cause et la réserve (mais, car) dans la même phrase, y compris dans l'intitulé d'une action (« Changer de prestataire si le fournisseur ne répond pas avant vendredi »). Si un passage est ambigu ou inaudible, ne tranche pas : mets-le dans « questions ». FIDÉLITÉ : reste au plus près des mots employés par les intervenants ; ne change ni le sens, ni les noms, ni les chiffres, ni l'ordre des échanges ; reprends les formulations dites (ne les enjolive pas, ne généralise pas) et n'omets pas un sujet traité même s'il est bref. N'invente AUCUN fait, nombre, nom, date ou responsable : si ce n'est pas dit, laisse vide. Ignore les fragments incompréhensibles ou hors sujet au lieu de les recopier. Corrige les mots manifestement mal reconnus seulement si le sens est certain. Une action = quelque chose à FAIRE par quelqu'un, pas un fait passé. N'ajoute pas de date d'échéance par défaut.
+RÈGLES : français clair, phrases COMPLÈTES et autonomes, 30 mots au plus, jamais terminées par « … ». Ne coupe jamais une idée : garde la négation (ne pas, jamais, aucun), la condition (si, sauf si, tant que), la cause et la réserve (mais, car) dans la même phrase, y compris dans l'intitulé d'une action (« Changer de prestataire si le fournisseur ne répond pas avant vendredi »). Si un passage est ambigu ou inaudible, ne tranche pas : mets-le dans « questions ». FIDÉLITÉ : reste au plus près des mots employés par les intervenants ; ne change ni le sens, ni les noms, ni les chiffres, ni l'ordre des échanges ; reprends les formulations dites (ne les enjolive pas, ne généralise pas) et n'omets pas un sujet traité même s'il est bref. N'invente AUCUN fait, nombre, nom, date ou responsable : si ce n'est pas dit, laisse vide. Ignore les fragments incompréhensibles ou hors sujet au lieu de les recopier. Corrige les mots manifestement mal reconnus seulement si le sens est certain. DIS LES FAITS, ne décris pas l'enregistrement : jamais « La transcription détaille… », « L'enregistrement présente… », ni d'intitulé vide comme « Présentation de… » ou « Description de… » ; écris ce qui est affirmé (« Le pont mesure 55 km et relie trois villes »). Pour un exposé, un cours ou un documentaire sans décision ni action, « points » est la rubrique principale : au moins un fait précis par sujet traité, avec ses chiffres. NOMS PROPRES : un lieu, un ouvrage ou une organisation connu de tous et écrit de travers par la dictée se met dans « noms » avec son orthographe officielle, seulement si tu es certain ; jamais pour un nom de personne ; ailleurs, garde le mot de la transcription. Compare les dates citées à la date de l'enregistrement donnée plus bas : une année égale ou antérieure n'est pas future. Une action = quelque chose à FAIRE par quelqu'un, pas un fait passé. N'ajoute pas de date d'échéance par défaut.
 Réponds uniquement par un JSON :
-{"titre":"titre précis, 60 car. max","enbref":"2 phrases max sur l'essentiel","synthese":"paragraphe de 5 à 8 phrases complètes : contexte, sujets traités, positions exprimées, chiffres et noms cités, conclusions. La première phrase donne l'essentiel. Du fond, pas de généralités","points":["faits et informations importants évoqués, avec chiffres et noms exacts, une phrase complète chacun, 12 max"],"qualite":"bonne|moyenne|faible (qualité de la transcription : faible si beaucoup de passages incompréhensibles)","themes":[{"t":"sujet en 4 mots max","n":1 à 5 selon le temps passé dessus}],"deroule":["étapes ou moments clés dans l'ordre, 5 max, une phrase chacune"],"chiffres":[{"v":"valeur dite (nombre, montant, date)","l":"ce qu'elle désigne"}],"decisions":["..."],"constats":["constats : faits observés, écarts, problèmes relevés, une phrase complète chacun, 12 max"],"actions":[{"summary":"verbe à l'infinitif + objet","owner":"responsable cité, sinon vide","date":"AAAA-MM-JJ ou vide","time":"HH:MM ou vide","constat":"constat auquel l'action répond, sinon vide","observation":"remarque, condition ou précision dite, sinon vide"}],"risques":[{"t":"risque cité dans la transcription","niveau":"faible|moyen|élevé SEULEMENT si la gravité est dite explicitement, sinon vide"}],"questions":["points restant à clarifier"]}
-Maximum : 12 constats, 12 points, 5 thèmes, 5 étapes, 4 chiffres, 12 décisions, 20 actions, 8 risques, 8 questions. Un enregistrement court en demande beaucoup moins. Tableaux vides autorisés.`;
+{"titre":"titre précis, 60 car. max","enbref":"2 phrases max sur l'essentiel","synthese":"paragraphe de 5 à 8 phrases complètes : contexte, sujets traités, positions exprimées, chiffres et noms cités, conclusions. La première phrase donne l'essentiel. Du fond, pas de généralités","points":["faits et informations importants évoqués, avec chiffres et noms exacts, une phrase complète chacun, 16 max"],"qualite":"bonne|moyenne|faible (qualité de la transcription : faible si beaucoup de passages incompréhensibles)","themes":[{"t":"sujet en 4 mots max","n":1 à 5 selon la place du sujet dans la transcription}],"deroule":["faits ou étapes dans l'ordre, 5 max, une phrase complète chacun"],"chiffres":[{"v":"valeur dite (nombre, montant, date)","l":"ce qu'elle désigne"}],"decisions":["..."],"constats":["constats : faits observés, écarts, problèmes relevés, une phrase complète chacun, 12 max"],"actions":[{"summary":"verbe à l'infinitif + objet","owner":"responsable cité, sinon vide","date":"AAAA-MM-JJ ou vide","time":"HH:MM ou vide","constat":"constat auquel l'action répond, sinon vide","observation":"remarque, condition ou précision dite, sinon vide"}],"risques":[{"t":"risque cité dans la transcription","niveau":"faible|moyen|élevé SEULEMENT si la gravité est dite explicitement, sinon vide"}],"questions":["points restant à clarifier sur le fond ; rien sur la qualité de la transcription"],"noms":[{"lu":"nom tel qu'écrit dans la transcription","ecrit":"orthographe officielle certaine"}],"doutes":["mots ou passages mal reconnus, recopiés tels quels, 5 max"]}
+Maximum : 12 constats, 16 points, 5 thèmes, 5 étapes, 4 chiffres, 12 décisions, 20 actions, 8 risques, 8 questions. Un enregistrement court en demande beaucoup moins. Tableaux vides autorisés.`;
 const arr=(v,n)=>(Array.isArray(v)?v:[]).slice(0,n);
 const cs=v=>String(v==null?"":v).replace(/\s+/g," ").trim();
 /* v76 : plus de coupe au milieu d'un mot : au-delà d'une longueur anormale, on garde des phrases entières */
 const csp=(v,n)=>{const t=cs(v);n=(n||200)*4;if(t.length<=n)return t;const p=t.slice(0,n),k=Math.max(p.lastIndexOf(". "),p.lastIndexOf("! "),p.lastIndexOf("? "));return k>n*.3?p.slice(0,k+1):p.replace(/\s+\S*$/,"")};
 function infoClean(j){
   if(!j||typeof j!=="object")return null;
-  const o={constats:arr(j.constats,12).map(x=>csp(x,260)).filter(Boolean),titre:csp(j.titre,70),enbref:csp(j.enbref,320),synthese:csp(j.synthese,1400),points:arr(j.points,12).map(x=>csp(x,260)).filter(Boolean),qualite:/^(bonne|moyenne|faible)$/.test(j.qualite)?j.qualite:"",
+  const o={constats:arr(j.constats,12).map(x=>csp(x,260)).filter(Boolean),titre:csp(j.titre,70),enbref:csp(j.enbref,320),synthese:csp(j.synthese,1400),points:arr(j.points,16).map(x=>csp(x,260)).filter(Boolean),qualite:/^(bonne|moyenne|faible)$/.test(j.qualite)?j.qualite:"",
     themes:arr(j.themes,5).map(x=>({t:csp(x&&x.t,40),n:Math.max(1,Math.min(5,+(x&&x.n)||1))})).filter(x=>x.t),
     deroule:arr(j.deroule,5).map(x=>csp(x,200)).filter(Boolean),
     chiffres:arr(j.chiffres,4).map(x=>({v:csp(x&&x.v,24),l:csp(x&&x.l,50)})).filter(x=>x.v),
@@ -3555,7 +3555,7 @@ async function aiInfoRun(force){
     const p=mem+INFO_SPEC+"\n\nDate : "+fdate(h.t)+(h.dur?" · "+h.dur+" min":"")+(h.who?"\nParticipants : "+h.who:"")+(h.obj?"\nObjet : "+h.obj:"")+"\n\nTranscription :\n"+String(h.text||"").slice(0,window.llmCap?llmCap():30000);
     const r=await sample.json(p,{modelTier:"standard"});
     const o=infoClean(r);if(!o)throw new Error("vide");
-    const v=verify("# x\n\n"+infoText(o).split("\n").map(l=>"- "+l).join("\n"),h);
+    const v=verify("# x\n\n"+infoText(o).split("\n").map(l=>"- "+l).join("\n"),{...h,aiinfo:o});
     if(v.total>=4&&v.bad.length/v.total>0.3)throw new Error("invention");
     o.bad=[...new Set(v.bad)].slice(0,6);o.at=Date.now();o.by=window.lastLLM?window.lastLLM.prov+" · "+window.lastLLM.model:"";
     h.aiinfo=o;delete h.aiinfoKo;h.loc=true;if(h.docs&&h.ai){for(const k of Object.keys(h.ai))if(h.docs[k]!=null){delete h.docs[k];delete h.ai[k]}}h.aiko={};
@@ -3575,6 +3575,10 @@ uiExtra=function(){_ux.apply(this,arguments);const k=tpl;{$("sh-ai").hidden=!sam
 const _id=infoData;
 infoData=function(h){const o=h&&h.aiinfo;if(!o)return _id(h);
   return{acts:o.actions.map(a=>({summary:a.summary,owner:a.owner,date:a.date,time:a.time})),dec:o.decisions,risk:o.risques.map(r=>r.t),riskLv:o.risques.map(r=>r.niveau),qs:o.questions,resume:o.enbref,ai:o}};
+/* v78 : points importants qui ne répètent ni une décision, ni une action, ni un risque */
+const motsU=s=>new Set(AG.sp(s).split(/[^a-z0-9]+/).filter(w=>w.length>3||/\d/.test(w)));
+const pareil=(a,b)=>{const A=motsU(a),B=motsU(b);if(!A.size||!B.size)return false;let n=0;for(const w of A)if(B.has(w))n++;return n/Math.max(A.size,B.size)>=.75};
+const retenir=(h,o,n)=>{const dit=[...o.decisions,...o.actions.map(a=>a.summary),...o.risques.map(r=>r.t),...o.questions];return o.points.filter(p=>!TITRE78.test(p)&&!dit.some(d=>pareil(p,d))).slice(0,n)};
 /* présentation : mêmes contenus que l'infographie quand l'IA a analysé */
 const _gm=genMd;
 genMd=function(h,p){
@@ -3582,7 +3586,7 @@ genMd=function(h,p){
     const sub=[p2(d0.getDate())+"/"+p2(d0.getMonth()+1)+"/"+d0.getFullYear()+(h.dur?" · "+h.dur+" min":""),h.who?"Participants : "+h.who:""].filter(Boolean).join(" · ");
     const L=["# "+(o.titre||docTitle(h)),sub],S=(t,a)=>{a=(a||[]).filter(Boolean);if(a.length)L.push("","## "+t,...a)};
     S("En bref",o.enbref?[o.enbref]:[]);L.push("","## Infographie","","{{infographie}}");
-    S("Déroulé",o.deroule.map(x=>"- "+x));S("Décisions",ulS(o.decisions));
+    const re=retenir(h,o,16);S("À retenir",re.map(x=>"- "+x));if(!(re.length&&intitules(o.deroule)))S("Déroulé",o.deroule.filter(x=>!re.some(y=>pareil(x,y))).map(x=>"- "+x));S("Décisions",ulS(o.decisions));
     if(o.actions.length){const ow=o.actions.some(a=>a.owner),dd=o.actions.some(a=>a.date);
       S("Actions",(ow||dd)?mdTab(["Action",...(ow?["Responsable"]:[]),...(dd?["Échéance"]:[])],o.actions.map(a=>[a.summary,...(ow?[a.owner]:[]),...(dd?[a.date?dmy(a)+(a.time?" "+tmS(a):""):""]:[])])):ulS(o.actions.map(a=>a.summary)))}
     S("Risques",ulS(o.risques.map(r=>r.t+(r.niveau?" (niveau "+r.niveau+")":""))));S("À vérifier",ulS(o.questions));
@@ -3592,7 +3596,8 @@ genMd=function(h,p){
 /* ---- dessin : infographie avec objets ---- */
 function drawInfo(h){
   const D=infoData(h),ai=D.ai||null,X=ai||D.x||null;
-  if(!D.acts.length&&!D.dec.length&&!D.risk.length&&!D.qs.length&&!D.resume&&!(X&&X.deroule.length))return null;
+  if(!D.acts.length&&!D.dec.length&&!D.risk.length&&!D.qs.length&&!D.resume&&!(X&&(X.deroule.length||(X.points||[]).length)))return null;
+  const tous=ai?retenir(h,ai,99):[],plein=D.acts.length+D.dec.length>4,NR=plein?8:12,der=X?(tous.length&&intitules(X.deroule)?[]:X.deroule.filter(a=>!tous.slice(0,NR).some(b=>pareil(a,b)))):[];
   const W=DRW||1080,P=44,FW=W-2*P;let IW=FW;const t=mkC(10,10)[1],B=[];
   const d0=new Date(h.t),dd=String(d0.getDate()).padStart(2,"0")+"/"+String(d0.getMonth()+1).padStart(2,"0")+"/"+d0.getFullYear();
   let title=(ai&&ai.titre)||docTitle(h);if(/^(?:Note vocale|Compte rendu de réunion)$/.test(title))title=(h.mode==="reunion"?"Réunion":"Note")+" du "+d0.getDate()+" "+MOIS[d0.getMonth()];
@@ -3607,31 +3612,34 @@ function drawInfo(h){
   const KP=[["Décisions",D.dec.length,"#0b8043"],["Actions",D.acts.length,"#2f5bd3"],["Risques",D.risk.length,"#c0392b"],["À vérifier",D.qs.length,"#a06a00"]].filter(k=>k[1]>0);
   /* chiffres clés dits (IA) */
   if(X&&X.chiffres.length){const n=X.chiffres.length,g=14,w=(IW-(n-1)*g)/n;
-    B.push({h:140,d:(x,y)=>{X.chiffres.forEach((k,i)=>{const kx=P+i*(w+g);x.fillStyle="#fff";rrect(x,kx,y,w,140,20);x.fill();x.fillStyle="#12232e";rrect(x,kx,y+130,w,10,5);x.fill();x.textAlign="center";
-      let fs=56;x.font="700 "+fs+"px "+FONT;while(x.measureText(k.v).width>w-24&&fs>24){fs-=4;x.font="700 "+fs+"px "+FONT}x.fillStyle="#12232e";x.fillText(k.v,kx+w/2,y+14);
-      x.fillStyle="#4d5a63";const F2=fitL(x,k.l,w-20,54,22);F2.L.forEach((s,j)=>x.fillText(s,kx+w/2,y+76+j*F2.lh));x.textAlign="left"})}})}
+    B.push({h:152,d:(x,y)=>{X.chiffres.forEach((k,i)=>{const kx=P+i*(w+g);x.fillStyle="#fff";rrect(x,kx,y,w,152,20);x.fill();x.fillStyle="#12232e";rrect(x,kx,y+142,w,10,5);x.fill();x.textAlign="center";
+      let fs=56;x.font="700 "+fs+"px "+FONT;/* même taille pour tous les chiffres */while(X.chiffres.some(q=>x.measureText(q.v).width>w-44)&&fs>24){fs-=4;x.font="700 "+fs+"px "+FONT}x.fillStyle="#12232e";x.fillText(k.v,kx+w/2,y+14);
+      x.fillStyle="#4d5a63";const F2=fitL(x,k.l,w-20,54,22);F2.L.forEach((s,j)=>x.fillText(s,kx+w/2,y+80+j*F2.lh));x.textAlign="left"})}})}
   /* le haut occupe toute la largeur, les rubriques suivantes se rangent en colonnes */
   const nTop=B.length,GC=28,CWc=(FW-(DRC-1)*GC)/DRC;IW=CWc;
   /* anneau de répartition + thèmes */
-  if(KP.length>=2||(X&&X.themes.length)){
-    const th=X?X.themes:[],ch=250;
+  if(KP.length>=2||(X&&X.themes.length>=2)){
+    const th=X&&X.themes.length>=2?X.themes:[],an=KP.length>=2,ch=an?250:Math.max(120,80+th.length*34);/* un cercle d'une seule couleur n'apprend rien : il n'est plus dessiné */
     B.push({h:ch,d:(x,y)=>{x.fillStyle="#fff";rrect(x,P,y,IW,ch,22);x.fill();
-      const cx=P+30+100,cy=y+ch/2,R=82,tot=KP.reduce((a,k)=>a+k[1],0)||1;let a0=-Math.PI/2;x.lineWidth=36;x.lineCap="butt";
+      if(an){const cx=P+30+100,cy=y+ch/2,R=82,tot=KP.reduce((a,k)=>a+k[1],0)||1;let a0=-Math.PI/2;x.lineWidth=36;x.lineCap="butt";
       KP.forEach(k=>{const a1=a0+k[1]/tot*Math.PI*2;x.strokeStyle=k[2];x.beginPath();x.arc(cx,cy,R,a0,a1-(KP.length>1?0.03:0));x.stroke();a0=a1});
-      x.fillStyle="#12232e";x.textAlign="center";x.font="700 54px "+FONT;x.fillText(String(tot),cx,cy-34);x.fillStyle="#4d5a63";x.font="600 20px "+FONT;x.fillText("éléments",cx,cy+22);x.textAlign="left";
-      const lx=P+270;
+      x.fillStyle="#12232e";x.textAlign="center";x.font="700 54px "+FONT;x.fillText(String(tot),cx,cy-34);x.fillStyle="#4d5a63";x.font="600 20px "+FONT;x.fillText("éléments",cx,cy+22);x.textAlign="left";}
+      const lx=an?P+270:P+32;
       if(th.length){x.fillStyle="#12232e";x.font="700 26px "+FONT;x.fillText("Sujets abordés",lx,y+22);
-        const bw=IW-770;th.forEach((s,i)=>{const by=y+66+i*34;x.fillStyle="#4d5a63";x.font="600 21px "+FONT;{let k=21;while(x.measureText(s.t).width>230&&k>11)x.font="600 "+(--k)+"px "+FONT}x.fillText(s.t,lx,by);
+        const bw=an?IW-770:IW-304;th.forEach((s,i)=>{const by=y+66+i*34;x.fillStyle="#4d5a63";x.font="600 21px "+FONT;{let k=21;while(x.measureText(s.t).width>230&&k>11)x.font="600 "+(--k)+"px "+FONT}x.fillText(s.t,lx,by);
           x.fillStyle="#e3ecee";rrect(x,lx+240,by+4,bw,16,8);x.fill();x.fillStyle="#0b6e6d";rrect(x,lx+240,by+4,Math.max(16,bw*s.n/5),16,8);x.fill()})}
       else{KP.forEach((k,i)=>{const by=y+34+i*50;x.fillStyle=k[2];rrect(x,lx,by+4,22,22,6);x.fill();x.fillStyle="#12232e";x.font="600 28px "+FONT;x.fillText(k[0]+" : "+k[1],lx+36,by)})}
-      if(th.length){const rx=P+IW-230;KP.forEach((k,i)=>{const by=y+24+i*34;x.fillStyle=k[2];rrect(x,rx,by+4,16,16,5);x.fill();x.fillStyle="#12232e";x.font="600 21px "+FONT;x.fillText(k[0]+" "+k[1],rx+26,by)})}}})}
+      if(an&&th.length){const rx=P+IW-230;KP.forEach((k,i)=>{const by=y+24+i*34;x.fillStyle=k[2];rrect(x,rx,by+4,16,16,5);x.fill();x.fillStyle="#12232e";x.font="600 21px "+FONT;x.fillText(k[0]+" "+k[1],rx+26,by)})}}})}
+  const lv={"élevé":"#c0392b","moyen":"#d9822b","faible":"#0b8043"};
+  /* à retenir : les faits dits */
+  if(tous.length)SEC0();
   /* déroulé : étapes dans l'ordre */
-  if(X&&X.deroule.length){t.font="500 28px "+FONT;const st=X.deroule.map(s=>{const L=wrapL(t,fullL(s),IW-150,60);return{L,h:Math.max(64,L.length*36+22)}});
+  if(der.length){t.font="500 28px "+FONT;const st=der.map(s=>{const L=wrapL(t,fullL(s),IW-150,60);return{L,h:Math.max(64,L.length*36+22)}});
     const hh=64+st.reduce((a,s)=>a+s.h+10,0);
     B.push({h:hh,d:(x,y)=>{x.fillStyle="#12232e";x.font="700 36px "+FONT;x.fillText("Déroulé",P+8,y+8);let yy=y+64;
       x.strokeStyle="#b7c9ce";x.lineWidth=4;x.beginPath();x.moveTo(P+30,yy+30);x.lineTo(P+30,yy+hh-64-st[st.length-1].h/2+8);x.stroke();
       st.forEach((s,i)=>{x.fillStyle="#0b6e6d";x.beginPath();x.arc(P+30,yy+s.h/2,24,0,7);x.fill();x.fillStyle="#fff";x.font="700 26px "+FONT;x.textAlign="center";x.fillText(String(i+1),P+30,yy+s.h/2-14);x.textAlign="left";
-        x.fillStyle="#fff";rrect(x,P+74,yy,IW-74,s.h,16);x.fill();x.fillStyle="#12232e";x.font="500 28px "+FONT;s.L.forEach((l,j)=>x.fillText(l,P+96,yy+12+j*36));yy+=s.h+10})}})}
+        x.fillStyle="#fff";rrect(x,P+74,yy,IW-74,s.h,16);x.fill();x.fillStyle="#12232e";x.font="500 28px "+FONT;s.L.forEach((l,j)=>x.fillText(l,P+96,yy+(s.h-s.L.length*36)/2+5+j*36));yy+=s.h+10})}})}
   /* échéances : actions datées dans l'ordre */
   const dated=D.acts.filter(a=>a.date&&!a.def&&a.dl!=="").sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
   if(dated.length){t.font="500 27px "+FONT;const ev=dated.slice(0,6).map(a=>{const L=wrapL(t,fullL(a.summary),IW-250,60);return{a,L,h:Math.max(60,L.length*34+20)}});const hh=64+ev.reduce((s,e)=>s+e.h+8,0);
@@ -3640,19 +3648,22 @@ function drawInfo(h){
       ev.forEach(e=>{x.fillStyle="#2f5bd3";x.beginPath();x.arc(P+30,yy+20,13,0,7);x.fill();x.fillStyle="#fff";x.beginPath();x.arc(P+30,yy+20,5,0,7);x.fill();
         x.fillStyle="#2f5bd3";rrect(x,P+62,yy+2,150,38,19);x.fill();x.fillStyle="#fff";x.font="700 22px "+FONT;x.textAlign="center";x.fillText(dmy(e.a).slice(0,5)+(ai&&e.a.time?" · "+tmS(e.a):""),P+137,yy+9);x.textAlign="left";
         x.fillStyle="#12232e";x.font="500 27px "+FONT;e.L.forEach((l,j)=>x.fillText(l,P+232,yy+6+j*34));yy+=e.h+8})}})}
-  /* listes */
-  const lv={"élevé":"#c0392b","moyen":"#d9822b","faible":"#0b8043"};
-  const SEC=[["Décisions","#0b8043","✓",D.dec.slice(0,5).map(v=>({l:fullL(v)}))],["Actions","#2f5bd3","→",D.acts.slice(0,7).map(a=>({l:fullL(a.summary),m:[a.owner&&a.owner!=="Moi"?a.owner:"",a.dl!==undefined?a.dl:(a.date?dmy(a)+(a.time?" à "+tmS(a):""):"")].filter(Boolean).join(" · ")}))],
-    ["Risques","#c0392b","!",D.risk.slice(0,4).map((v,i)=>({l:fullL(v),lv:D.riskLv&&D.riskLv[i]}))],["À vérifier","#a06a00","?",D.qs.slice(0,4).map(v=>({l:fullL(v)}))]].filter(s=>s[3].length);
-  t.font="500 30px "+FONT;
+  const SEC=[["Décisions","#0b8043","✓",D.dec.map(v=>({l:fullL(v)})),12],["Actions","#2f5bd3","→",D.acts.map(a=>({l:fullL(a.summary),m:[a.owner&&a.owner!=="Moi"?a.owner:"",a.dl!==undefined?a.dl:(a.date?dmy(a)+(a.time?" à "+tmS(a):""):"")].filter(Boolean).join(" · ")})),12],
+    ["Risques","#c0392b","!",D.risk.map((v,i)=>({l:fullL(v),lv:D.riskLv&&D.riskLv[i]})),8],["À vérifier","#a06a00","?",D.qs.map(v=>({l:fullL(v)})),8]].filter(s=>s[3].length);
+  liste(SEC);
+  /* noms rétablis et passages à réécouter, en petit */
+  {const N=notes78(ai);if(N.length){t.font="500 23px "+FONT;const L=N.flatMap(n=>wrapL(t,n,IW-20,60)),hh=L.length*31+8;B.push({h:hh,d:(x,y)=>{x.fillStyle="#4d5a63";x.font="500 23px "+FONT;L.forEach((l,i)=>x.fillText(l,P+10,y+4+i*31))}})}}
+  function liste(SEC){t.font="500 30px "+FONT;
+  SEC.forEach(s=>{const k=s[3].length-s[4];/* rien ne disparaît en silence */if(k>1)s[3]=[...s[3].slice(0,s[4]),{l:"et "+k+" autres, dans le modèle Présentation",petit:1}]});
   SEC.forEach(s=>s[3].forEach(it=>{it.L=wrapL(t,it.l,IW-130-(it.lv?120:0),60);it.h=it.L.length*40+(it.m?32:0)+30}));
   SEC.forEach(([n,col,ic,items])=>{const hh=70+items.reduce((a,it)=>a+it.h+14,0);
     B.push({h:hh,d:(x,y)=>{x.fillStyle=col;x.beginPath();x.arc(P+28,y+30,28,0,7);x.fill();x.fillStyle="#fff";x.font="700 32px "+FONT;x.textAlign="center";x.textBaseline="middle";x.fillText(ic,P+28,y+31);
       x.textAlign="left";x.textBaseline="top";x.fillStyle="#12232e";x.font="700 36px "+FONT;x.fillText(n,P+72,y+12);let yy=y+70;
-      items.forEach(it=>{x.fillStyle="#fff";rrect(x,P,yy,IW,it.h,18);x.fill();x.fillStyle=col;rrect(x,P,yy,10,it.h,5);x.fill();x.fillStyle="#12232e";x.font="500 30px "+FONT;it.L.forEach((s,i)=>x.fillText(s,P+34,yy+16+i*40));
+      items.forEach(it=>{x.fillStyle="#fff";rrect(x,P,yy,IW,it.h,18);x.fill();x.fillStyle=col;rrect(x,P,yy,10,it.h,5);x.fill();x.fillStyle="#12232e";x.font="500 30px "+FONT;it.L.forEach((s,i)=>x.fillText(s,P+34,yy+18+i*40));
         if(it.m){x.fillStyle=col;x.font="600 24px "+FONT;x.fillText(it.m,P+34,yy+16+it.L.length*40+2)}
         if(it.lv){x.fillStyle=lv[it.lv]||col;rrect(x,P+IW-130,yy+14,110,34,17);x.fill();x.fillStyle="#fff";x.font="700 20px "+FONT;x.textAlign="center";x.fillText(it.lv,P+IW-75,yy+21);x.textAlign="left"}
-        yy+=it.h+14})}})});
+        yy+=it.h+14})}})});}
+  function SEC0(){liste([["À retenir","#0b6e6d","★",tous.map(l=>({l:fullL(l)})),NR]])}
   const hT=B.slice(0,nTop).reduce((a,b)=>a+b.h+24,0),{pos,h:hC}=colPose(B.slice(nTop).map(b=>b.h+24),DRC),H=P+hT+hC+60,[c,x]=mkC(W,H);x.fillStyle="#eef3f4";x.fillRect(0,0,W,H);x.textBaseline="top";x.textAlign="left";
   let y=P;IW=FW;B.forEach((b,i)=>{x.textAlign="left";x.textBaseline="top";if(i<nTop){b.d(x,y);y+=b.h+24;return}IW=CWc;const q=pos[i-nTop];x.save();x.translate(q.c*(CWc+GC),0);b.d(x,y+q.y);x.restore()});
   x.fillStyle="#5d6b74";x.font="500 20px "+FONT;x.textAlign="center";x.fillText("Fait avec Consigne d'après la transcription du "+dd+". À vérifier avant diffusion.",W/2,H-P-10);
@@ -3935,6 +3946,41 @@ infoClean=function(j){const o=_ic66.apply(this,arguments);if(!o)return o;
     if(a.time&&!/\d\s*(h|:)|heure/.test(T))a={...a,time:""};
     return a});
   return o};
+
+/* ---- v78 : des faits plutôt que des intitulés, noms propres rétablis, fausses alertes retirées ---- */
+const META78=/^(?:la |cette |l'|cet )?(?:transcription|enregistrement|note vocale|note|audio|vidéo|document|intervenante?s?|locuteur|locutrice|orateur)\s+(?:détaille|présente|décrit|évoque|aborde|parle|traite|explique|porte|met en|mentionne|passe en revue|contient|expose|liste|énumère|couvre)/i;
+const TITRE78=/^(?:présentation|description|explication|détails?|introduction|évocation|mention|discussion|exposé|énumération|présente|décrit|aperçu|analyse|conclusion)\s+(?:de|du|des|d'|sur|et|à)(?:\s|(?<='))/i;
+const intitules=a=>a.length>0&&a.filter(x=>TITRE78.test(x)).length>=a.length/2;
+const dist78=(a,b)=>{let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]};
+const RX78=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),mot78=w=>new RegExp("(?<![\\wÀ-ÿ])"+RX78(w)+"(?![\\wÀ-ÿ])","g");
+/* un nom n'est rétabli que s'il est bien dans la transcription et si l'écriture proposée en est très proche */
+function noms78(v,T,who){const vus=new Set();return arr(v,12).map(x=>({lu:cs(x&&x.lu),ecrit:cs(x&&x.ecrit)})).filter(({lu,ecrit})=>{const a=AG.sp(lu),b=AG.sp(ecrit);
+  if(a.length<4||b.length<4||a===b||vus.has(a)||/\d/.test(lu+ecrit)||!/^[A-ZÀ-Ý]/.test(lu)||!/^[A-ZÀ-Ý]/.test(ecrit)||!mot78(lu).test(T)||AG.sp(who||"").includes(a))return false;
+  vus.add(a);return 1-dist78(a,b)/Math.max(a.length,b.length)>=.6})}
+const partout78=(v,f)=>typeof v==="string"?f(v):Array.isArray(v)?v.map(x=>partout78(x,f)):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,partout78(x,f)])):v;
+function affine78(o,h,j){
+  const N=noms78((j||o).noms,String(h&&h.text||""),[h&&h.who,h&&h.obj].join(" ")),an=new Date(h&&h.t||Date.now()).getFullYear(),D=arr((j||o).doutes,5).map(x=>csp(x,120)).filter(Boolean),qs=[];
+  /* une seule passe : un nom rétabli n'est pas corrigé une seconde fois */
+  if(N.length){const m=new Map(N.map(n=>[n.lu,n.ecrit])),rx=new RegExp("(?<![\\wÀ-ÿ])(?:"+N.map(n=>RX78(n.lu)).sort((a,b)=>b.length-a.length).join("|")+")(?![\\wÀ-ÿ])","g");o=partout78(o,s=>s.replace(rx,x=>m.get(x)||x))}
+  for(const q of o.questions){
+    /* « 2026 semble future » alors que la note est de 2026 */
+    const A=(q.match(/(?<!\d)(?:19|20)\d\d(?!\d)/g)||[]).map(Number);if(A.length&&A.every(y=>y<=an)&&/\bfutur|post[ée]rieure|n'est pas encore/i.test(q)&&/enregistrement|transcription|date/i.test(q))continue;
+    if(/\b(?:transcription|dictée|fragments?|passages?|mots?)\b.*(?:inaudible|mal reconnu|mal transcrit|incompréhensible|illisible)/i.test(q)){if(D.length<5&&!D.includes(q))D.push(q);continue}
+    qs.push(q)}
+  o={...o,questions:qs,noms:N,doutes:D,v78:1};
+  const ph=String(o.synthese||"").split(/(?<=[.!?])\s+/).filter(x=>x&&!META78.test(x));
+  if(META78.test(o.enbref)){const r=ph.length?ph.slice(0,2):o.points.filter(x=>!META78.test(x)&&!TITRE78.test(x)).slice(0,2);if(r.length)o.enbref=r.map(x=>/[.!?]$/.test(x)?x:x+".").join(" ")}
+  return o}
+const _ic78=infoClean;infoClean=function(j){const o=_ic78.apply(this,arguments);return o?affine78(o,curH,j):o};
+/* notes analysées avant la v78 : même nettoyage à l'ouverture, sans refaire l'analyse */
+const maj78=h=>{if(h&&h.aiinfo&&!h.aiinfo.v78&&Array.isArray(h.aiinfo.questions))try{h.aiinfo=affine78(h.aiinfo,h);h.questions=h.aiinfo.questions.map(q=>({q,r:""}))}catch(e){}return h};
+const _of78=AG.of;AG.of=function(h){maj78(h);return _of78.apply(this,arguments)};
+const _id78=infoData;infoData=function(h){maj78(h);return _id78.apply(this,arguments)};
+/* les noms rétablis ne sont pas des inventions ; ils sont annoncés dans le document */
+const _ve78=verify;verify=function(md,h){const N=h&&h.aiinfo&&h.aiinfo.noms;return _ve78.call(this,md,N&&N.length?{...h,text:h.text+"\n"+N.map(n=>n.ecrit).join(". ")}:h)};
+const notes78=o=>o?[o.noms&&o.noms.length?"Noms rétablis : "+o.noms.map(n=>n.ecrit+" (entendu « "+n.lu+" »)").join(", ")+".":"",o.doutes&&o.doutes.length?"À réécouter : "+o.doutes.map(d=>d.replace(/[.\s]+$/,"")).join(" ; ")+".":""].filter(Boolean):[];
+const _gm78=genMd;genMd=function(h,p){maj78(h);const md=_gm78.apply(this,arguments),n=notes78(h&&h.aiinfo);
+  return typeof md!=="string"||!n.length||/^(?:infographie|carte|processus)$/.test(p)?md:md.replace(/\s*$/,"\n\n"+n.join("\n\n")+"\n")};
 
 /* ---- v68 : comme Plaud, en mieux : flux automatique, chapitres, intervenants attribués à la main ---- */
 const FL68={get(){try{return JSON.parse(store.get("consigne-flow")||"{}")}catch(e){return{}}},set(o){store.set("consigne-flow",JSON.stringify(o))}};
