@@ -23,6 +23,24 @@ const rep=t=>({json:{choices:[{finish_reason:"stop",message:{content:t}}]}}),gem
   await p.fill("#src-url","https://youtu.be/"+A);await p.click("#src-link");await p.waitForSelector("#yt83-k");await p.fill("#yt83-k","AIzaEssai_1234567890_abcdef");await p.click("#yt83-ok");await p.waitForFunction(()=>/raffinerie/.test(document.getElementById("rtxt").value));
   const g=x.appels.find(a=>/generativelanguage/.test(a.u));B.t(g.body.contents[0].parts[1].file_data.file_uri==="https://www.youtube.com/watch?v="+A&&await ev('LLM.get().prov==="groq"&&k62().gemini.length>20&&rSources[0].title==="Quatre ans de réformes"'),"clé Gemini ajoutée sur place : vidéo lue, clé Groq gardée",await ev("rSources[0]"));
   B.t(!x.erreurs.length,"aucune erreur",x.erreurs);await x.c.close();
+  /* ancien lien remis dans le champ par Chrome (24 déc. 2026, OS3mGMpEznM) */
+  let lache;const attente=new Promise(r=>lache=r);
+  ia=async u=>{if(!/generativelanguage/.test(u))return null;await attente;return gem("Titre : Ancienne vidéo\nUn long commentaire sans rapport avec le lien voulu par la personne, lu trop tard.")};
+  x=await page(b,s,{ia:(...a)=>ia(...a),store:{"consigne-llm":'{"prov":"gemini","key":"AIzaEssai_1234567890_abcdef"}'}});({ev,p}=x);
+  B.t(await p.getAttribute("#src-url","autocomplete")==="off","le navigateur ne doit plus proposer d'ancien lien");
+  await ev('saveHist({t:1,mode:"note",objet:"Débat",text:"ancien texte de la vidéo",sources:[{type:"yt",url:"https://www.youtube.com/watch?v='+V+'"}],actions:[],decisions:[],risques:[],questions:[],points:[],chrono:[]})');
+  await ouvre();await p.fill("#src-url","https://youtu.be/"+V+"?si=R");const vue=()=>p.textContent("#vue83");
+  B.t((await vue()).includes(V)&&/déjà été lue/.test(await vue()),"vidéo montrée avant lecture, déjà lue : signalé",await vue());
+  await p.fill("#src-url","https://youtu.be/"+A);B.t((await vue()).includes(A)&&!/déjà/.test(await vue()),"nouveau lien : la bonne vidéo est montrée",await vue());
+  await p.fill("#src-url","https://youtu.be/"+V);await p.click("#src-link");await p.waitForSelector("#src-stop:visible");
+  B.t(/en cours depuis/.test(await st()),"durée d'attente affichée",await st());
+  if(process.argv[2])await p.screenshot({path:process.argv[2]+"-vue.png"});
+  await p.click("#src-stop");B.t(/arrêtée/.test(await st())&&await p.locator("#src-stop").isHidden()&&await p.isEnabled("#src-link"),"lecture arrêtée à la demande",await st());
+  await p.click("#src-link");await p.waitForSelector("#src-stop:visible");await ouvre();lache();await p.waitForTimeout(600);
+  B.t((await txt())===""&&await ev("rSources.length")===0&&await p.locator("#vue83").isHidden(),"note fermée pendant la lecture : rien n'arrive dans la nouvelle note",await txt());
+  await p.fill("#src-url","https://youtu.be/"+A);await p.click("#src-link");await p.waitForFunction(()=>/trop tard/.test(document.getElementById("rtxt").value));
+  B.t(await p.locator("#src-stop").isHidden()&&/Source ajoutée/.test(await st()),"lecture suivante normale",await st());
+  B.t(!x.erreurs.length,"aucune erreur pendant ces lectures",x.erreurs);await x.c.close();
   /* page web ordinaire */
   ia=()=>({type:"text/plain",body:"Title: Consignes\nURL Source: x\nMarkdown Content:\n[Aller au contenu](https://ex.fr/#c)\n![Image 1: logo](https://ex.fr/l.png)\n# Consignes du site\n[![Image 2](https://ex.fr/a.png)](https://ex.fr/b)\nLe [chef de poste](https://ex.fr/p_(1)) ferme le **portail nord** à 22 h.\nShare\n* Appeler le 180 en cas de départ de feu."});
   x=await page(b,s,{ia:(...a)=>ia(...a)});({ev,p}=x);let r=await ev('jinaRead("https://ex.fr")');
