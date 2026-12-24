@@ -1,6 +1,8 @@
 const fs=require("fs"),path=require("path"),{serve,page,lancer,bilan}=require("./lib");
 const F=n=>({nom:n,b64:fs.readFileSync(path.join(__dirname,"fichiers",n)).toString("base64")});
-const gen=(t,meta)=>({json:{candidates:[{finishReason:"STOP",content:{parts:[{text:t}]},...(meta?{urlContextMetadata:{urlMetadata:[{urlRetrievalStatus:meta}]}}:{})}]}});
+/* unités de son et d'image : preuve que la vidéo a été reçue */
+const VU={promptTokenCount:2100,promptTokensDetails:[{modality:"TEXT",tokenCount:100},{modality:"VIDEO",tokenCount:1300},{modality:"AUDIO",tokenCount:700}]};
+const gen=(t,meta)=>({json:{usageMetadata:VU,candidates:[{finishReason:"STOP",content:{parts:[{text:t}]},...(meta?{urlContextMetadata:{urlMetadata:[{urlRetrievalStatus:meta}]}}:{})}]}});
 const CLE={"consigne-llm":'{"prov":"gemini","key":"cle-de-test-123"}',"consigne-src-drive":"never"};
 (async()=>{const s=await serve(),b=await lancer(),B=bilan("sources");let ia=()=>null;
   const ouvrir=async store=>{const x=await page(b,s,{ia:(...a)=>ia(...a),store});await x.ev('open("rec");$("src").hidden=false');return x};
