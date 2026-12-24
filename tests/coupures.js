@@ -49,6 +49,6 @@ const gen=(o,fin="STOP")=>({json:{candidates:[{finishReason:fin,content:{parts:[
   x=await page(b,s,{store:{...CLE,"consigne-corr":"0"},ia:()=>++k===1?gen(JSON.stringify(J).slice(0,900),"MAX_TOKENS"):gen(J)});({ev,p}=x);
   await ev(`(async t=>{resetRec();setMode("reunion");await analyse(t)})(window.__a)`,TX);await p.waitForFunction(()=>window.__ev("!!(curH&&curH.aiinfo)"),{timeout:20000}).catch(()=>{});
   const a=await ev("curH.aiinfo");B.t(a&&k>=2,"réponse de l'IA arrêtée en route : refusée, puis redemandée",k);
-  B.t(a&&a.titre===J.titre&&a.synthese===J.synthese&&a.points[0]===J.points[0]&&a.decisions[0]===J.decisions[0],"textes de l'IA jamais coupés à un nombre de lettres",a);
+  B.t(a&&a.titre===J.titre&&a.synthese===LG+"."&&a.points[0]===J.points[0]&&a.decisions[0]===J.decisions[0],"textes de l'IA jamais coupés à un nombre de lettres",a);
   B.t(!x.erreurs.length,"aucune erreur de page",x.erreurs);
   await b.close();s.close();B.fin()})().catch(e=>{console.log("ECHEC",e);process.exit(1)});
