@@ -19,7 +19,7 @@ const gen=t=>({json:{candidates:[{finishReason:"STOP",content:{parts:[{text:t}]}
   B.t(/Clé IA refusée/.test(k.r.err)&&k.ap.length===1,"clé fausse : message clair, un seul appel",[k.r,k.ap.length]);
   k=await cas("gemini",()=>null);B.t(k.r.net&&/réseau/.test(k.r.err),"réseau coupé",k.r);
   k=await cas("gemini",()=>({status:503,json:{}}));B.t(k.r.stop&&/503/.test(k.r.err)&&/gardé/.test(k.r.err),"panne du service : audio gardé",k.r);
-  k=await cas("gemini",u=>/interactions$/.test(u)?inter(""):null);B.t(k.r.perm&&/Aucune parole/.test(k.r.err),"silence",k.r);
+  k=await cas("gemini",u=>/interactions$/.test(u)?inter(""):gen("[silence]"));B.t(k.r.perm&&/Aucune parole/.test(k.r.err),"silence",k.r);
   k=await cas("gemini",u=>/interactions$/.test(u)?{status:500,json:{}}:{json:{candidates:[{finishReason:"MAX_TOKENS",content:{parts:[{text:"[00:00] Début seulement"}]}}]}});B.t(k.r.err&&!k.r.t,"réponse tronquée : jamais présentée comme complète",k.r);
   k=await cas("gemini",(u,x,q)=>/upload\/v1beta\/files/.test(u)?{json:{file:{name:"files/a1",uri:"https://g/files/a1",state:"ACTIVE"}}}:/interactions$/.test(u)?inter(PH):q.method()==="DELETE"?{json:{}}:null,15e6);
   B.t(k.r.t===PH&&k.ap.some(a=>a.m==="DELETE"),"plus d'une heure (15 Mo) : dépôt, lecture, effacement",[k.r,k.ap.map(a=>a.m+a.u)]);
