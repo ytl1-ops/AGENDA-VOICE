@@ -14,8 +14,8 @@ exports.page=async(b,s,{ia,store={},ctx={},init}={})=>{
   const appels=[],erreurs=[];
   await c.route(u=>!/^(localhost|127\.0\.0\.1)$/.test(u.hostname),async r=>{const q=r.request();if(q.method()==="OPTIONS")return r.fulfill({status:204,headers:{...CORS,"access-control-allow-headers":"*","access-control-allow-methods":"*"}});
     let body=q.postData();try{body=JSON.parse(body)}catch(e){}
-    if(!/fonts\.|accounts\.google/.test(q.url()))appels.push({u:q.url(),m:q.method(),body});
-    const x=ia&&!/accounts\.google|fonts\./.test(q.url())?await ia(q.url(),body,q):null;if(!x)return r.abort("internetdisconnected");
+    if(!/fonts\.|accounts\.google|i\.ytimg/.test(q.url()))appels.push({u:q.url(),m:q.method(),body});
+    const x=ia&&!/accounts\.google|fonts\.|i\.ytimg/.test(q.url())?await ia(q.url(),body,q):null;if(!x)return r.abort("internetdisconnected");
     return r.fulfill({status:x.status||200,headers:{...CORS,...(x.headers||{})},contentType:x.type||"application/json",body:x.body!=null?x.body:JSON.stringify(x.json||{})})});
   const p=await c.newPage();p.on("pageerror",e=>erreurs.push(e.message));p.on("console",m=>{if(m.type()==="error"&&!/ERR_INTERNET|Failed to load resource|fonts/.test(m.text()))erreurs.push("console: "+m.text())});
   await p.addInitScript(o=>{if(!sessionStorage.getItem("_i")){for(const k in o)localStorage.setItem(k,o[k]);sessionStorage.setItem("_i","1")}},store);
