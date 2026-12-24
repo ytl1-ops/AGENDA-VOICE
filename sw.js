@@ -1,5 +1,5 @@
 /* Consigne : met l'application en cache pour l'ouvrir même sans réseau. Les données Google ne sont jamais mises en cache. */
-const C="consigne-v79",POL="consigne-polices";
+const C="consigne-v80",POL="consigne-polices";
 const SHELL=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","config.json"];
 /* utile sans réseau mais pas indispensable à l'ouverture : lecture des PDF */
 const PLUS=["vendor/pdfjs/pdf.min.mjs","vendor/pdfjs/pdf.worker.min.mjs"];

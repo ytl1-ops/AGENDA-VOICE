@@ -341,7 +341,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
   <button class="ico" id="next" aria-label="Période suivante"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
   <button class="ico" id="tdy" aria-label="Revenir à aujourd'hui"><span class="today" id="tdyn">1</span></button>
 </header>
-<div class="qk" id="qk" role="toolbar" aria-label="Raccourcis"><button type="button" id="qk-reu"><svg viewBox="0 0 24 24"><path d="M17 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM21 20v-2a4 4 0 0 0-3-3.9"/></svg>Réunion</button><button type="button" id="qk-alm"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Alarme vocale</button><button type="button" id="qk-ecr"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>Écrire</button><button type="button" id="qk-last"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 13h7M9 17h5"/></svg>Dernière synthèse</button><button type="button" id="qk-suivi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9"/></svg>Suivi<i class="bdg" id="suivi-n" hidden></i></button><button type="button" id="qk-src"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Sources</button><button type="button" id="qk-reg"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v5M12 16v.5"/></svg>Registre</button><button type="button" id="qk-ics"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>Exporter .ics</button></div>
+<div class="qk" id="qk" role="toolbar" aria-label="Raccourcis"><button type="button" id="qk-reu"><svg viewBox="0 0 24 24"><path d="M17 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM21 20v-2a4 4 0 0 0-3-3.9"/></svg>Réunion</button><button type="button" id="qk-alm"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Alarme vocale</button><button type="button" id="qk-ecr"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>Écrire</button><button type="button" id="qk-last"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 13h7M9 17h5"/></svg>Dernière synthèse</button><button type="button" id="qk-suivi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9"/></svg>Suivi<i class="bdg" id="suivi-n" hidden></i></button><button type="button" id="qk-src"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Lien</button><button type="button" id="qk-fic"><svg viewBox="0 0 24 24"><path d="M20 11.5 12 19.5a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L10 17a1.7 1.7 0 0 1-2.4-2.4L15 7.3"/></svg>Pièce jointe</button><button type="button" id="qk-reg"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v5M12 16v.5"/></svg>Registre</button><button type="button" id="qk-ics"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>Exporter .ics</button></div>
 <main id="main" tabindex="-1"></main>
 
 <div class="dock">
@@ -580,7 +580,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
   <p class="mute" style="margin:6px 2px"><b>Sonnerie :</b> les alarmes vocales s'inscrivent dans Google Agenda, qui sonne et notifie même téléphone verrouillé (rappel à l'heure et 10 min avant). Touchez « Inscrire dans Agenda » pour une alarme déjà créée. Le son de l'appli ne sert que de secours quand Consigne est ouverte.</p><button class="btn g" id="al-test" type="button">Tester le son et la vibration</button>
   <div class="acts stick"><button class="btn g" id="al-close">Fermer</button></div>
 </section>
-<section class="sheet" id="mdiag" hidden role="dialog" aria-modal="true" aria-labelledby="mdt" style="z-index:34"><h2 id="mdt">Test du micro</h2><p class="mute" style="margin:0">Ce test vérifie le navigateur, l'accès au micro et la dictée, puis dit quoi faire.</p><pre id="md-out" style="white-space:pre-wrap;font:inherit;font-size:14px;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:6px;min-height:90px">Touchez « Lancer le test ».</pre><div style="display:grid;gap:8px"><button class="btn p" id="md-run" type="button">Lancer le test</button><button class="btn g" id="md-chrome" type="button" hidden>Ouvrir dans Chrome</button><button class="btn g" id="md-close" type="button">Fermer</button></div></section><section class="sheet" id="src" hidden role="dialog" aria-modal="true" aria-labelledby="srt" style="z-index:34"><h2 id="srt">Ajouter une source</h2><p class="mute" style="margin:0">Le texte lu est ajouté à la transcription : il nourrit le résumé, les actions et tous les rendus. Les sources sont citées dans le document.</p><label for="src-url" style="display:block;margin-top:10px">Lien web ou YouTube</label><div style="display:flex;gap:6px"><input class="f" id="src-url" type="url" inputmode="url" placeholder="https://…" style="flex:1"><button type="button" class="btn p" id="src-link">Lire</button></div><label class="mute" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="src-jina"> Sans clé IA : lire la page avec le service r.jina.ai (l'adresse du lien lui est envoyée)</label><label style="display:block;margin-top:10px">Fichier</label><button type="button" class="btn g" id="src-pick" style="width:100%">Choisir un fichier</button><p class="mute" style="margin:2px 0">PDF, Word (.docx), PowerPoint (.pptx), texte, image, audio, vidéo (jusqu'à 14 Mo pour la lecture par IA).</p><input type="file" id="src-file" multiple hidden accept=".pdf,.docx,.pptx,.xlsx,.xlsm,.odt,.ods,.odp,.rtf,.txt,.md,.csv,.json,.html,.htm,.xml,.log,.srt,.vtt,image/*,audio/*,video/*"><label for="src-txt" style="display:block;margin-top:10px">Ou coller du texte</label><textarea class="f" id="src-txt" style="min-height:80px" placeholder="Texte d'une page, transcription YouTube, extrait de document…"></textarea><button type="button" class="btn g" id="src-paste" style="margin-top:6px">Ajouter ce texte</button><label for="src-drv" style="display:block;margin-top:10px">Ranger les fichiers joints sur Google Drive</label><select id="src-drv" style="width:100%"><option value="ask">Me demander à chaque fois</option><option value="always">Toujours (si Drive est connecté)</option><option value="never">Jamais</option></select><div id="src-dq" hidden style="padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:8px"></div><p id="src-st" class="mute" role="status" style="margin:8px 0"></p><div id="src-list"></div><div class="acts stick"><button class="btn p" id="src-close">Terminé</button></div></section><section class="sheet" id="reg" hidden role="dialog" aria-modal="true" aria-labelledby="rgt" style="z-index:33"><h2 id="rgt">Registre sûreté</h2><p class="mute" style="margin:0">Les incidents repérés dans vos notes (15 dernières). Catégorie et niveau sont des estimations à corriger.</p><div id="reg-b"></div><div class="acts stick"><button class="btn p" id="reg-csv">Exporter CSV</button><button class="btn g" id="reg-print">Imprimer</button><button class="btn g" id="reg-close">Fermer</button></div></section><section class="sheet" id="suivi" hidden role="dialog" aria-modal="true" aria-labelledby="svt" style="z-index:33"><h2 id="svt">Suivi des actions</h2><p class="mute" style="margin:0">Les actions repérées dans vos notes dictées, tant qu'elles ne sont pas faites. Les 15 dernières notes sont suivies.</p><div id="suivi-l"></div><div class="acts stick"><button class="btn g" id="suivi-close">Fermer</button></div></section><div class="alarm" id="alarm" hidden role="alertdialog" aria-labelledby="alt">
+<section class="sheet" id="mdiag" hidden role="dialog" aria-modal="true" aria-labelledby="mdt" style="z-index:34"><h2 id="mdt">Test du micro</h2><p class="mute" style="margin:0">Ce test vérifie le navigateur, l'accès au micro et la dictée, puis dit quoi faire.</p><pre id="md-out" style="white-space:pre-wrap;font:inherit;font-size:14px;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:6px;min-height:90px">Touchez « Lancer le test ».</pre><div style="display:grid;gap:8px"><button class="btn p" id="md-run" type="button">Lancer le test</button><button class="btn g" id="md-chrome" type="button" hidden>Ouvrir dans Chrome</button><button class="btn g" id="md-close" type="button">Fermer</button></div></section><section class="sheet" id="src" hidden role="dialog" aria-modal="true" aria-labelledby="srt" style="z-index:34"><h2 id="srt">Ajouter une source</h2><p class="mute" style="margin:0">Le texte lu est ajouté à la transcription : il nourrit le résumé, les actions et tous les rendus. Les sources sont citées dans le document.</p><div id="sg-lien"><label for="src-url" style="display:block;margin-top:10px">Lien web ou YouTube</label><div style="display:flex;gap:6px"><input class="f" id="src-url" type="url" inputmode="url" placeholder="https://…" style="flex:1"><button type="button" class="btn p" id="src-link">Lire</button></div><label class="mute" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="src-jina"> Sans clé IA : lire la page avec le service r.jina.ai (l'adresse du lien lui est envoyée)</label></div><div id="sg-fic"><label style="display:block;margin-top:10px">Fichier</label><button type="button" class="btn g" id="src-pick" style="width:100%">Choisir un fichier</button><button type="button" class="btn g" id="src-photo" style="width:100%">Prendre une photo</button><p class="mute" style="margin:2px 0">PDF, Word (.docx), PowerPoint (.pptx), texte, image, audio, vidéo (jusqu'à 14 Mo pour la lecture par IA).</p><input type="file" id="src-file" multiple hidden accept=".pdf,.docx,.pptx,.xlsx,.xlsm,.odt,.ods,.odp,.rtf,.txt,.md,.csv,.json,.html,.htm,.xml,.log,.srt,.vtt,image/*,audio/*,video/*"><input type="file" id="src-cam" hidden accept="image/*" capture="environment"></div><div id="sg-txt"><label for="src-txt" style="display:block;margin-top:10px">Ou coller du texte</label><textarea class="f" id="src-txt" style="min-height:80px" placeholder="Texte d'une page, transcription YouTube, extrait de document…"></textarea><button type="button" class="btn g" id="src-paste" style="margin-top:6px">Ajouter ce texte</button></div><div id="sg-drv"><label for="src-drv" style="display:block;margin-top:10px">Ranger les fichiers joints sur Google Drive</label><select id="src-drv" style="width:100%"><option value="ask">Me demander à chaque fois</option><option value="always">Toujours (si Drive est connecté)</option><option value="never">Jamais</option></select></div><div id="sg-com"><div id="src-dq" hidden style="padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:8px"></div><p id="src-st" class="mute" role="status" style="margin:8px 0"></p><div id="src-list"></div></div><div class="acts stick"><button class="btn p" id="src-close">Terminé</button></div></section><section class="sheet" id="reg" hidden role="dialog" aria-modal="true" aria-labelledby="rgt" style="z-index:33"><h2 id="rgt">Registre sûreté</h2><p class="mute" style="margin:0">Les incidents repérés dans vos notes (15 dernières). Catégorie et niveau sont des estimations à corriger.</p><div id="reg-b"></div><div class="acts stick"><button class="btn p" id="reg-csv">Exporter CSV</button><button class="btn g" id="reg-print">Imprimer</button><button class="btn g" id="reg-close">Fermer</button></div></section><section class="sheet" id="suivi" hidden role="dialog" aria-modal="true" aria-labelledby="svt" style="z-index:33"><h2 id="svt">Suivi des actions</h2><p class="mute" style="margin:0">Les actions repérées dans vos notes dictées, tant qu'elles ne sont pas faites. Les 15 dernières notes sont suivies.</p><div id="suivi-l"></div><div class="acts stick"><button class="btn g" id="suivi-close">Fermer</button></div></section><div class="alarm" id="alarm" hidden role="alertdialog" aria-labelledby="alt">
   <span class="k" id="alk"></span><h3 id="alt"></h3><p class="mute" id="alw" style="margin:0"></p>
   <div class="acts"><button class="btn g" id="snz">Dans 5 min</button><button class="btn p" id="aok">J'ai vu</button></div>
 </div>
@@ -645,7 +645,7 @@ const narrow=()=>innerWidth<700;
 let tt;const toast=t=>{const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,4200)};
 let lastFocus=null;
 const open=id=>{const el=$(id);if(!el.hidden&&!$("scrim").hidden)return;lastFocus=document.activeElement;$("scrim").hidden=false;el.hidden=false;el.setAttribute("tabindex","-1");try{el.focus({preventScroll:true})}catch(e){}};
-const closeAll=()=>{for(const id of["scrim","drawer","card","det","rec","gadd","gen","cm","tp","llm","rc","notes","als"])$(id).hidden=true};
+const closeAll=()=>{for(const id of["scrim","drawer","card","det","rec","gadd","gen","cm","tp","llm","rc","notes","als","hub","src","sec","reg","suivi","lk","cfg","trash"]){const e=$(id);if(e)e.hidden=true}};
 const stopRec=()=>{if(listening&&dict){userStop=true;dict.stop().catch(()=>{})}};
 $("scrim").onclick=()=>{if(!$("rec").hidden)stopRec();closeAll()};$("menu").onclick=()=>open("drawer");
 addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("rec").hidden)stopRec();closeAll()}});
@@ -2162,7 +2162,7 @@ function periode79(t,n){const J=d=>new Date(d.getFullYear(),d.getMonth(),d.getDa
   if(k<=0)return"Plus tôt aujourd'hui";if(k===1)return"Hier";if(k<7)return"Cette semaine";const m=MOIS[d.getMonth()];return m[0].toUpperCase()+m.slice(1)+" "+d.getFullYear()}
 function groupes79(l,f){const L=parDate(l),A=L.slice(1);let p="",o=`<div class="der"><h3 class="grp">Dernier enregistrement</h3>${f(L[0])}</div>`;if(!A.length)return o;
   o+=`<h3 class="grp anc">Anciens enregistrements (${A.length})</h3>`;for(const h of A){const g=periode79(h.t);if(g!==p){p=g;o+=`<h4 class="per">${g}</h4>`}o+=f(h)}return o}
-const info79=h=>{const d=new Date(h.t),n=(h.actions||[]).length;return`${h.mode==="reunion"?"Réunion · ":"Note · "}${JC[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} · ${fh(d)}${h.dur?" · "+h.dur+" min":""} · ${n} action${n>1?"s":""}${h.drive?" · Drive":""}`};
+const info79=h=>{const d=new Date(h.t),n=(h.actions||[]).length;return`${h.act&&ACT80[h.act]?ACT80[h.act].n:h.mode==="reunion"?"Réunion":"Note"} · ${JC[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} · ${fh(d)}${h.dur?" · "+h.dur+" min":""} · ${n} action${n>1?"s":""}${h.drive?" · Drive":""}`};
 const ligne79=h=>`<div class="nsi"><button type="button" class="nso" data-t="${h.t}"><b>${esc(docTitle(h))}</b><small>${info79(h)}</small></button><span class="nsb"><button type="button" class="btn g" data-n="${h.t}">Renommer</button><button type="button" class="btn g" data-x="${h.t}">Supprimer</button></span></div>`;
 /* renommer : l'objet choisi devient le titre des rendus et le nom des fichiers */
 function renomme79(h,v){v=String(v||"").replace(/\s+/g," ").trim().slice(0,120);if(!v)return false;const old=docTitle(h);h.obj=v;
@@ -2178,7 +2178,7 @@ function setNav(k){for(const b of document.querySelectorAll(".tabbar .tb"))b.set
 $("tb-agenda").onclick=()=>{closeAll();setNav("agenda");try{$("main").scrollTo({top:0,behavior:"smooth"})}catch(e){}};
 $("tb-notes").onclick=()=>{closeAll();renderNotes();open("notes");setNav("notes")};
 $("tb-alarm").onclick=()=>{closeAll();renderAls();open("als");setNav("alarm")};
-$("tb-more").onclick=()=>{closeAll();open("drawer");setNav("more")};
+$("tb-more").onclick=()=>menu80();
 $("scrim").addEventListener("click",()=>setNav("agenda"));
 $("nsq").oninput=renderNotes;$("ns-close").onclick=()=>{closeAll();setNav("agenda")};$("al-close").onclick=()=>{closeAll();setNav("agenda")};
 $("nslist").onclick=e=>{const o=e.target.closest(".nso");if(o){const h=hist().find(x=>String(x.t)===o.dataset.t);if(h)openNote(h);return}
@@ -2195,8 +2195,8 @@ $("alpick").onchange=()=>{if($("alpick").value)alNew(new Date($("alpick").value)
 setInterval(alBadge,30e3);setTimeout(alBadge,2000);
 /* raccourcis */
 $("qk-reu").onclick=()=>{closeAll();resetRec();setMode("reunion");open("rec");recStart()};
-$("qk-ecr").onclick=()=>{closeAll();resetRec();setMode("note");open("rec");setTimeout(()=>$("rtxt").focus(),200)};
-$("qk-last").onclick=()=>{const l=hist();if(l.length)openNote(l[0]);else toast("Aucune note enregistrée pour l'instant.")};
+$("qk-ecr").onclick=()=>{closeAll();resetRec();setMode("note");page80("ecrire");open("rec");setTimeout(()=>$("rtxt").focus(),200)};
+$("qk-last").onclick=()=>{const l=parDate(hist());if(l.length)openNote(l[0]);else toast("Aucune note enregistrée pour l'instant.")};
 $("qk-ics").onclick=()=>$("icsall").click();
 
 /* ---- alarmes et rappels à la voix ---- */
@@ -2242,7 +2242,7 @@ function alarmMic(){closeAll();resetRec();setMode("alarme");
   $("rtxt").placeholder="Ce que je comprends s'affiche ici. Vous pouvez aussi écrire.";open("rec");recStart()}
 $("al-mic").onclick=alarmMic;$("qk-alm").onclick=alarmMic;
 async function analyse(t){const pa=pendAud;pendAud=null;const orig=String(t||"").trim(),en=looksEnglish(t);let fr=await autoFr(t);if(fr===null)return;if(mode!=="alarme"&&!en)fr=await corrFr(fr);fromVoice=false;if(!en&&fr!==orig)$("rtxt").value=fr;if(mode==="alarme")return voiceAlarm(fr);await analyse0(fr);try{offerImg(fr)}catch(e){}if(pa&&curH){curH.aud=pa.id;curH.segs=pa.segs;saveHist(curH);if(!$("tabT").hidden)updateTr()}if(en&&curH){curH.orig=orig;curH.lang="en";saveHist(curH);if(!$("tabT").hidden)updateTr();$("rstate").textContent="Langue détectée : anglais. Transcription gardée en anglais ; synthèse construite sur une version française."}else if(curH&&curH.lang){delete curH.orig;delete curH.lang}}
-$("mic").addEventListener("click",()=>{if(mode==="alarme")setMode("note")},true);
+$("mic").addEventListener("click",()=>setMode("note"),true);
 
 /* ---- sécurité des données ---- */
 const secKeys=()=>{const k=[];try{for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n&&n.startsWith("consigne-"))k.push(n)}}catch(e){}return k};
@@ -2660,7 +2660,7 @@ window.__dbg&&(window.__dbg.trAud=()=>trAud);
     if(a==="alarme")$("qk-alm").click();
     else if(a==="reunion")$("qk-reu").click();
     else if(a==="ecrire")$("qk-ecr").click();
-    else{if(granted)$("mic").click();else{closeAll();resetRec();open("rec");$("rstate").textContent="Touchez le micro pour commencer."}}
+    else{if(granted)$("mic").click();else{closeAll();setMode("note");resetRec();open("rec");$("rstate").textContent="Touchez le micro pour commencer."}}
   },1300)}}
 
 /* ---- suivi des actions : ce qui a été dicté et n'est pas fait ---- */
@@ -2929,7 +2929,7 @@ function srcAdd(o){
   rSources.push({type:o.type,title:String(o.title||SRCT[o.type]).slice(0,80),url:o.url||"",ia:!!o.ia,n:t.length,cut});
   const ta=$("rtxt");ta.value=(ta.value.trim()?ta.value.trim()+"\n\n":"")+t;
   if(typeof curH!=="undefined"&&curH){curH.text=ta.value;curH.sources=rSources.slice();try{saveHist(curH)}catch(e){}}
-  srcList();srcSt("Source ajoutée à la transcription ("+Math.round(t.length/100)/10+" k caractères"+(cut?", coupée à "+SRC_MAX/1000+" k":"")+"). Touchez « Extraire les actions » pour mettre à jour le résumé.");return true}
+  srcList();srcSt("Source ajoutée à la transcription ("+Math.round(t.length/100)/10+" k caractères"+(cut?", coupée à "+SRC_MAX/1000+" k":"")+"). Touchez « "+ACT80[act80].b+" ».");return true}
 /* --- lecture locale : ZIP (Word, PowerPoint), PDF --- */
 async function inflateRaw(u8){const ds=new DecompressionStream("deflate-raw"),w=ds.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(ds.readable).arrayBuffer())}
 async function zipRead(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error("fichier illisible");
@@ -3067,7 +3067,9 @@ $("src-file").onchange=async e=>{const fs=[...e.target.files].slice(0,5);e.targe
 $("src-paste").onclick=()=>{const t=$("src-txt").value;if(srcAdd({type:"paste",title:"Texte collé "+(rSources.filter(s=>s.type==="paste").length+1),text:t}))$("src-txt").value=""};
 $("src-open").onclick=()=>{srcList();$("src").hidden=false};
 $("src-close").onclick=()=>{$("src").hidden=true};
-$("qk-src").onclick=()=>{closeAll();resetRec();setMode("note");open("rec");$("src").hidden=false};
+$("qk-src").onclick=()=>{closeAll();resetRec();setMode("note");page80("lien");open("rec");setTimeout(()=>$("src-url").focus(),200)};
+$("qk-fic").onclick=()=>{closeAll();resetRec();setMode("note");page80("fichier");open("rec")};
+$("src-photo").onclick=()=>$("src-cam").click();$("src-cam").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(f)await srcFile(f)};
 const _rr2=resetRec;resetRec=function(){rSources=[];const r=_rr2.apply(this,arguments);srcList();return r};
 const _on=openNote;openNote=function(h){const r=_on.apply(this,arguments);rSources=((h&&h.sources)||[]).slice();srcList();return r};
 srcList();
@@ -4178,10 +4180,10 @@ async function analyse0(t){
     if(prev)for(const a of acts){const o=(prev.actions||[]).find(x=>x.done&&x.summary===a.summary&&x.date===a.date&&x.time===a.time);if(o){a.done=true;a.on=false}}
     curH={t:prev?prev.t:Date.now(),...(prev&&prev.drive?{drive:prev.drive}:{}),...(prev&&prev.pc?{pc:prev.pc}:{}),...(prev&&prev.aud?{aud:prev.aud,segs:prev.segs}:{}),marks:(window.rMarks||[]).slice(),sources:(window.rSources||[]).slice(),...meta,titre:r.titre||"",points:(r.points||[]).map(String),dur:Math.round(elapsed()/6e4),text:t,resume:r.resume||"",loc:!!r.loc,decisions:(r.decisions||[]).map(String),risques:(r.risques||[]).map(String),questions:(r.questions||[]).map(q=>typeof q==="string"?{q,r:""}:{q:String(q.q||""),r:String(q.r||"")}).filter(q=>q.q),chrono:(r.chrono||[]).map(String),actions:acts};
     showRes(curH);aiRewrite(false);$("rstate").textContent=r.aiErr?"⚠ IA non utilisée : "+r.aiErr+". Analyse simple à la place (phrases triées, pas rédigées).":r.aiRefus?"L'IA avait ajouté des éléments absents de votre dictée ("+r.aiRefus.join(", ")+") : j'ai gardé l'analyse fidèle, mot pour mot. Vérifiez puis inscrivez.":(dflt?dflt+" action"+(dflt>1?"s":"")+" sans date ou heure dite : j'ai mis une valeur par défaut (8 h, aujourd'hui ou demain), à corriger avec Modifier. ":"")+"Vérifiez puis inscrivez ce qui vous convient.";saveHist(curH);
-    $("rres").scrollIntoView({behavior:"smooth",block:"start"});
+    $("rec").scrollTop=0;
     if(store.get("consigne-auto")!=="0"&&driveOK())saveDrive(curH);else if(curH.drive)showDrive(curH);
     if(typeof pcDir!=="undefined"&&pcDir)savePC(curH,true)}
-  finally{b.disabled=false;b.textContent="Extraire les actions"}
+  finally{b.disabled=false;b.textContent=ACT80[act80].b}
 }
 /* v70 : la nouvelle analyse prolonge-t-elle la note affichée (dictée reprise, ou « Extraire » relancé) ? */
 function sameNote(h,t){if(!h||!h.text)return null;const n=x=>AG.sp(String(x||"")).replace(/[^a-z0-9]/g,"");const a=n(h.text),b=n(t);if(!a||!b)return null;
@@ -4213,7 +4215,86 @@ function saveHist(h){const l=hist().filter(x=>x.t!==h.t&&x.text!==h.text);l.unsh
   if(ok&&l.length>n)tr70Put(l.slice(n),"limite");showHist()}
 function showHist(){const l=hist();if(!l.length)return;$("hist").innerHTML=groupes79(parDate(l).slice(0,6),h=>`<button class="hist" data-h="${h.t}">${esc(docTitle(h))}<small>${info79(h)}</small></button>`)}
 $("hist").onclick=e=>{const b=e.target.closest("[data-h]");if(!b)return;const h=hist().find(x=>String(x.t)===b.dataset.h);if(h)openNote(h)};
-showHist();setMode(store.get("consigne-mode")||"note");
+/* ---- v80 : une page par activité, une page pour le résultat, et le menu général accessible partout ---- */
+const ACT80={
+  note:{n:"Note vocale",d:"Parlez librement. Je transcris, je résume et je repère ce qu'il y a à faire.",b:"Extraire les actions",c:"#0b6e6d",i:'<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',o:"mic"},
+  reunion:{n:"Réunion",d:"Posez le téléphone au centre de la table, écran allumé. Le compte rendu donne les décisions et les actions avec leur responsable.",b:"Extraire les actions",c:"#2f5bd3",i:'<path d="M17 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM21 20v-2a4 4 0 0 0-3-3.9"/>',o:"qk-reu"},
+  ecrire:{n:"Texte écrit",d:"Écrivez ou collez un texte : j'en tire un résumé et les actions.",b:"Extraire les actions",c:"#6b4fb3",i:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',o:"qk-ecr"},
+  lien:{n:"Lien web ou YouTube",d:"Collez l'adresse, touchez « Lire », puis « Créer la synthèse ». Vous pouvez lire plusieurs liens à la suite.",b:"Créer la synthèse",c:"#a8322d",i:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',o:"qk-src"},
+  fichier:{n:"Pièce jointe",d:"Choisissez un document, une image, un son ou une vidéo, puis touchez « Créer la synthèse ».",b:"Créer la synthèse",c:"#0b7043",i:'<path d="M20 11.5 12 19.5a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L10 17a1.7 1.7 0 0 1-2.4-2.4L15 7.3"/>',o:"qk-fic"},
+  alarme:{n:"Alarme vocale",d:"Dites ce qu'il faut vous rappeler et quand : « rappelle-moi d'appeler M. Kouassi demain à 9 h ».",b:"Créer l'alarme",c:"#935600",i:'<path d="M12 7v5l3 2M5 4 3 6M19 4l2 2M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"/>',o:"qk-alm"}};
+let act80="note",analyse80=false;
+const svg80=i=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+i+'</svg>';
+(function(){const R=$("rec"),h=document.createElement("div");h.id="pgh";
+  h.innerHTML='<div class="pgn"><button type="button" class="btn g mg80">'+svg80('<path d="m15 6-6 6 6 6"/>')+'Menu général</button><button type="button" class="btn g" id="pg-comp" hidden>Compléter</button></div><div class="pgt"><span id="pgi"></span></div>';
+  R.prepend(h);h.querySelector(".pgt").append($("rt"));
+  const z=document.createElement("div");z.id="pgsrc";$("rdesc").after(z);
+  /* rubriques de capture : seulement sur les pages où l'on parle */
+  for(const id of["wave","timer","rbtn","rctl","rlang-w","mdiag-open","lk-open","aud","raudq","rwl","rdraft"])if($(id))$(id).classList.add("g-cap");
+  $("rout").parentElement.classList.add("g-out");$("fr-a").closest("details").classList.add("g-rep");$("rclose").parentElement.classList.add("g-act");
+  document.querySelector('label[for="rtxt"]').classList.add("g-txt");$("rtxt").classList.add("g-txt");$("src-open").classList.add("g-src");$("src-pick").classList.replace("g","p")})();
+/* les réglages « lien » et « fichier » n'existent qu'une fois : ils sont posés dans la page, ou dans la feuille « Ajouter une source » */
+function poser80(k){const z=$("pgsrc"),S=$("src"),fin=S.querySelector(".acts"),L={lien:["sg-lien","sg-com"],fichier:["sg-fic","sg-drv","sg-com"]}[k]||[];
+  for(const id of["sg-lien","sg-fic","sg-txt","sg-drv","sg-com"]){const e=$(id);if(L.includes(id))z.append(e);else S.insertBefore(e,fin)}}
+const vide80=()=>$("rec").classList.toggle("vide",!$("rtxt").value.trim());
+function page80(k){const R=$("rec"),res=k==="resultat";if(!res)act80=k;const o=res&&curH&&ACT80[curH.act]||ACT80[act80];
+  R.dataset.pg=k;R.style.setProperty("--pg",o.c);$("pgi").innerHTML=svg80(o.i);$("rt").textContent=res?"Résultat":o.n;$("rdesc").textContent=o.d;$("pg-comp").hidden=!res;
+  if(!res){if(!$("ranal").disabled)$("ranal").textContent=o.b;poser80(k);
+    document.querySelector('label[for="rtxt"]').textContent=k==="ecrire"?"Votre texte":k==="lien"||k==="fichier"?"Texte lu, à corriger si besoin":"Transcription";
+    $("rtxt").placeholder=k==="ecrire"?"Écrivez ou collez votre texte ici.":k==="alarme"?"Ce que je comprends s'affiche ici. Vous pouvez aussi écrire.":"La transcription s'affiche ici."}
+  const cap=/^(?:note|reunion|alarme)$/.test(k),st=$("rstate");if(!cap&&st.textContent==="Touchez pour enregistrer")st.textContent="";else if(cap&&!st.textContent)st.textContent="Touchez pour enregistrer";
+  vide80();R.scrollTop=0}
+const _sm80=setMode;setMode=function(m){const r=_sm80.apply(this,arguments);page80(ACT80[m]?m:"note");return r};
+const _rr80=resetRec;resetRec=function(){const r=_rr80.apply(this,arguments);page80(ACT80[mode]?mode:"note");return r};
+const _sl80=srcList;srcList=function(){const r=_sl80.apply(this,arguments);vide80();return r};
+$("rtxt").addEventListener("input",vide80);
+const _an80=analyse;analyse=async function(){analyse80=true;try{return await _an80.apply(this,arguments)}finally{analyse80=false}};
+const _sr80=showRes;showRes=function(h){if(h&&analyse80&&!h.act)h.act=act80;const r=_sr80.apply(this,arguments);page80("resultat");return r};
+/* depuis le résultat : reprendre la dictée, corriger le texte, ajouter un lien ou un fichier à la même note */
+$("pg-comp").onclick=()=>{const k=curH&&ACT80[curH.act]?curH.act:mode==="reunion"?"reunion":"note";page80(k);$("rstate").textContent="Complétez, puis touchez « "+ACT80[k].b+" »."};
+$("src-open").addEventListener("click",()=>poser80(""),true);
+/* page Lien : une adresse saisie mais pas encore lue */
+$("ranal").addEventListener("click",e=>{if($("rtxt").value.trim()||!/^(?:lien|fichier)$/.test($("rec").dataset.pg))return;e.stopImmediatePropagation();e.preventDefault();
+  srcSt($("rec").dataset.pg==="lien"?($("src-url").value.trim()?"Touchez d'abord « Lire » pour lire ce lien.":"Collez d'abord un lien, puis touchez « Lire »."):"Choisissez d'abord un fichier ou prenez une photo.",1)},true);
+/* menu général */
+document.body.insertAdjacentHTML("beforeend",'<section class="sheet page80" id="hub" hidden role="dialog" aria-modal="true" aria-labelledby="hubt"><div class="pgn"><button type="button" class="btn g" id="hub-ag">'+svg80('<path d="m15 6-6 6 6 6"/>')+'Agenda</button></div><h2 id="hubt">Menu général</h2><h3>Créer</h3><div class="tui">'+
+  Object.values(ACT80).map(a=>'<button type="button" data-o="'+a.o+'" style="--pg:'+a.c+'"><span>'+svg80(a.i)+'</span>'+a.n+'</button>').join("")+'</div><h3>Consulter</h3><div class="lis">'+
+  [["qk-last","Dernière synthèse"],["tb-notes","Mes notes"],["tb-alarm","Alarmes"],["qk-suivi","Suivi des actions"],["qk-reg","Registre"]].map(x=>'<button type="button" data-o="'+x[0]+'">'+x[1]+'</button>').join("")+'</div><h3>Régler</h3><div class="lis">'+
+  [["opencfg","Paramètres"],["menu","Affichage, connexions et exports"],["opensec","Sécurité des données"],["opentrash","Corbeille"]].map(x=>'<button type="button" data-o="'+x[0]+'">'+x[1]+'</button>').join("")+'</div></section>');
+const actif80=()=>{try{return listening||audOn()||rPaused}catch(e){return false}};
+let quit80=0;
+/* on ne quitte pas un enregistrement en cours, ni un texte pas encore analysé, sans le dire */
+function peut80(){const R=$("rec");if(R.hidden)return true;
+  if(actif80()){toast("Enregistrement en cours : touchez « Fin » avant de quitter cette page.");return false}
+  const t=$("rtxt").value.trim();if(R.dataset.pg!=="resultat"&&t&&!(curH&&String(curH.text||"").trim()===t)&&Date.now()-quit80>5000){quit80=Date.now();toast("Ce texte n'est pas encore analysé et ne sera pas gardé. Touchez encore une fois pour quitter.");return false}
+  quit80=0;return true}
+function menu80(){if(!peut80())return false;closeAll();$("hub").scrollTop=0;open("hub");setNav("more");return true}
+$("hub").onclick=e=>{const b=e.target.closest("[data-o]");if(!b)return;closeAll();setNav("agenda");$(b.dataset.o).click()};
+$("hub-ag").onclick=()=>{closeAll();setNav("agenda")};
+document.addEventListener("click",e=>{if(e.target.closest(".mg80"))menu80()});
+{for(const id of["notes","als","reg","suivi","trash","cfg","sec","lk","llm","rc","det"]){const e=$(id);if(!e)continue;if(!/^(?:lk|llm|rc|det)$/.test(id))e.classList.add("page80");e.insertAdjacentHTML("afterbegin",'<div class="pgn"><button type="button" class="btn g mg80">'+svg80('<path d="m15 6-6 6 6 6"/>')+'Menu général</button></div>')}
+ $("rec").classList.add("page80");
+ document.head.insertAdjacentHTML("beforeend",'<style>.sheet.page80{top:0;height:100vh;height:100dvh;max-height:none;border-radius:0;border-top:0;padding-top:env(safe-area-inset-top)}.sheet.page80::before{display:none}'+
+ '#pgsrc input[type=checkbox]{flex:none}#rstate:empty{display:none}.pgn{position:sticky;top:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg);margin:0 -16px 8px;padding:4px 8px;border-bottom:1px solid var(--line)}.sheet:not(.page80)>.pgn{top:-8px}.pgn .btn{display:flex;align-items:center;gap:4px;padding:0 10px}.pgn .btn[hidden]{display:none}.pgn svg{width:20px;height:20px}'+
+ '#pgh{display:contents}.pgt{display:flex;align-items:center;gap:12px;margin:12px 0 8px}.pgt h2{margin:0}#pgi{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--pg);color:#fff;flex:none}'+
+ '#rec #mode{display:none}#rec .tabs{top:53px}#rec:not([data-pg=resultat]) #rres{display:none}'+
+ '#rec:is([data-pg=ecrire],[data-pg=lien],[data-pg=fichier],[data-pg=resultat]) .g-cap{display:none!important}#rec[data-pg=resultat] :is(#rdesc,#meet,#pgsrc,.g-txt,.g-act,.g-out),#rec:is([data-pg=resultat],[data-pg=alarme]) :is(.g-rep,.g-out),#rec:not([data-pg=note],[data-pg=reunion]) .g-src{display:none!important}'+
+ '#rec.vide:is([data-pg=lien],[data-pg=fichier]) :is(.g-txt,.g-rep){display:none!important}#rec[data-pg=ecrire] #rtxt{min-height:38vh!important}'+
+ '.tui{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tui button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);font-weight:700;text-align:left}.tui span{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--pg);color:#fff}'+
+ '.lis button{display:block;width:100%;text-align:left;padding:0 4px;min-height:48px;border-bottom:1px solid var(--line);border-radius:0;font-size:16px}#hub h3{font-size:15px;margin:18px 0 8px}@media(min-width:900px){.sheet.page80{max-width:980px;width:92vw}.tui{grid-template-columns:repeat(3,minmax(0,1fr))}}</style>')}
+/* bouton Retour du téléphone : ferme la feuille du dessus, puis revient au menu général, puis à l'agenda */
+if(!(window.claude&&window.claude.use))try{const PG=["rec","hub","notes","als","reg","suivi","trash","cfg","sec"],vis=()=>PG.find(i=>$(i)&&!$(i).hidden);let saute=false;
+  const pose=()=>{if(!(history.state&&history.state.p80))history.pushState({p80:1},"")};
+  const suit=()=>{if(vis())pose();else if(history.state&&history.state.p80&&!saute){saute=true;history.back()}};
+  const mo=new MutationObserver(suit);for(const i of PG)if($(i))mo.observe($(i),{attributes:true,attributeFilter:["hidden"]});
+  window.addEventListener("popstate",()=>{if(saute){saute=false;if(vis())pose();return}const v=vis();if(!v)return;
+    const f=["src","tp","gen","cm","rc","llm","mdiag"].find(i=>$(i)&&!$(i).hidden);
+    if(f){$(f).hidden=true;pose();return}
+    if(v==="hub"){closeAll();setNav("agenda");return}
+    menu80();pose()})}catch(e){}
+window.__dbg&&(window.__dbg.v80={page80,menu80});
+
+showHist();setMode("note");
 
 /* ---------- Google Drive : stockage compact ---------- */
 const DRV="Google Drive",FOLDER0="Consigne - Enregistrements";
