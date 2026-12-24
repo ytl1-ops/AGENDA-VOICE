@@ -1030,7 +1030,7 @@ const TPLS=[
 ];
 const COL={appel:"#3f51b5",tache:"#f6bf26",rdv:"#0b8043",autre:"#2f5bd3"};
 const plain=s=>String(s).replace(/\*\*(.+?)\*\*/g,"$1").replace(/__(.+?)__/g,"$1").replace(/`([^`]*)`/g,"$1").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").replace(/<[^>]+>/g,"").replace(/(?<![*\w])\*([^*\n]+)\*(?![*\w])/g,"$1");
-const clean1=s=>String(s).replace(/`([^`]*)`/g,"$1").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").replace(/<[^>]+>/g,"").replace(/__(.+?)__/g,"**$1**").replace(/(?<![*\w])\*([^*\n]+)\*(?![*\w])/g,"$1");
+const clean1=s=>String(s).replace(/`([^`]*)`/g,"$1").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").replace(/\s*<[^>]+>/g,"").replace(/__(.+?)__/g,"**$1**").replace(/(?<![*\w])\*([^*\n]+)\*(?![*\w])/g,"$1");
 const segs=s=>{const o=[];let b=false;String(s).split("**").forEach((t,i)=>{if(i)b=!b;if(t)o.push({t,b})});return o.length?o:[{t:"",b:false}]};
 const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
 const dmy=a=>String(a.date||"").split("-").reverse().join("/");
@@ -1213,7 +1213,7 @@ const colW=(head,rows,tot)=>{const wd=x=>Math.max(0,...String(x??"").split(/\s+/
 /* ----- Word (.docx) ----- */
 function makeDocx(h,p){
   const B=parseMd(docMd(h,p)),imgs=[],title=docTitle(h);
-  const dg=B.filter(b=>b.t==="img").map(b=>diag(b.k,h));const wide=dg.some(d=>d&&d.w/d.h>1.25);
+  const dg=B.filter(b=>b.t==="img"&&!/#/.test(b.k)).map(b=>diag(b.k,h));const wide=dg.some(d=>d&&d.w/d.h>1.25);
   const PW=wide?16838:11906,PH=wide?11906:16838,M=1134,TW=PW-2*M;
   const run=(t,o={})=>`<w:r><w:rPr>${o.b?"<w:b/>":""}${o.c?`<w:color w:val="${o.c}"/>`:""}${o.sz?`<w:sz w:val="${o.sz}"/>`:""}</w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;
   const runs=(t,o={})=>segs(t).map(s=>run(s.t,{...o,b:o.b||s.b})).join("");
@@ -1315,7 +1315,7 @@ function toWin(s){const o=[],put=ch=>{const c=ch.codePointAt(0);if(c>=32&&c<127|
     const b=ch.normalize("NFKD").replace(/[\u0300-\u036f]/g,"");if(b!==ch)for(const x of b)put(x)}
   return o}
 function makePdf(h,p){
-  const B=parseMd(docMd(h,p)),title=docTitle(h),dg=B.filter(b=>b.t==="img").map(b=>diag(b.k,h));
+  const B=parseMd(docMd(h,p)),title=docTitle(h),dg=B.filter(b=>b.t==="img"&&!/#/.test(b.k)).map(b=>diag(b.k,h));
   const wide=dg.some(d=>d&&d.w/d.h>1.25),PWd=wide?842:595,PHt=wide?595:842,M=46,CW=PWd-2*M,pages=[],used=[];let ops,y;
   const newPage=()=>{ops=[];pages.push(ops);y=PHt-M};newPage();
   const col=hx=>{const n=parseInt(hx,16);return[n>>16&255,n>>8&255,n&255].map(v=>(v/255).toFixed(3)).join(" ")};
@@ -2710,7 +2710,7 @@ const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 $("fr-go").onclick=()=>{const a=$("fr-a").value.trim(),b=$("fr-b").value;if(!a){toast("Indiquez le mot ou le nom à remplacer.");return}
   const re=new RegExp("(?<![\\p{L}\\p{N}])"+reEsc(a)+"(?![\\p{L}\\p{N}])","giu");let n=0;const t=$("rtxt").value.replace(re,()=>{n++;return b});
   if(!n){toast("« "+a+" » n'apparaît pas dans la transcription.");return}
-  $("rtxt").value=t;if(curH){curH.text=t;if(curH.orig)curH.orig=curH.orig.replace(re,b);saveHist(curH)}
+  $("rtxt").value=t;if(curH){curH.text=t;if(curH.orig)curH.orig=curH.orig.replace(re,()=>b);saveHist(curH)}
   if($("fr-keep").checked){const g=(store.get("consigne-gloss")||"").trim();const line=a.toLowerCase()+" = "+b;if(!g.split("\n").some(l=>l.trim().toLowerCase()===line))store.set("consigne-gloss",(g?g+"\n":"")+line)}
   toast(n+" remplacement"+(n>1?"s":"")+". Touchez « Extraire les actions » pour mettre à jour le résumé.")};
 /* Mémoire : rôle et format préféré, transmis aux rendus et réponses IA */
@@ -2936,12 +2936,13 @@ async function drvPut(f,src){
   catch(e){const m=(e&&e.message)||"erreur";srcSt("Envoi vers Drive impossible : "+m+(e&&e.code==="blocked_by_policy"?" (droit refusé : reconnectez Google)":"")+".",1);s.drive=null;srcList()}}
 let drvBusy=false;
 async function drvFlush(){if(drvBusy)return;const q=sqGet();if(!q.length||!navigator.onLine||!driveOK())return;drvBusy=true;const rest=[];try{
-  for(const it of q){let f=null;try{f=await idb("get","sq:"+it.id)}catch(e){}if(!f){continue}
+  for(const it of q){let f=null;try{f=await idb("get","sq:"+it.id)}catch(e){rest.push(it);continue}if(!f)continue;
     try{const pid=await srcFolderId().catch(()=>"");const r=await drvUpload(f,pid);const h=hist().find(x=>x.t===it.t);
       if(h&&h.sources&&h.sources[it.i]){h.sources[it.i].drive={id:r.id,url:/^https:\/\//.test(r.url)?r.url:"",size:r.size,name:it.name};store.set("consigne-notes",JSON.stringify(hist().map(x=>x.t===h.t?h:x)))}
       const cs=rSources[it.i];if(cs&&cs.drive&&cs.drive.pending)cs.drive={id:r.id,url:/^https:\/\//.test(r.url)?r.url:"",size:r.size,name:it.name};
       idb("del","sq:"+it.id).catch(()=>{});toast("« "+it.name+" » rangé sur Drive.")}catch(e){rest.push(it)}}
-  store.set(SQK,JSON.stringify(rest));srcList()}finally{drvBusy=false}}
+  /* les fichiers ajoutés pendant l'envoi restent en attente */
+  const vus=new Set(q.map(x=>x.id));store.set(SQK,JSON.stringify(rest.concat(sqGet().filter(x=>!vus.has(x.id)))));srcList()}finally{drvBusy=false}}
 window.addEventListener("online",()=>setTimeout(drvFlush,1500));setTimeout(drvFlush,8000);
 /* accord : demander à chaque fois, toujours, jamais */
 let drvAsk=[];
@@ -3746,13 +3747,20 @@ $("sh-native").onclick=async()=>{if(!curH)return;
 for(const id of["sh-wa","sh-mail"]){const a=$(id);if(a&&!a.dataset.k64){a.dataset.k64=1;a.addEventListener("click",()=>{if(!SA)try{copyTxt(docPlain(curH,tpl),"Texte copié (au cas où le lien serait bloqué).")}catch(e){}})}}
 /* ---- exports : image haute découpée en tranches pleine largeur (Word, PDF : 1 page par tranche ; PowerPoint : 1 diapo) ---- */
 let EXP64=0;
+/* v74 : on coupe dans un espace vide (ligne de couleur unie), jamais au milieu d'un texte */
+function cuts64(d,lim){const max=Math.floor(d.w*lim),o=[0],vide=(()=>{let px=null;try{px=d.cv.getContext("2d").getImageData(0,0,d.w,d.h).data}catch(e){}
+    return y=>{if(!px)return false;const r=y*d.w*4;for(let x=8;x<d.w*4;x+=8)for(let k=0;k<3;k++)if(Math.abs(px[r+x+k]-px[r+k])>6)return false;return true}})();
+  let y=0;while(d.h-y>max){const min=y+Math.floor(max*.4),G=[];/* espaces vides [bas, hauteur] ; le plus grand sépare deux rubriques : un titre reste avec sa liste */
+    for(let c=y+max;c>min;c--)if(vide(c)){let t=c;while(t>min&&vide(t-1))t--;G.push([c,c-t+1]);c=t}
+    const big=Math.max(0,...G.map(g=>g[1])),g=G.find(g=>g[1]>=big*.95),c=g?Math.round(g[0]-g[1]/2):y+max;o.push(c);y=c}
+  o.push(d.h);return o}
 const _diag64=diag;
 diag=function(kind,h){const m=/^(.+)#(\d+)\/(\d+)$/.exec(kind);
   if(!m)return _diag64.apply(this,arguments);
   const d=_diag64(m[1],h);if(!d||!d.cv)return d;
-  const i=+m[2]-1,n=+m[3],key="s64|"+m[1]+"|"+h.t+"|"+d.w+"x"+d.h+"|"+i+"/"+n+"|"+d.bytes.length;
+  const i=+m[2]-1,n=+m[3],K=d.cuts64&&d.cuts64[n];if(!K)return d;const key="s64|"+m[1]+"|"+h.t+"|"+d.w+"x"+d.h+"|"+i+"/"+n+"|"+d.bytes.length;
   if(dcache[key])return dcache[key];
-  const sh=Math.ceil(d.h/n),y=i*sh,hh=Math.min(sh,d.h-y),c=document.createElement("canvas");c.width=d.w;c.height=hh;
+  const y=K[i],hh=K[i+1]-y,c=document.createElement("canvas");c.width=d.w;c.height=hh;
   const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,hh);x.drawImage(d.cv,0,y,d.w,hh,0,0,d.w,hh);
   return dcache[key]={w:c.width,h:hh,bytes:b64u8(c.toDataURL("image/png").split(",")[1]),ext:"png",jpg:b64u8(c.toDataURL("image/jpeg",.93).split(",")[1]),url:null}};
 const _pm64=parseMd;
@@ -3761,7 +3769,7 @@ parseMd=function(md){const B=_pm64.apply(this,arguments);if(!EXP64||!curH)return
   for(const b of B){if(b.t!=="img"||/#/.test(b.k)){out.push(b);continue}
     let d=null;try{d=diag(b.k,curH)}catch(e){}
     if(!d||!d.cv||d.h/d.w<=lim){out.push(b);continue}
-    const n=Math.ceil(d.h/(d.w*lim));for(let i=1;i<=n;i++)out.push({...b,k:b.k+"#"+i+"/"+n,part:i,of:n})}
+    const K=cuts64(d,lim),n=K.length-1;(d.cuts64=d.cuts64||{})[n]=K;for(let i=1;i<=n;i++)out.push({...b,k:b.k+"#"+i+"/"+n,part:i,of:n})}
   return out};
 const _mk64={pdf:makePdf,docx:makeDocx,pptx:makePptx};
 const w64=(f,fl)=>function(){EXP64=fl;try{return f.apply(this,arguments)}finally{EXP64=0}};
