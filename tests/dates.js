@@ -1,0 +1,14 @@
+/* Dates et heures dites en français, à horloge fixe : jeudi 24 décembre 2026, 8 h 20 */
+const{serve,page,lancer,bilan}=require("./lib");
+const L=[["Appeler Awa demain à 9h","2026-12-25 09:00","Appeler Awa"],["Rendez-vous dentiste jeudi prochain à 16 h","2026-12-31 16:00","Rendez-vous dentiste"],["Réunion le 12 janvier à 10h30","2027-01-12 10:30","Réunion"],
+["Réparer la clôture sous 48 h","2026-12-26 08:20","Réparer la clôture"],["Payer la facture dans 3 jours","2026-12-27 -","Payer la facture"],["Dans deux heures rappeler Moussa","2026-12-24 10:20","Rappeler Moussa"],["Dans une heure et demie appeler Koné","2026-12-24 09:50","Appeler Koné"],
+["Dans deux semaines contrôle extincteurs","2027-01-07 -","Contrôle extincteurs"],["Visite le 15/01 à 8h","2027-01-15 08:00","Visite"],["Visite le 15/02/27 à 8h","2027-02-15 08:00","Visite"],["Lundi en huit à 9h bilan","2027-01-04 09:00","Bilan"],["Lundi 28 décembre à 9 h point sûreté","2026-12-28 09:00","Point sûreté"],
+["Ce soir appeler maman","2026-12-24 19:00","Appeler maman"],["Demain matin ronde","2026-12-25 08:00","Ronde"],["Demain soir à 8 h ronde","2026-12-25 20:00","Ronde"],["Cet après-midi à 3 h livraison","2026-12-24 15:00","Livraison"],["À 8h du soir appeler Awa","- 20:00","Appeler Awa"],
+["Le 1er février 2027 à 9h bilan","2027-02-01 09:00","Bilan"],["Vendredi à 17h et quart sortie","2026-12-25 17:15","Sortie"],["Après-demain à sept heures moins le quart départ","2026-12-26 06:45","Départ"],["À midi réunion","- 12:00","Réunion"],["Fin du mois envoyer le rapport","2026-12-31 -","Envoyer le rapport"],
+["La semaine prochaine envoyer le rapport","2026-12-28 -","Envoyer le rapport"],["Réunion de 9h à 11h demain","2026-12-25 09:00","Réunion"],["Le 24 décembre 2026 à 18h dîner","2026-12-24 18:00","Dîner"],["Le 29 février 2028 à 9h exercice","2028-02-29 09:00","Exercice"],["Appeler le 27 01 02 03 04","- -","Appeler le 27 01 02 03 04"],
+["Commander 12 badges et 3 caméras","- -","Commander 12 badges et 3 caméras"],["Vérifier le poste 4 dans la zone 2","- -","Vérifier le poste 4 dans la zone 2"],["Payer 25.50 euros","- -","Payer 25.50 euros"],["Ronde le 31 à 22 h","2026-12-31 22:00","Ronde"],["Acheter 2 lampes le mois prochain","2027-01-01 -","Acheter 2 lampes"]];
+(async()=>{const s=await serve(),b=await lancer(),B=bilan("dates"),{ev,erreurs}=await page(b,s);
+  const r=await ev(`window.__a.map(t=>{const w=whenOf(t,new Date(2026,11,24,8,20));return[(w.d?ymd(w.d):"-")+" "+(w.time||"-"),clean(w.rest)]})`,L.map(x=>x[0]));
+  L.forEach((x,i)=>B.t(r[i][0]===x[1]&&r[i][1]===x[2],x[0],r[i]));
+  const w=await ev(`[whenOf("rappelle-moi 15 minutes avant la réunion de demain 15h").rem,whenOf("réunion de 9h à 11h").dur,whenOf("dîner le 5 janvier à 20h, rappel la veille").rem]`);B.t(JSON.stringify(w)==="[[15],120,[1440]]","rappels et durée",w);
+  B.t(!erreurs.length,"aucune erreur",erreurs);await b.close();s.close();B.fin()})().catch(e=>{console.log("ECHEC",e);process.exit(1)});

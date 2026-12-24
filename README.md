@@ -36,3 +36,13 @@ Analyse locale déterministe et extractive : nettoyage de la transcription, phra
 
 ## Composants tiers
 - `vendor/pdfjs/` : PDF.js (Mozilla, licence Apache 2.0, copie de la licence incluse) pour lire le texte des PDF sur l'appareil, sans envoi à un serveur.
+- Règles de nettoyage de la dictée (hésitations, mots répétés) adaptées de [Handy](https://github.com/cjpais/Handy), licence MIT, © 2025 CJ Pais.
+
+## Sans Internet (v73)
+- La transcription n'est pas faite sur le téléphone (choix : trop d'erreurs) : l'audio est gardé, puis transcrit en ligne au retour du réseau.
+- L'agenda Google reste visible (dernière lecture, 31 jours passés et 400 événements au plus, effacée à la déconnexion). Une consigne validée sans réseau est gardée, puis inscrite une seule fois au retour du réseau.
+- Réseau trop lent : l'appli s'ouvre depuis la copie du téléphone après 4 secondes.
+
+## Contrôles
+
+`NODE_PATH=$(npm root -g) node tests/tout.js` ouvre l'appli dans un navigateur et vérifie les dates dites, les synthèses, la transcription, les clés IA, les sources (YouTube, pages web, PDF, Word, Excel…), les exports et l'usage courant. Les services IA et Google y sont simulés. `python tests/exports.py DOSSIER` ouvre ensuite chaque fichier exporté (python-docx, python-pptx, pypdf).

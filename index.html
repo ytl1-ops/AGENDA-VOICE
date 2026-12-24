@@ -575,7 +575,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
   <p class="mute" style="margin:6px 2px"><b>Sonnerie :</b> les alarmes vocales s'inscrivent dans Google Agenda, qui sonne et notifie même téléphone verrouillé (rappel à l'heure et 10 min avant). Touchez « Inscrire dans Agenda » pour une alarme déjà créée. Le son de l'appli ne sert que de secours quand Consigne est ouverte.</p><button class="btn g" id="al-test" type="button">Tester le son et la vibration</button>
   <div class="acts stick"><button class="btn g" id="al-close">Fermer</button></div>
 </section>
-<section class="sheet" id="mdiag" hidden role="dialog" aria-modal="true" aria-labelledby="mdt" style="z-index:34"><h2 id="mdt">Test du micro</h2><p class="mute" style="margin:0">Ce test vérifie le navigateur, l'accès au micro et la dictée, puis dit quoi faire.</p><pre id="md-out" style="white-space:pre-wrap;font:inherit;font-size:14px;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:6px;min-height:90px">Touchez « Lancer le test ».</pre><div style="display:grid;gap:8px"><button class="btn p" id="md-run" type="button">Lancer le test</button><button class="btn g" id="md-chrome" type="button" hidden>Ouvrir dans Chrome</button><button class="btn g" id="md-close" type="button">Fermer</button></div></section><section class="sheet" id="src" hidden role="dialog" aria-modal="true" aria-labelledby="srt" style="z-index:34"><h2 id="srt">Ajouter une source</h2><p class="mute" style="margin:0">Le texte lu est ajouté à la transcription : il nourrit le résumé, les actions et tous les rendus. Les sources sont citées dans le document.</p><label for="src-url" style="display:block;margin-top:10px">Lien web ou YouTube</label><div style="display:flex;gap:6px"><input class="f" id="src-url" type="url" inputmode="url" placeholder="https://…" style="flex:1"><button type="button" class="btn p" id="src-link">Lire</button></div><label class="mute" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="src-jina"> Sans clé IA : lire la page avec le service r.jina.ai (l'adresse du lien lui est envoyée)</label><label style="display:block;margin-top:10px">Fichier</label><button type="button" class="btn g" id="src-pick" style="width:100%">Choisir un fichier</button><p class="mute" style="margin:2px 0">PDF, Word (.docx), PowerPoint (.pptx), texte, image, audio, vidéo (jusqu'à 14 Mo pour la lecture par IA).</p><input type="file" id="src-file" multiple hidden accept=".pdf,.docx,.pptx,.txt,.md,.csv,.json,.html,.srt,.vtt,image/*,audio/*,video/*"><label for="src-txt" style="display:block;margin-top:10px">Ou coller du texte</label><textarea class="f" id="src-txt" style="min-height:80px" placeholder="Texte d'une page, transcription YouTube, extrait de document…"></textarea><button type="button" class="btn g" id="src-paste" style="margin-top:6px">Ajouter ce texte</button><label for="src-drv" style="display:block;margin-top:10px">Ranger les fichiers joints sur Google Drive</label><select id="src-drv" style="width:100%"><option value="ask">Me demander à chaque fois</option><option value="always">Toujours (si Drive est connecté)</option><option value="never">Jamais</option></select><div id="src-dq" hidden style="padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:8px"></div><p id="src-st" class="mute" role="status" style="margin:8px 0"></p><div id="src-list"></div><div class="acts stick"><button class="btn p" id="src-close">Terminé</button></div></section><section class="sheet" id="reg" hidden role="dialog" aria-modal="true" aria-labelledby="rgt" style="z-index:33"><h2 id="rgt">Registre sûreté</h2><p class="mute" style="margin:0">Les incidents repérés dans vos notes (15 dernières). Catégorie et niveau sont des estimations à corriger.</p><div id="reg-b"></div><div class="acts stick"><button class="btn p" id="reg-csv">Exporter CSV</button><button class="btn g" id="reg-print">Imprimer</button><button class="btn g" id="reg-close">Fermer</button></div></section><section class="sheet" id="suivi" hidden role="dialog" aria-modal="true" aria-labelledby="svt" style="z-index:33"><h2 id="svt">Suivi des actions</h2><p class="mute" style="margin:0">Les actions repérées dans vos notes dictées, tant qu'elles ne sont pas faites. Les 15 dernières notes sont suivies.</p><div id="suivi-l"></div><div class="acts stick"><button class="btn g" id="suivi-close">Fermer</button></div></section><div class="alarm" id="alarm" hidden role="alertdialog" aria-labelledby="alt">
+<section class="sheet" id="mdiag" hidden role="dialog" aria-modal="true" aria-labelledby="mdt" style="z-index:34"><h2 id="mdt">Test du micro</h2><p class="mute" style="margin:0">Ce test vérifie le navigateur, l'accès au micro et la dictée, puis dit quoi faire.</p><pre id="md-out" style="white-space:pre-wrap;font:inherit;font-size:14px;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:6px;min-height:90px">Touchez « Lancer le test ».</pre><div style="display:grid;gap:8px"><button class="btn p" id="md-run" type="button">Lancer le test</button><button class="btn g" id="md-chrome" type="button" hidden>Ouvrir dans Chrome</button><button class="btn g" id="md-close" type="button">Fermer</button></div></section><section class="sheet" id="src" hidden role="dialog" aria-modal="true" aria-labelledby="srt" style="z-index:34"><h2 id="srt">Ajouter une source</h2><p class="mute" style="margin:0">Le texte lu est ajouté à la transcription : il nourrit le résumé, les actions et tous les rendus. Les sources sont citées dans le document.</p><label for="src-url" style="display:block;margin-top:10px">Lien web ou YouTube</label><div style="display:flex;gap:6px"><input class="f" id="src-url" type="url" inputmode="url" placeholder="https://…" style="flex:1"><button type="button" class="btn p" id="src-link">Lire</button></div><label class="mute" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="src-jina"> Sans clé IA : lire la page avec le service r.jina.ai (l'adresse du lien lui est envoyée)</label><label style="display:block;margin-top:10px">Fichier</label><button type="button" class="btn g" id="src-pick" style="width:100%">Choisir un fichier</button><p class="mute" style="margin:2px 0">PDF, Word (.docx), PowerPoint (.pptx), texte, image, audio, vidéo (jusqu'à 14 Mo pour la lecture par IA).</p><input type="file" id="src-file" multiple hidden accept=".pdf,.docx,.pptx,.xlsx,.xlsm,.odt,.ods,.odp,.rtf,.txt,.md,.csv,.json,.html,.htm,.xml,.log,.srt,.vtt,image/*,audio/*,video/*"><label for="src-txt" style="display:block;margin-top:10px">Ou coller du texte</label><textarea class="f" id="src-txt" style="min-height:80px" placeholder="Texte d'une page, transcription YouTube, extrait de document…"></textarea><button type="button" class="btn g" id="src-paste" style="margin-top:6px">Ajouter ce texte</button><label for="src-drv" style="display:block;margin-top:10px">Ranger les fichiers joints sur Google Drive</label><select id="src-drv" style="width:100%"><option value="ask">Me demander à chaque fois</option><option value="always">Toujours (si Drive est connecté)</option><option value="never">Jamais</option></select><div id="src-dq" hidden style="padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:8px"></div><p id="src-st" class="mute" role="status" style="margin:8px 0"></p><div id="src-list"></div><div class="acts stick"><button class="btn p" id="src-close">Terminé</button></div></section><section class="sheet" id="reg" hidden role="dialog" aria-modal="true" aria-labelledby="rgt" style="z-index:33"><h2 id="rgt">Registre sûreté</h2><p class="mute" style="margin:0">Les incidents repérés dans vos notes (15 dernières). Catégorie et niveau sont des estimations à corriger.</p><div id="reg-b"></div><div class="acts stick"><button class="btn p" id="reg-csv">Exporter CSV</button><button class="btn g" id="reg-print">Imprimer</button><button class="btn g" id="reg-close">Fermer</button></div></section><section class="sheet" id="suivi" hidden role="dialog" aria-modal="true" aria-labelledby="svt" style="z-index:33"><h2 id="svt">Suivi des actions</h2><p class="mute" style="margin:0">Les actions repérées dans vos notes dictées, tant qu'elles ne sont pas faites. Les 15 dernières notes sont suivies.</p><div id="suivi-l"></div><div class="acts stick"><button class="btn g" id="suivi-close">Fermer</button></div></section><div class="alarm" id="alarm" hidden role="alertdialog" aria-labelledby="alt">
   <span class="k" id="alk"></span><h3 id="alt"></h3><p class="mute" id="alw" style="margin:0"></p>
   <div class="acts"><button class="btn g" id="snz">Dans 5 min</button><button class="btn p" id="aok">J'ai vu</button></div>
 </div>
@@ -685,7 +685,7 @@ $("main").addEventListener("touchend",e=>{if(tx==null)return;const dx=e.changedT
 
 /* ---------- lecture de l'agenda ---------- */
 const payload=r=>r&&r.payload!==undefined?r.payload:r;
-let loadSeq=0;
+let loadSeq=0,offDit=false;
 async function load(){
   const [a,b]=range(),seq=++loadSeq;
   if(demo){events=seed().filter(e=>e.end>a&&e.start<b);render();return}
@@ -698,12 +698,17 @@ async function load(){
       all=all.concat((p&&(p.events||p.items))||(Array.isArray(p)?p:[]));tok=p&&p.nextPageToken;if(!tok)break;
     }
     if(seq!==loadSeq)return;
+    offDit=false;agKeep(all,a,b);if(SA&&agPend().length)all=all.concat(agPend());
     events=all.map(norm).filter(Boolean);
     $("sync").className="sync ok";$("sync").textContent=fh(new Date());
     render();
   }catch(err){if(seq!==loadSeq)return;
     if(SA&&err&&(err.code==="needs_reauth"||err.code==="server_not_connected")){demo=true;$("sync").className="sync off";$("sync").textContent="Sur l'appareil";toast("Session Google terminée : mode sans connexion. Menu, Connexions, pour vous reconnecter.");load();return}
-    $("sync").className="sync off";$("sync").textContent="Hors ligne";events=[];render();toast(SA&&err&&(err.code==="needs_reauth"||err.code==="server_not_connected")?"Connexion Google nécessaire : menu, puis Connexions.":"Impossible de lire Google Agenda : "+((err&&err.message)||"erreur"))}
+    $("sync").className="sync off";$("sync").textContent="Hors ligne";
+    if(SA&&isNetErr(err)){const c=agGet();events=c.l.concat(agPend()).map(norm).filter(e=>e&&e.end>a&&e.start<b);render();if(c.at)$("sync").textContent="Hors ligne, lu à "+fh(new Date(c.at));
+      if(offDit)return;offDit=true;/* dit une fois par coupure, pour ne pas masquer les autres messages */
+      toast(c.at?"Pas d'Internet : voici l'agenda lu le "+new Date(c.at).toLocaleDateString("fr-FR")+" à "+fh(new Date(c.at))+".":"Pas d'Internet : l'agenda Google n'a pas encore été lu sur ce téléphone.");return}
+    events=[];render();toast(SA&&err&&(err.code==="needs_reauth"||err.code==="server_not_connected")?"Connexion Google nécessaire : menu, puis Connexions.":"Impossible de lire Google Agenda : "+((err&&err.message)||"erreur"))}
 }
 $("refresh").onclick=()=>{closeAll();load();watch()};
 
@@ -783,7 +788,7 @@ $("dclose").onclick=closeAll;
 $("dedit").onclick=()=>{const e=curEv;if(!e)return;closeAll();editFrom(e)};
 $("del").onclick=async()=>{
   const b=$("del");if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Confirmer la suppression";return}
-  if(demo){DEMO=DEMO.filter(x=>x.id!==curEv.id);saveLocal();closeAll();load();watch();toast("Retiré de ce téléphone."+(curEv.src&&curEv.src.sent?" S'il est déjà dans Google Agenda, supprimez-le aussi là-bas.":""));return}
+  if(demo||(curEv.src&&curEv.src.pend)){DEMO=DEMO.filter(x=>x.id!==curEv.id);saveLocal();closeAll();load();watch();toast("Retiré de ce téléphone."+(curEv.src&&curEv.src.sent?" S'il est déjà dans Google Agenda, supprimez-le aussi là-bas.":""));return}
   b.disabled=true;
   try{await mcp.callTool(SRV,"delete_event",{eventId:curEv.id,notificationLevel:"NONE"});closeAll();toast("Supprimé de Google Agenda : "+curEv.title);load()}
   catch(err){toast("Suppression impossible : "+((err&&err.message)||"erreur"))}finally{b.disabled=false}
@@ -794,23 +799,53 @@ $("types").innerHTML=["appel","tache","rdv"].map(k=>`<button type="button" data-
 $("chips").innerHTML=REMS.map(([m,l])=>`<button type="button" data-m="${m}" aria-pressed="false">${l}</button>`).join("");
 $("types").onclick=e=>{const b=e.target.closest("button");if(b)for(const x of $("types").children)x.setAttribute("aria-pressed",x===b)};
 $("chips").onclick=e=>{const b=e.target.closest("button");if(b)b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")};
-const clean=t=>t.replace(/’/g,"'").replace(/\bdans\s+\d+\s*(?:minutes?|min|heures?|h)\b/gi,"").replace(/^\s*(?:rappelle[- ]moi|n'oublie pas)\s+(?:(?:aussi|également|encore)\s+)?(?:de\s+|d')?/i,"").replace(/,?\s*(rappelle[- ]moi|rappel)\b.*$/i,"").replace(/\b\d+\s*(?:minutes?|min|heures?|h)\s+(?:avant|plus tôt)\b|\bune heure avant\b|\bla veille\b/gi,"").replace(/\b(?:dans l'|l'|en |le |ce |cet |à |a )?(?:après-midi|apres-midi|matinée|matin|soirée|soir|midi)\b/gi,"").replace(/\b(?:pour |le |ce |cet )?(?:après-demain|demain|aujourd'hui|ce soir|ce matin|cet après-midi|(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)(?: prochain)?)\b/gi,"").replace(/(?:\s(?:à|vers|pour))?\s*\b\d{1,2}\s*(?:h|heures?|:)\s*(?:\d{2})?\b/gi,"").replace(/\bdans\s+\d+\s*(?:minutes?|min|heures?|h)\b/gi,"").replace(/^(?:il faut|je dois|n'oublie pas de)\s+/i,"").replace(/\s{2,}/g," ").replace(/[\s,]+$/,"").replace(/\s+(?:à|vers|pour|le)$/i,"").trim().replace(/^./,c=>c.toUpperCase());
+const clean=t=>t.replace(/’/g,"'").replace(/^\s*(?:rappelle[- ]moi|n'oublie pas|pense)\s+(?:(?:aussi|également|encore)\s+)?(?:de\s+|d'|à\s+)?/i,"").replace(/,?\s*(rappelle[- ]moi|rappel)\b.*$/i,"").replace(/\s+/g," ").replace(/\s+([,.;!?])/g,"$1").replace(/^[\s,.;:]+|[\s,.;:]+$/g,"").replace(/^(?:il faut que je|il faut|je dois|je vais|j'ai|n'oublie pas de)\s+/i,"").replace(/(?:^|\s)(?:à|vers|pour|le|la|de|du|et|avant|sous|dès|d'ici)$/i,"").replace(/^(?:à|pour|de|et|d')\s*(?=\S)/i,"").trim().replace(/^./,c=>c.toUpperCase());
+/* date et heure dites en français. Rend aussi le texte sans les mots de date (rest). */
+function whenOf(t0,now=new Date()){
+  let rest=frNums(t0).replace(/’/g,"'"),d=null,time=null,rem=null,dur=0,exact=false;
+  const A="(?<![\\wà-ÿ])",Z="(?![\\wà-ÿ])",PR="(?:(?:avant|d'ici|pour|sous|jusqu'à|jusqu'au|à partir de|à partir du|dès|depuis)\\s+)?",N="(\\d{1,3}|une?)";
+  const take=(re,f)=>{const m=rest.match(new RegExp(A+re+Z,"i"));if(!m)return false;if(f(m)===false)return false;rest=rest.slice(0,m.index)+" "+rest.slice(m.index+m[0].length);return true};
+  const num=x=>/^u/i.test(x)?1:+x,day=(y,m,j)=>{const x=new Date(y,m,j,12);return x.getMonth()===m&&x.getDate()===j?x:null},t00=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate(),12),today=t00(now),plus=n=>addD(today,n);
+  const mk=(j,m,y)=>{let x=day(y||now.getFullYear(),m,j);if(!x&&!y)x=day(now.getFullYear()+1,m,j);if(!x)return false;if(!y&&x<today)x=day(now.getFullYear()+1,m,j)||x;d=x};
+  const rel=ms=>{const x=new Date(now.getTime()+ms);d=t00(x);time=hm(x);exact=true};
+  /* rappels demandés : « 15 minutes avant » */
+  take(N+"\\s*(minutes?|min|heures?|h|jours?)\\s+(?:avant|plus tôt)",m=>{rem=[num(m[1])*(/^h/i.test(m[2])?60:/^j/i.test(m[2])?1440:1)]});
+  if(!rem)take("la veille",()=>{rem=[1440]});
+  /* durées à partir de maintenant */
+  take("(?:dans|sous|d'ici)\\s+(?:une\\s+)?demi[- ]heure",()=>rel(18e5))||take("(?:dans|sous|d'ici)\\s+(?:un\\s+)?quart d'heure",()=>rel(9e5))
+   ||take("(?:dans|sous|d'ici)\\s+"+N+"\\s*(?:heures?|h)(?:\\s*(\\d{2})|\\s+et\\s+(demie?))?",m=>rel(num(m[1])*36e5+(m[2]?+m[2]*6e4:m[3]?18e5:0)))||take("(?:dans|sous|d'ici)\\s+"+N+"\\s*(?:minutes?|min)",m=>rel(num(m[1])*6e4));
+  /* jours */
+  if(!d)take(PR+"(?:le\\s+)?(?:(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\\s+)?(?:le\\s+)?(\\d{1,2}|1er|premier)\\s+(janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)(?:\\s+(20\\d{2}))?",m=>mk(parseInt(m[1])||1,["jan","fév","mar","avr","mai","juin","juil","aoû","sep","oct","nov","déc"].findIndex(x=>m[2].toLowerCase().replace("fevrier","février").replace("aout","août").replace("decembre","décembre").startsWith(x)),m[3]?+m[3]:0));
+  if(!d)take(PR+"(?:le\\s+)?(\\d{1,2})[/.](\\d{1,2})(?:[/.](\\d{4}|\\d{2}))?(?![/.\\d])",m=>+m[2]>=1&&+m[2]<=12&&+m[1]>=1?mk(+m[1],+m[2]-1,m[3]?(m[3].length===2?2000+ +m[3]:+m[3]):0):false);
+  if(!d)take("(?:dans|sous|d'ici)\\s+(?:(huitaine|quinzaine)|"+N+"\\s*(jours?|semaines?|mois|ans?))",m=>{const n=m[1]?0:num(m[2]);if(m[1])d=plus(/^h/i.test(m[1])?7:14);else if(/^j/i.test(m[3]))d=plus(n);else if(/^s/i.test(m[3]))d=plus(7*n);else{const x=new Date(today);const j=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+(/^m/i.test(m[3])?n:12*n));x.setDate(Math.min(j,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));d=x}});
+  if(!d)take(PR+"(après-demain|apres-demain|demain|aujourd'hui)",m=>{d=plus(/^a.r.s/i.test(m[1])?2:/^d/i.test(m[1])?1:0)});
+  if(!d)take(PR+"(?:le\\s+|ce\\s+)?(dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi)(\\s+prochain)?(\\s+en huit)?",m=>{d=plus(((JOURS.indexOf(m[1].toLowerCase())-now.getDay()+7)%7||7)+(m[3]?7:0))});
+  if(!d)take(PR+"(?:la\\s+)?semaine prochaine",()=>{d=plus((1-now.getDay()+7)%7||7)});
+  if(!d)take(PR+"(?:le\\s+)?mois prochain",()=>{d=new Date(now.getFullYear(),now.getMonth()+1,1,12)});
+  if(!d)take(PR+"(?:la\\s+|le\\s+)?fin\\s+(?:du|de|de la)\\s*(mois|semaine|année)|"+PR+"fin d'année",m=>{const k=m[1]||"année";d=/^m/i.test(k)?new Date(now.getFullYear(),now.getMonth()+1,0,12):/^s/i.test(k)?plus((5-now.getDay()+7)%7):new Date(now.getFullYear(),11,31,12)});
+  if(!d)take("(?:le|avant le|pour le|d'ici le|jusqu'au)\\s+(\\d{1,2}|1er)(?=\\s*(?:[,.;!?]|$)|\\s+(?:à|vers|pour|avec|matin|soir|au|chez|de|avant)(?![\\wà-ÿ]))",m=>{const j=parseInt(m[1]);if(j<1||j>31)return false;for(let k=0;k<3;k++){const x=day(now.getFullYear()+(now.getMonth()+k>11?1:0),(now.getMonth()+k)%12,j);if(x&&x>=today){d=x;return}}return false});
+  const dated=!!d;
+  /* heure ; « de 9 h à 11 h » donne aussi la durée */
+  if(!time){
+    const H="(\\d{1,2})\\s*(?:heures?|h|:)\\s*(\\d{2})?(?![\\d])(?:\\s+(et quart|et demie?|moins le quart|moins\\s+\\d{1,2}))?",val=(h,m,x)=>{let v=+h*60+ +(m||0);if(+h>23||+(m||0)>59)return-1;if(x){x=x.toLowerCase();v+=x==="et quart"?15:/^et/.test(x)?30:/quart/.test(x)?-15:-parseInt(x.slice(6))}return(v+1440)%1440},set=v=>{time=pad(Math.floor(v/60))+":"+pad(v%60)};
+    const half="(?:\\s+(du soir|du matin|de l'après-midi|de l'apres-midi))?",pm=(v,q)=>q&&!/matin/i.test(q)&&v<720?v+720:v;
+    take("(?:de|entre)\\s+"+H+"\\s+(?:à|et)\\s+"+H+half,m=>{let a=val(m[1],m[2],m[3]),b=val(m[4],m[5],m[6]);if(a<0||b<0)return false;b=pm(b,m[7]);a=pm(a,m[7]);if(a>b)a=val(m[1],m[2],m[3]);set(a);if(b>a)dur=b-a})
+     ||take("(?:(?:à partir de|jusqu'à|à|a|vers|avant|dès|pour|sur les)\\s+)?"+H+half,m=>{const v=val(m[1],m[2],m[3]);if(v<0)return false;set(pm(v,m[4]))});
+    if(time)take("(?:(?:le|ce|cet|dans l'|l'|en)\\s*)?(?:matinée|matin|soirée|soir|après-midi|apres-midi)",m=>{if(!/matin/i.test(m[0])){const h=+time.slice(0,2);if(h>0&&h<12&&(h<8||/soir/i.test(m[0])))time=pad(h+12)+time.slice(2)}if(!d&&/^ce/i.test(m[0]))d=today});
+    else take("(?:(?:dans l'|l'|en|le|ce|cet|à|a|au|pour|vers)\\s*)?(après-midi|apres-midi|matinée|matin|soirée|soir|midi|minuit)",m=>{const k=m[1].toLowerCase();time=/^m[ai]t/.test(k)?"08:00":k==="midi"?"12:00":k==="minuit"?"00:00":/^s/.test(k)?"19:00":"15:00";if(!d&&/^ce/i.test(m[0]))d=today;if(k==="minuit"&&!d)d=plus(1)});
+  }
+  return{d,time,dated:dated||!!d,rem,dur,rest,exact}
+}
 function localParse(t){
-  const s=t.toLowerCase().replace(/’/g,"'"),now=new Date();let d=new Date(now),time=null,type="tache",rem=null,dated=false;
-  if(/\b(?:appel|appeler|appelle|téléphoner|téléphone|rappeler)\b/.test(s))type="appel";else if(/\b(?:rendez|rdv|réunion|rencontre|rencontrer|visite)\b/.test(s))type="rdv";
-  if(/après-demain|apres-demain/.test(s)){d=addD(now,2);dated=true}else if(/\bdemain\b/.test(s)){d=addD(now,1);dated=true}else if(/aujourd'hui|ce soir|ce matin|cet après-midi/.test(s))dated=true;
-  JOURS.forEach((j,i)=>{if(new RegExp("\\b"+j+"\\b").test(s)){d=addD(now,(i-now.getDay()+7)%7||7);dated=true}});
-  m0:{for(const m of s.matchAll(/(\d{1,2})\s*(?:h|heures?|:)\s*(\d{2})?(?![\d])/g)){const after=s.slice(m.index+m[0].length),before=s.slice(0,m.index);
-    if(/^\s*(?:avant|plus tôt)/.test(after)||/dans\s*$/.test(before)||+m[1]>23||+(m[2]||0)>59)continue;time=pad(+m[1])+":"+(m[2]||"00");break m0}}
-  if(!time&&/après-midi|apres-midi/.test(s))time="15:00";if(!time&&/\bsoir\b/.test(s))time="19:00";if(!time&&/\bmidi\b/.test(s))time="12:00";if(!time&&/\bmatin\b/.test(s))time="08:00";
-  let m=s.match(/dans\s+(\d+)\s*(minutes?|min|heures?|h)\b/);if(m){const x=new Date(now.getTime()+(+m[1])*(/^h/.test(m[2])?36e5:6e4));d=x;time=hm(x);dated=true}
-  m=s.match(/(\d+)\s*(minutes?|min|heures?|h)\s+(?:avant|plus tôt)/);if(m)rem=[(+m[1])*(/^h/.test(m[2])?60:1)];
-  if(/une heure avant/.test(s))rem=[60];if(/la veille/.test(s))rem=[1440];
+  const now=new Date(),w=whenOf(t,now),s=String(t).toLowerCase().replace(/’/g,"'");let type="tache",{d,time,rem}=w;const said=!!(d||time);
+  if(/(?<![\wà-ÿ])(?:appel|appeler|appelle|téléphoner|téléphone|rappeler)(?![\wà-ÿ])/.test(s))type="appel";else if(/\b(?:rendez|rdv|réunion|rencontre|rencontrer|visite)\b/.test(s))type="rdv";
   if(!time){
     /* sans heure : prochaine heure pleine aujourd'hui (si avant 20 h), sinon le lendemain 8 h */
-    if(!dated&&now.getHours()<20){time=pad(now.getHours()+1)+":00"}else{if(!dated)d=addD(now,1);time="08:00"}rem=rem||[0]}
-  else if(!dated&&new Date(ymd(d)+"T"+time+":00")<now)d=addD(now,1);/* heure déjà passée : demain */
-  return{type,summary:clean(t),date:ymd(d),time,duration:{appel:15,tache:30,rdv:60}[type],reminders:rem||{appel:[0,10],tache:[0,30],rdv:[15,60]}[type],notes:""};
+    if(!d){if(now.getHours()<20){d=now;time=pad(now.getHours()+1)+":00"}else{d=addD(now,1);time="08:00"}}
+    else{time="08:00";if(ymd(d)===ymd(now)&&now.getHours()>=8)time=now.getHours()<23?pad(now.getHours()+1)+":00":"23:59"}
+    rem=rem||[0]}
+  else if(!d){d=now;if(new Date(ymd(d)+"T"+time+":00")<now)d=addD(now,1)}/* heure déjà passée : demain */
+  return{type,summary:clean(w.rest)||clean(t)||"Rappel",date:ymd(d),time,duration:w.dur||{appel:15,tache:30,rdv:60}[type],reminders:rem||{appel:[0,10],tache:[0,30],rdv:[15,60]}[type],notes:"",...(said?{}:{def:1})};
 }
 async function parse(t){
   if(!sample)return localParse(t);
@@ -819,7 +854,9 @@ async function parse(t){
 Note : """${t}"""
 Réponds uniquement en JSON : {"type":"appel"|"tache"|"rdv","summary":string court et clair (ex. "Appeler M. Kouassi (commissariat)"),"date":"AAAA-MM-JJ","time":"HH:MM","duration":minutes,"reminders":[minutes avant l'heure],"notes":string}
 Règles : "lundi" = le prochain lundi à venir ; "dans 2 heures" = maintenant + 2 h ; "ce soir" = 19:00 ; "matin" = 08:00 ; "midi" = 12:00 ; "après-midi" = 15:00. Sans heure : 08:00 et rappel [0]. Rappels : "15 minutes avant"→[15], "une heure avant"→[60], "la veille"→[1440], "à l'heure"→[0] ; sans indication : appel→[0,10], tache→[0,30], rdv→[15,60]. Durée par défaut : appel 15, tache 30, rdv 60. Mets dans notes les détails utiles (numéro, lieu, personne) sans répéter l'intitulé.`;
-  try{const r=await sample.json(p,{modelTier:"quick"});if(r&&r.date&&r.time)return r}catch(e){if(e&&e.code==="not_granted")sample=null}
+  try{const r=await sample.json(p,{modelTier:"quick"});if(r&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&/^\d{1,2}:\d{2}$/.test(r.time)&&!isNaN(new Date(r.date+"T"+r.time.padStart(5,"0")+":00"))){r.time=r.time.padStart(5,"0");
+    /* date et heure dites clairement : le calcul de l'appli prime sur celui de l'IA */
+    const w=whenOf(t);if(w.d&&w.time){r.date=ymd(w.d);r.time=w.time}if(!String(r.summary||"").trim())r.summary=clean(w.rest)||clean(t);return r}}catch(e){if(e&&e.code==="not_granted")sample=null}
   return localParse(t);
 }
 let heard="";
@@ -827,6 +864,7 @@ function fill(r,src){
   heard=src;
   for(const x of $("types").children)x.setAttribute("aria-pressed",x.dataset.k===r.type);
   $("f-sum").value=r.summary||"";$("f-date").value=r.date;$("f-time").value=r.time;
+  {const du=Math.round(+r.duration||30),sel=$("f-dur");if(![...sel.options].some(o=>+o.value===du)){const o=document.createElement("option");o.value=du;o.textContent=du>=60?Math.floor(du/60)+" h"+(du%60?" "+pad(du%60):""):du+" min";sel.append(o)}}
   $("f-dur").value=String(r.duration||30);if(!$("f-dur").value)$("f-dur").value="30";
   const rs=(r.reminders||[]).map(Number);for(const x of $("chips").children)x.setAttribute("aria-pressed",rs.includes(+x.dataset.m));
   $("f-notes").value=r.notes||"";$("heard").textContent="Compris depuis : « "+src+" »";$("save").textContent=saveLbl();$("f-calw").hidden=demo||$("f-cal").options.length<2;open("card");
@@ -887,15 +925,21 @@ async function inscribe(it,src,cal){
   const {L,start,rems,input}=buildInput(it,src,cal);
   const msg=`${L[0]} inscrit le ${JOURS[start.getDay()]} ${start.getDate()} ${MOIS[start.getMonth()]} à ${fh(start)}.`;
   if(demo){seed();DEMO.push({id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),summary:input.summary,colorId:L[1],start:{dateTime:input.startTime},end:{dateTime:input.endTime},description:(it.notes?it.notes+"\n\n":"")+(src?"Dicté : « "+src+" »":""),location:it.loc||"",reminders:{useDefault:false,overrides:rems},sent:false});saveLocal();watch();return"Gardé sur ce téléphone : "+msg}
-  await mcp.callTool(SRV,"create_event",input);watch();return msg;
+  if(SA)input.eventId=agId();
+  try{await mcp.callTool(SRV,"create_event",input)}
+  catch(e){if(!SA||!isNetErr(e))throw e;
+    seed();DEMO.push({id:input.eventId,summary:input.summary,colorId:L[1],start:{dateTime:input.startTime},end:{dateTime:input.endTime},description:input.description,location:it.loc||"",reminders:{useDefault:false,overrides:rems},sent:false,pend:input});saveLocal();watch();
+    return"Pas d'Internet : "+L[0].toLowerCase()+" gardé sur ce téléphone, il sera inscrit dans Google Agenda au retour du réseau."}
+  watch();return msg;
 }
 async function modify(e,it,src){
   const {L,start,rems,input}=buildInput(it,src,"primary");
   const msg=`${L[0]} modifié : ${JOURS[start.getDay()]} ${start.getDate()} ${MOIS[start.getMonth()]} à ${fh(start)}.`;
   const r=e.src||{};
+  if(!demo&&r.pend){DEMO=DEMO.filter(x=>x.id!==r.id);saveLocal();return{msg:await inscribe(it,src,"primary")}}/* pas encore envoyée */
   if(demo){
     if(!r.start||!r.start.dateTime||!(DEMO||[]).includes(r))throw new Error("cette consigne n'est pas sur ce téléphone : reconnectez Google pour la modifier");
-    const wasSent=!!r.sent;Object.assign(r,{summary:input.summary,colorId:L[1],start:{dateTime:input.startTime},end:{dateTime:input.endTime},description:(it.notes?it.notes+"\n\n":"")+(src?"Dicté : « "+src+" »":""),reminders:{useDefault:false,overrides:rems},sent:false});
+    const wasSent=!!r.sent;Object.assign(r,{summary:input.summary,colorId:L[1],start:{dateTime:input.startTime},end:{dateTime:input.endTime},description:(it.notes?it.notes+"\n\n":"")+(src?"Dicté : « "+src+" »":""),reminders:{useDefault:false,overrides:rems},sent:false});if(r.pend)r.pend={...input,eventId:r.id};
     saveLocal();watch();if(wasSent)setTimeout(()=>toast("Déjà envoyée dans Google Agenda : supprimez l'ancienne version là-bas."),4500);return{local:r,msg}}
   const upd={...input,eventId:e.id};
   try{await mcp.callTool(SRV,"update_event",upd)}
@@ -986,7 +1030,7 @@ const TPLS=[
 ];
 const COL={appel:"#3f51b5",tache:"#f6bf26",rdv:"#0b8043",autre:"#2f5bd3"};
 const plain=s=>String(s).replace(/\*\*(.+?)\*\*/g,"$1").replace(/__(.+?)__/g,"$1").replace(/`([^`]*)`/g,"$1").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").replace(/<[^>]+>/g,"").replace(/(?<![*\w])\*([^*\n]+)\*(?![*\w])/g,"$1");
-const clean1=s=>String(s).replace(/`([^`]*)`/g,"$1").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").replace(/<[^>]+>/g,"").replace(/__(.+?)__/g,"**$1**").replace(/(?<![*\w])\*([^*\n]+)\*(?![*\w])/g,"$1");
+const clean1=s=>String(s).replace(/`([^`]*)`/g,"$1").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").replace(/\s*<[^>]+>/g,"").replace(/__(.+?)__/g,"**$1**").replace(/(?<![*\w])\*([^*\n]+)\*(?![*\w])/g,"$1");
 const segs=s=>{const o=[];let b=false;String(s).split("**").forEach((t,i)=>{if(i)b=!b;if(t)o.push({t,b})});return o.length?o:[{t:"",b:false}]};
 const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
 const dmy=a=>String(a.date||"").split("-").reverse().join("/");
@@ -1161,11 +1205,15 @@ function zipStore(files,type){
 const XH='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 const NS_R="http://schemas.openxmlformats.org/officeDocument/2006/relationships",NS_PR="http://schemas.openxmlformats.org/package/2006/relationships";
 const rel=(id,type,target)=>`<Relationship Id="${id}" Type="${NS_R}/${type}" Target="${target}"/>`;
-const colW=(head,rows,tot)=>{const lens=head.map((_,i)=>Math.max(4,Math.min(40,Math.max(String(head[i]).length,...rows.map(r=>String(r[i]??"").length)))));const s=lens.reduce((a,c)=>a+c,0);return lens.map(l=>Math.round(tot*l/s))};
+const colW=(head,rows,tot)=>{const wd=x=>Math.max(0,...String(x??"").split(/\s+/).map(w=>w.length)),lens=head.map((_,i)=>Math.max(4,Math.min(40,Math.max(String(head[i]).length,...rows.map(r=>String(r[i]??"").length)))));
+  /* minimum : le mot le plus long de la colonne, à environ 96 caractères par ligne */
+  let min=head.map((h,i)=>Math.min(24,Math.max(wd(h)*1.12,...rows.map(r=>wd(r[i]))))+2.6);const sm=min.reduce((a,c)=>a+c,0);if(sm>96)min=min.map(m=>m*96/sm);
+  const s=lens.reduce((a,c)=>a+c,0),fr=Math.max(0,96-min.reduce((a,c)=>a+c,0)),want=lens.map((l,i)=>Math.max(0,l*96/s-min[i])),sw=want.reduce((a,c)=>a+c,0);
+  const w=min.map((m,i)=>m+(sw?want[i]/sw:1/min.length)*fr),t=w.reduce((a,c)=>a+c,0);return w.map(x=>Math.floor(tot*x/t))};
 /* ----- Word (.docx) ----- */
 function makeDocx(h,p){
   const B=parseMd(docMd(h,p)),imgs=[],title=docTitle(h);
-  const dg=B.filter(b=>b.t==="img").map(b=>diag(b.k,h));const wide=dg.some(d=>d&&d.w/d.h>1.25);
+  const dg=B.filter(b=>b.t==="img"&&!/#/.test(b.k)).map(b=>diag(b.k,h));const wide=dg.some(d=>d&&d.w/d.h>1.25);
   const PW=wide?16838:11906,PH=wide?11906:16838,M=1134,TW=PW-2*M;
   const run=(t,o={})=>`<w:r><w:rPr>${o.b?"<w:b/>":""}${o.c?`<w:color w:val="${o.c}"/>`:""}${o.sz?`<w:sz w:val="${o.sz}"/>`:""}</w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;
   const runs=(t,o={})=>segs(t).map(s=>run(s.t,{...o,b:o.b||s.b})).join("");
@@ -1260,10 +1308,14 @@ function makePptx(h,p){
 }
 /* ----- PDF ----- */
 const W1252={"€":128,"‚":130,"ƒ":131,"„":132,"…":133,"†":134,"‡":135,"ˆ":136,"‰":137,"Š":138,"‹":139,"Œ":140,"Ž":142,"‘":145,"’":146,"“":147,"”":148,"•":149,"–":150,"—":151,"˜":152,"™":153,"š":154,"›":155,"œ":156,"ž":158,"Ÿ":159};
-function toWin(s){const o=[];for(const ch of String(s).replace(/☐/g,"[ ]").replace(/☑/g,"[x]").replace(/→/g,"->").replace(/[\t   ]/g," ")){const c=ch.codePointAt(0);
-  if(c>=32&&c<127||c>=160&&c<256)o.push(c);else if(W1252[ch])o.push(W1252[ch]);else if(c>=32)o.push(63)}return o}
+const WSUB={"→":"->","⇒":"=>","←":"<-","↔":"<->","≤":"<=","≥":">=","≠":"!=","≈":"~","−":"-","‑":"-","‐":"-","‒":"-","―":"—","′":"'","″":'"',"☐":"[ ]","☑":"[x]","✓":"v","✔":"v","✅":"[OK]","❌":"[X]","Ł":"L","ł":"l","Đ":"D","đ":"d","ı":"i","Ɛ":"E","ɛ":"e","Ɔ":"O","ɔ":"o","Ŋ":"Ng","ŋ":"ng","Ɓ":"B","ɓ":"b","Ɗ":"D","ɗ":"d","₣":"F","№":"n°","●":"•","▪":"•","■":"•","◦":"•"};
+/* les polices intégrées du PDF ne connaissent que les caractères d'Europe de l'Ouest : on remplace par l'équivalent le plus proche, jamais par « ? » */
+function toWin(s){const o=[],put=ch=>{const c=ch.codePointAt(0);if(c>=32&&c<127||c>=161&&c<256&&c!==173)o.push(c);else if(W1252[ch])o.push(W1252[ch]);else return false;return true};
+  for(const ch of String(s).normalize("NFC").replace(/[\s\u00a0]/g," ")){if(put(ch))continue;const r=WSUB[ch];if(r){for(const x of r)put(x);continue}
+    const b=ch.normalize("NFKD").replace(/[\u0300-\u036f]/g,"");if(b!==ch)for(const x of b)put(x)}
+  return o}
 function makePdf(h,p){
-  const B=parseMd(docMd(h,p)),title=docTitle(h),dg=B.filter(b=>b.t==="img").map(b=>diag(b.k,h));
+  const B=parseMd(docMd(h,p)),title=docTitle(h),dg=B.filter(b=>b.t==="img"&&!/#/.test(b.k)).map(b=>diag(b.k,h));
   const wide=dg.some(d=>d&&d.w/d.h>1.25),PWd=wide?842:595,PHt=wide?595:842,M=46,CW=PWd-2*M,pages=[],used=[];let ops,y;
   const newPage=()=>{ops=[];pages.push(ops);y=PHt-M};newPage();
   const col=hx=>{const n=parseInt(hx,16);return[n>>16&255,n>>8&255,n&255].map(v=>(v/255).toFixed(3)).join(" ")};
@@ -1278,12 +1330,12 @@ function makePdf(h,p){
     const n=cur?cur+" "+w:w;if(tw(n,z,b)<=mw)cur=n;else{out.push(cur);cur=w}}
     if(cur)out.push(cur);return out.length?out:[""]};
   const sp=tw(" ",10,0)/10;
-  const wrapS=(s,z,bb,mw)=>{const toks=[];for(const sg of segs(s))for(const w of sg.t.split(/\s+/).filter(Boolean))toks.push({w,b:!!(bb||sg.b)});
+  const wrapS=(s,z,bb,mw)=>{const toks=[];let sp0=true;for(const sg of segs(s)){sg.t.split(/\s+/).filter(Boolean).forEach((w,i)=>toks.push({w,b:!!(bb||sg.b),g:!i&&!sp0&&!/^\s/.test(sg.t)}));if(sg.t)sp0=/\s$/.test(sg.t)}
     const lines=[];let cur=[],cw=0;
     for(let k of toks){while(tw(k.w,z,k.b)>mw){let i=k.w.length-1;while(i>1&&tw(k.w.slice(0,i),z,k.b)>mw)i--;if(cur.length){lines.push(cur);cur=[];cw=0}lines.push([{w:k.w.slice(0,i),b:k.b}]);k={w:k.w.slice(i),b:k.b}}
-      const ww=tw(k.w,z,k.b),add=(cur.length?sp*z:0)+ww;if(!cur.length||cw+add<=mw){cur.push(k);cw+=add}else{lines.push(cur);cur=[k];cw=ww}}
+      const ww=tw(k.w,z,k.b),add=(cur.length&&!k.g?sp*z:0)+ww;if(!cur.length||cw+add<=mw){cur.push(k);cw+=add}else{lines.push(cur);cur=[k];cw=ww}}
     if(cur.length)lines.push(cur);return lines.length?lines:[[]]};
-  const DL=(x,yy,line,z,bb,c)=>{let xx=x;line.forEach((k,i)=>{if(i)xx+=sp*z;T(xx,yy,k.w,z,k.b||bb,c);xx+=tw(k.w,z,k.b||bb)})};
+  const DL=(x,yy,line,z,bb,c)=>{let xx=x;line.forEach((k,i)=>{if(i&&!k.g)xx+=sp*z;T(xx,yy,k.w,z,k.b||bb,c);xx+=tw(k.w,z,k.b||bb)})};
   const ensure=hh=>{if(y-hh<M+14)newPage()};
   let afterTitle=false;
   for(const b of B){
@@ -1417,7 +1469,7 @@ function rasterSvg(svg){return new Promise((ok,ko)=>{
 function gemKey(){const c=LLM.get();if(c&&c.prov==="gemini"&&c.key)return c.key;try{const k=k62();return k.gemini||""}catch(e){return""}}
 async function genPhoto(inst){const k=gemKey();if(!k)throw new Error("il faut une clé Gemini (Réglages, IA)");
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),90000);let r;
-  try{r=await fetch(LLMDEF.gemini.base+"gemini-2.5-flash-image:generateContent",{signal:ac.signal,method:"POST",headers:{"content-type":"application/json","x-goog-api-key":k},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Crée une image claire et professionnelle, format paysage, pour illustrer une note de travail. Demande : "+inst+". N'écris aucun texte dans l'image, sauf si la demande le précise."}]}],generationConfig:{responseModalities:["IMAGE"]}})})}
+  try{r=await fetch(LLMDEF.gemini.base+"gemini-3.1-flash-lite-image:generateContent",{signal:ac.signal,method:"POST",headers:{"content-type":"application/json","x-goog-api-key":k},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Crée une image claire et professionnelle, format paysage, pour illustrer une note de travail. Demande : "+inst+". N'écris aucun texte dans l'image, sauf si la demande le précise."}]}],generationConfig:{responseModalities:["IMAGE"]}})})}
   catch(e){throw new Error("réseau")}finally{clearTimeout(to)}
   if(r.status===429)throw new Error("quota Gemini atteint, réessayez plus tard");if(!r.ok)throw new Error("Gemini a refusé ("+r.status+")");
   const j=await r.json(),pt=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).find(x=>x.inlineData||x.inline_data);
@@ -1657,7 +1709,7 @@ function cueSplit(s){
   return out.length?out:[s];
 }
 function sentences(t){
-  const raw=String(t||"").replace(/\r/g,"").replace(/’/g,"'").split(/(?<=[.!?…])\s+|\n+/).flatMap(cueSplit);
+  const raw=String(t||"").replace(/\r/g,"").replace(/’/g,"'").split(/(?<=[.!?…])(?<!(?<![\wÀ-ÿ])(?:M|Mr|Dr|Pr|cf|art|ex)\.)\s+|\n+/).flatMap(cueSplit);
   const out=[];
   for(let s of raw.flatMap(seg)){
     s=s.replace(INL," ").replace(/\s+/g," ").trim();
@@ -1671,15 +1723,15 @@ function sentences(t){
 }
 const DAY="lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche";
 const MON="janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre";
-const DL=new RegExp(WB+"(?:(?:avant|d'ici|pour|sous|jusqu'à|à partir de|dès)\\s+)?(?:le\\s+|la\\s+|l')?(?:demain|après-demain|aujourd'hui|ce soir|(?:"+DAY+")(?:\\s+prochain)?|\\d{1,2}\\s+(?:"+MON+")|\\d{1,2}[/.]\\d{1,2}(?:[/.]\\d{2,4})?|fin\\s+(?:de\\s+)?(?:la\\s+|le\\s+)?(?:semaine|mois|trimestre|année)|\\d+\\s*(?:heures?|jours?|semaines?))(?:\\s+(?:à\\s+)?\\d{1,2}\\s?h(?:\\s?\\d{2})?)?","i");
-const DL2=R(/\b(?:avant|d'ici|pour|sous)\s+(?:la\s+fin\s+du\s+(?:trimestre|mois|semaine)|\d+\s*(?:heures?|jours?))/i);
+const DL=new RegExp(WB+"(?:(?:avant|d'ici|pour|sous|jusqu'à|à partir de|dès)\\s+)?(?:le\\s+|la\\s+|l')?(?:demain|après-demain|aujourd'hui|ce soir|(?:"+DAY+")(?:\\s+prochain)?|\\d{1,2}\\s+(?:"+MON+")|\\d{1,2}[/.]\\d{1,2}(?:[/.]\\d{2,4})?|fin\\s+(?:de\\s+)?(?:la\\s+|le\\s+)?(?:semaine|mois|trimestre|année)|(?:la\\s+)?semaine\\s+prochaine|(?:le\\s+)?mois\\s+prochain|huitaine|quinzaine|\\d+\\s*(?:heures?|h(?=\\s*(?:$|[,.;]))|jours?|semaines?|mois))(?:\\s+(?:à\\s+)?\\d{1,2}\\s?h(?:\\s?\\d{2})?)?","i");
+const DL2=R(/\b(?:avant|d'ici|pour|sous)\s+(?:la\s+fin\s+du\s+(?:trimestre|mois|semaine)|(?:\d+|une?)\s*(?:heures?|h(?!\s*\d)|jours?|semaines?|mois)|huitaine|quinzaine)/i);
 const rx={
  qs:R(/^(?:question|est-ce qu(?:e|')|pourquoi|comment|quand|combien|qui|quel(?:le)?s?)\b/i),
  dec:R(/\b(?:décid[ée]s?|décision|retenu|acté|il est convenu|on garde|on valide|validé|accord (?:pour|sur)|on opte|nous optons)\b/i),
  obl:R(/\b(?:doit|doivent|il faut)\b/i),
  past:R(/\b(?:hier|la semaine dernière|ce matin|il y a eu|a eu lieu|avait|m'aviez|promis)\b/i),
  fut:R(/\b(?:doit|doivent|devra|devront|dois|devons|il faut|faut que|je vais|on va|nous allons|ils vont|vais|à faire|n'oubli\w*|pense[rz]? à|prévoir|à prévoir|il va me|elle va me|rappelle[- ]?moi|(?:est|sont) (?:prévue?s?|programmée?s?|planifiée?s?)|aura lieu|auront lieu)\b/i),
- imp:R(/^(?:préparer|envoyer|appeler|rappeler|commander|réparer|valider|transmettre|confirmer|vérifier|contacter|planifier|organiser|réviser|remplacer|installer|former|relire|signer|faire|passer|mettre|poser|doubler)\b/i),
+ imp:R(/^(?:prendre|réserver|acheter|payer|régler|récupérer|chercher|programmer|fixer|contrôler|finaliser|terminer|rédiger|publier|déposer|livrer|recruter|renforcer|sécuriser|nettoyer|changer|demander|inviter|convoquer|informer|prévenir|préparer|envoyer|appeler|rappeler|commander|réparer|valider|transmettre|confirmer|vérifier|contacter|planifier|organiser|réviser|remplacer|installer|former|relire|signer|faire|passer|mettre|poser|doubler)\b/i),
  risk:R(/\b(?:(?<!analyse de )(?<!l')risques?|dangers?|menaces?|vulnérabilités?|failles?|brèche|urgent\w*|critique|grave|aggrav\w+|tant que|pourrait|élevé)\b/i),
  def:R(/^(?:le|la|l'|un|une|les)\s?[^,]{2,50}?\b(?:(?:est|sont)\s+(?:un|une|le|la|l'|les|des|du|de la)\b|désigne|signifie|correspond à|consiste à|se définit)/i),
  key:R(/\b(?:attention|à retenir|important|essentiel|n'oubliez|il y a \w+ (?:étapes|types|niveaux|phases))\b/i),
@@ -1695,7 +1747,7 @@ const OPIN=/^(?:[A-ZÀ-Ý][\wÀ-ÿ'-]+|il|elle|ils|elles|on|le \w+|la \w+)\s+(?:
 const T={
  q:s=>/\?$/.test(s)||rx.qs.test(s),
  dec:s=>rx.dec.test(s)&&!rx.obl.test(s),
- act:s=>!rx.past.test(s)&&!OPIN.test(s)&&(rx.fut.test(s)||rx.imp.test(s)),
+ act:s=>!rx.past.test(s)&&!OPIN.test(s)&&(rx.fut.test(s)||rx.imp.test(s)||NVA().test(s)&&!/^(?:Il|Elle|On|Ça|Cela|Tout)\s/.test(s)),
  risk:s=>rx.risk.test(s),def:s=>rx.def.test(s)&&s.split(/\s+/).length<=26,key:s=>rx.key.test(s),
  pos:s=>rx.pos.test(s),neg:s=>rx.neg.test(s),meas:s=>rx.meas.test(s)&&!rx.time.test(s),
  time:s=>rx.time.test(s),thr:s=>rx.thr.test(s),num:s=>/\d/.test(s)
@@ -1706,7 +1758,8 @@ const DANG=/^(?:et|mais|ou|donc|car|puis|ensuite|que|qu'|qui|dont|où|ça|cela|c
 function complete(s){s=String(s||"").trim().replace(/[?.!]+$/,"");const w=s.split(/\s+/).filter(Boolean);if(w.length<4||w.length>34)return false;if(DANG.test(s)||TAILW.test(s))return false;if(/\b(?:euh|hum|bah|ben)\b/i.test(s))return false;return VERB.test(s)}
 function clauseOf(s){const cs=s.split(/\s*[,;:]\s+/);const hit=cs.filter(c=>T.act(c));return hit.length?hit:[s]}
 const VB={prépare:"préparer",valide:"valider",envoie:"envoyer",appelle:"appeler",fait:"faire",confirme:"confirmer",vérifie:"vérifier",contacte:"contacter",transmet:"transmettre",commande:"commander",rappelle:"rappeler",répare:"réparer",installe:"installer",signe:"signer"};
-const NM="[A-ZÉ][\\wéèêëîïôöûüç-]+";
+const NM="(?:(?:M\\.|Mr|Mme|Monsieur|Madame|Docteur|Dr)\\s+)?[A-ZÀ-ÖØ-ÞĀ-Ɏ][\\wÀ-ɏ'-]+(?:\\s+[A-ZÀ-ÖØ-Þ][\\wÀ-ɏ'-]+){0,2}";
+let _nva=null;const NVA=()=>_nva||(_nva=new RegExp("^"+NM+"\\s+va\\s+(?:"+[...new Set(Object.values(VB))].join("|")+")"+WB));/* « Traoré va commander … » */
 const PRON=/^(?:Il|Elle|Je|On|Nous|Vous|Ils|Elles|Le|La|Les|Un|Une|Donc|Alors|Aussi|Ensuite)$/;
 function mkAct(c0,full){
   let c=c0;for(let i=0;i<3;i++)c=c.replace(R(/^(?:donc|alors|aussi|ensuite|puis|et|mais|il faut|faut)\b[\s,]*(?:que\s+)?/i),"").trim();
@@ -1721,7 +1774,7 @@ function mkAct(c0,full){
   /* v70 : l'intitulé ne garde ni « rappelle-moi » ni l'heure, qui va dans le champ heure */
   c=c.replace(/^\s*rappelle[- ]?moi\s+(?:(?:aussi|également|encore)\s+)?(?:de\s+|d')?/i,"").replace(/\s*,?\s*rappelle[- ]?moi\b/gi,"").replace(/\s+(?:à|a|vers)\s+\d{1,2}\s?(?:h|heures?)(?:\s?\d{2})?(?![\da-z])/gi,"").replace(/^(?:à|a|vers)\s+\d{1,2}\s?(?:h|heures?)(?:\s?\d{2})?\s+(?:de\s+|d')?/i,"").replace(R(/^(?:demain|ce soir|ce matin|aujourd'hui)\s+(?:à\s+\d{1,2}\s?h(?:\s?\d{2})?\s+)?(?:de\s+|d')?/i),"").replace(R(/^(?:je dois|je vais|il faut)\s+/i),"");
   c=cap(c.replace(/\s+/g," ").trim());
-  const a=localParse(full||c0);a.summary=c.length>3?c:a.summary;a.owner=owner;a.dl=dl;a.src=c0;return a;
+  const a=localParse(full||c0);a.summary=c.length>3?c:a.summary;a.owner=owner;a.dl=dl;a.src=c0;if(!dl&&!a.def&&!whenOf(c0).d&&!whenOf(c0).time)a.def=1;return a;
 }
 function nameAfter(ss){for(const s of ss){let m=s.match(/\b(?:avec)\s+([A-ZÉ][\wéèêëîïôöûüç-]+(?:\s+[A-ZÉ][\wéèêëîïôöûüç-]+)?)/);if(m)return m[1];m=s.match(/\b((?:Monsieur|Madame|Mme|M\.)\s+[A-ZÉ][\wéèêëîïôöûüç-]+)/);if(m)return m[1]}return""}
 function analyse(text,man){
@@ -1884,39 +1937,29 @@ function genMd(h,p){
   if(h.marks&&h.marks.length&&!/^(?:carte|processus|plan|croquis|infographie|presentation|actions)$/.test(p))S("Repères posés pendant l'enregistrement",h.marks.map(m=>"- "+mmss(m.ms)+(m.txt?" — "+m.txt:"")));
   if(L.length<=2&&!/^(?:carte|processus|plan|croquis|infographie)$/.test(p))L.push("","Pas assez de contenu dans l'enregistrement pour ce modèle.");
   let out=L.join("\n");
-  if(RC.bold)out=out.split("\n").map((l,k)=>k<2||/^#|^\|/.test(l)||/\*\*/.test(l)?l:l.replace(R(/(\d[\d  .,]*\d|\d)(\s?(?:FCFA|€|%|h\d{0,2}|heures?|jours?|semaines?|mois|mètres?|km|min|minutes?|ans?|agents?|caméras?))?\b/g),"**$1$2**")).join("\n");
+  if(RC.bold)out=out.split("\n").map((l,k)=>k<2||/^#|^\|/.test(l)||/\*\*/.test(l)?l:l.replace(R(/(\d{1,2}[\/.]\d{1,2}(?:[\/.]\d{2,4})?|\d[\d  .,]*\d|\d)(\s?(?:FCFA|€|%|h\d{0,2}|heures?|jours?|semaines?|mois|mètres?|km|min|minutes?|ans?|agents?|caméras?))?\b/g),"**$1$2**")).join("\n");
   return out;
 }
 if(location.hash==="#debug")window.__dbg={verify,AG,genMd,TPLS};
 
 /* ---- modèle de langage externe (facultatif, clé personnelle gardée sur l'appareil) ---- */
-const LLM={get(){try{const c=JSON.parse(store.get("consigne-llm")||"null");return c&&c.key?c:null}catch(e){return null}},set(c){store.set("consigne-llm",JSON.stringify(c))},del(){try{localStorage.removeItem("consigne-llm")}catch(e){}}};
-const LLMDEF={anthropic:{url:"https://api.anthropic.com/v1/messages",model:"claude-sonnet-5-5"},openai:{url:"https://api.openai.com/v1/chat/completions",model:"gpt-4o-mini"},groq:{url:"https://api.groq.com/openai/v1/chat/completions",model:"openai/gpt-oss-120b",alts:["openai/gpt-oss-20b","qwen/qwen3.8-27b"]},gemini:{base:"https://generativelanguage.googleapis.com/v1beta/models/",model:"gemini-2.5-flash"}};
-function llmShim(c){
-  return{json:async(prompt,o)=>{
-    let r,t;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),90000);
-    try{
-      if(c.prov==="anthropic")r=await fetch(LLMDEF.anthropic.url,{signal:ac.signal,method:"POST",headers:{"content-type":"application/json","x-api-key":c.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:c.model||LLMDEF.anthropic.model,max_tokens:4096,temperature:0.1,messages:[{role:"user",content:prompt}]})});
-      else if(c.prov==="gemini")r=await fetch(LLMDEF.gemini.base+encodeURIComponent(c.model||LLMDEF.gemini.model)+":generateContent",{signal:ac.signal,method:"POST",headers:{"content-type":"application/json","x-goog-api-key":c.key},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.1,responseMimeType:"application/json"}})});
-      else{const G=c.prov==="groq",body={model:c.model||(G?LLMDEF.groq.model:LLMDEF.openai.model),temperature:0.1,response_format:{type:"json_object"},messages:[{role:"user",content:prompt}]};if(G)body.reasoning_effort="low";const call=b=>fetch(G?LLMDEF.groq.url:(c.url||LLMDEF.openai.url),{signal:ac.signal,method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+c.key},body:JSON.stringify(b)});r=await call(body);if(G&&r.status===400){delete body.reasoning_effort;r=await call(body)}}
-    }catch(e){clearTimeout(to);throw new Error("réseau")}clearTimeout(to);
-    if(r.status===400&&c.prov==="gemini"){const e=new Error("clé ou requête refusée");e.code="not_granted";throw e}
-    if(r.status===401||r.status===403){const e=new Error("clé refusée");e.code="not_granted";throw e}
-    if(!r.ok){let bd="";try{bd=await r.text()}catch(e){}const e=new Error("erreur "+r.status);e.status=r.status;e.body=bd;throw e}
-    const j=await r.json();t=c.prov==="anthropic"?(j.content&&j.content[0]&&j.content[0].text):c.prov==="gemini"?(j.candidates&&j.candidates[0]&&j.candidates[0].content&&(j.candidates[0].content.parts||[]).map(x=>x.text||"").join("")):(j.choices&&j.choices[0]&&j.choices[0].message.content);
-    t=String(t||"");const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("réponse illisible");
-    return JSON.parse(t.slice(a,b+1));
-  }}
-}
+const LLM={get(){try{const c=JSON.parse(store.get("consigne-llm")||"null");if(!c||!c.key)return null;if(c.model&&OLDM[c.prov]&&OLDM[c.prov].test(c.model))c.model="";return c}catch(e){return null}},set(c){store.set("consigne-llm",JSON.stringify(c))},del(){try{localStorage.removeItem("consigne-llm")}catch(e){}}};
+const LLMDEF={anthropic:{url:"https://api.anthropic.com/v1/messages",model:"claude-sonnet-5-5"},openai:{url:"https://api.openai.com/v1/chat/completions",model:"gpt-6-luna"},groq:{url:"https://api.groq.com/openai/v1/chat/completions",model:"openai/gpt-oss-120b",alts:["openai/gpt-oss-20b","qwen/qwen3.8-27b"]},gemini:{base:"https://generativelanguage.googleapis.com/v1beta/models/",model:"gemini-3.8-flash"}};
+/* v74 : modèles retirés ou en fin de vie (listes officielles de décembre 2026) : un ancien réglage enregistré est ignoré, l'appli prend le modèle actuel */
+const OLDM={gemini:/^gemini-(?:1|2)\./,openai:/^(?:gpt-3|gpt-4|whisper)/,anthropic:/^claude-(?:[1-3]|instant|(?:opus|sonnet|haiku)-4)/,groq:/^(?:llama|mixtral|gemma|deepseek)/};
+const GEMS=["gemini-3.8-flash","gemini-helium","gemini-3.6-flash","gemini-3.5-flash-lite","gemini-flash-latest"];
+/* Google répond 400, et non 401, quand la clé est fausse */
+const badKey=(st,tx)=>st===401||st===403||(st===400&&/API[ _]KEY[ _](?:INVALID|EXPIRED)|API key (?:not valid|expired)/i.test(String(tx||"")));
+function llmShim(c){return llmShim2(c)}
 function llmApply(){if(window.claude)return;let c=LLM.get();
   if(!c){try{const k=k62();const p=["gemini","anthropic","openai","groq"].find(x=>k[x]);if(p)c={prov:p,key:k[p],model:""}}catch(e){}}
   sample=c?llmShim(c):null}
 /* v70 : dire clairement quelle IA travaille, et pourquoi elle échoue */
 const PRN={gemini:"Gemini",anthropic:"Claude",openai:"OpenAI",groq:"Groq"};
-function aiWho(){const l=window.lastLLM;if(!l)return"";const p=String(l.prov||"").replace(/^gw\//,"");return(PRN[p]||p||"IA")+(l.fallback?", clé de secours":"")}
+function aiWho(){const l=window.lastLLM;if(!l)return"";const p=String(l.prov||"").replace(/^gw\//,"");return(PRN[p]||p||"IA")+(l.fallback?", clé de secours":"")+(l.cut?", texte trop long : fin non lue":"")}
 function aiWhy(e){const m=String((e&&e.message)||"");return /clé refusée|not_granted|401|403/.test(m)||(e&&e.code==="not_granted")?"clé refusée ou expirée : vérifiez-la dans Paramètres":/quota/.test(m)?"quota de la clé atteint pour aujourd'hui":/réseau|délai|injoignable/.test(m)?"pas de réseau ou réponse trop lente":"l'IA n'a pas répondu ("+m.slice(0,80)+")"}
 async function llmModels(key){try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",{headers:{"x-goog-api-key":key}});if(!r.ok)return[];const j=await r.json();const ms=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")&&/flash/i.test(m.name)&&!/image|tts|live|audio|thinking|exp|embed|robotics|computer|preview/i.test(m.name)).map(m=>m.name.replace(/^models\//,""));
-  const rank=n=>(/lite/i.test(n)?1:0)+(/latest/i.test(n)?-0.5:0);return ms.sort((a,b)=>rank(a)-rank(b)||b.localeCompare(a))}catch(e){return[]}}
+  const rank=n=>(/lite/i.test(n)?1:0)+(OLDM.gemini.test(n)?2:0);return ms.sort((a,b)=>rank(a)-rank(b)||b.localeCompare(a))}catch(e){return[]}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function quotaKind(e){const b=String(e.body||"");return /limit:\s*0\b/.test(b)||/free_tier[^"]*"?\s*,?[^]{0,200}limit:\s*0/i.test(b)?"zero":"rate"}
 function guideSet(){for(const k of["gemini","groq","anthropic","openai"])$("gd-"+k).hidden=$("llmprov").value!==k}
@@ -1926,7 +1969,7 @@ $("llmprov").onchange=()=>{$("llmmodel").placeholder=LLMDEF[$("llmprov").value].
 $("llm-close").onclick=()=>{$("llm").hidden=true};
 $("llm-save").onclick=async()=>{const key=$("llmkey").value.trim(),st=$("llmst"),b=$("llm-save");if(key.length<12){st.textContent="Collez d'abord une clé valide.";return}
   const c={prov:$("llmprov").value,key,model:$("llmmodel").value.trim()};b.disabled=true;
-  const tryIt=async m=>{const s=llmShim({...c,model:m});const r=await s.json('Réponds uniquement avec le JSON {"ok":true}.');if(!r||(r.ok!==true&&r.ok!=="true"))throw new Error("réponse inattendue")};
+  const tryIt=async m=>{const r=await co62(c.prov,c.key,m||LLMDEF[c.prov].model,'Réponds uniquement avec le JSON {"ok":true}.',{modelTier:"quick"});if(!r||(r.ok!==true&&r.ok!=="true"))throw new Error("réponse inattendue")};
   const done=m=>{c.model=m||c.model;LLM.set(c);llmApply();st.textContent="Clé valide"+(m&&(c.prov==="gemini"||c.prov==="groq")?" (modèle "+m+")":"")+". IA activée.";toast("IA activée sur cet appareil.");$("llm").hidden=true;if(curH)renderDoc()};
   try{
     if(c.prov!=="gemini"&&c.prov!=="groq"){st.textContent="Test de la clé…";await tryIt(c.model||undefined);done();return}
@@ -2026,7 +2069,7 @@ $("tb-more").onclick=()=>{closeAll();open("drawer");setNav("more")};
 $("scrim").addEventListener("click",()=>setNav("agenda"));
 $("nsq").oninput=renderNotes;$("ns-close").onclick=()=>{closeAll();setNav("agenda")};$("al-close").onclick=()=>{closeAll();setNav("agenda")};
 $("nslist").onclick=e=>{const o=e.target.closest(".nso");if(o){const h=hist().find(x=>String(x.t)===o.dataset.t);if(h)openNote(h);return}
-  const x=e.target.closest("[data-x]");if(x){store.set("consigne-notes",JSON.stringify(hist().filter(h=>String(h.t)!==x.dataset.x)));try{showHist()}catch(e){}renderNotes();toast("Note supprimée.")}};
+  const x=e.target.closest("[data-x]");if(x){trashNote(x.dataset.x);renderNotes();toast("Note placée dans la corbeille : restaurable depuis Mes notes > Corbeille.")}};
 function toAgenda(a){const d=new Date(a.at);closeAll();resetCard();editIdx=null;fill({type:a.ty==="appel"?"appel":"tache",summary:a.ty==="appel"?a.title.replace(/^appel(?:er|le)\s+(?:à\s+)?/i,""):a.title,date:ymd(d),time:hm(d),duration:15,reminders:[0,10],notes:""},a.title);setNav("agenda")}
 $("allist").onclick=e=>{const hb=e.target.closest("[data-h]");if(hb){const a=NA.find(x=>x.id===hb.dataset.h);if(a)clockAlarm(a);return}const g=e.target.closest("[data-g]");if(g){const a=NA.find(x=>x.id===g.dataset.g);if(a)toAgenda(a);return}const b=e.target.closest("[data-d]");if(b){const a=NA.find(x=>x.id===b.dataset.d);if(a){a.off=1;saveNA();renderAls()}}};
 $("alauto").onchange=()=>{store.set("consigne-naauto",$("alauto").checked?"1":"0");toast($("alauto").checked?"Alarmes automatiques activées.":"Alarmes automatiques désactivées.")};
@@ -2043,7 +2086,7 @@ $("qk-last").onclick=()=>{const l=hist();if(l.length)openNote(l[0]);else toast("
 $("qk-ics").onclick=()=>$("icsall").click();
 
 /* ---- alarmes et rappels à la voix ---- */
-const ALCUE=/\b(?:\d{1,2}\s*(?:h|heures?|:)\s*\d{0,2}|dans\s+\d+|dans\s+(?:une|un|deux|trois)\b|demain|après-demain|ce soir|ce matin|cet après-midi|midi|minuit|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)/i;
+const ALCUE=/\b(?:\d{1,2}\s*(?:h|heures?|:)\s*\d{0,2}|\d{1,2}[\/.]\d{1,2}|(?:\d{1,2}|1er)\s+(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)|(?:semaine|mois)\s+prochaine?|dans\s+\d+|dans\s+(?:une|un|deux|trois)\b|demain|après-demain|ce soir|ce matin|cet après-midi|midi|minuit|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)/i;
 function alTitle(s,sum){let t=String(sum||s||"").trim();
   t=t.replace(/^(?:s'il te plaît[,\s]*|stp[,\s]*)/i,"").replace(/^(?:rappelle[- ]moi|rappel(?:er)?[- ]moi|mets?[- ]moi|mettre|crée|programme|règle)\s+(?:une?\s+)?(?:alarme|rappel|réveil)?\s*(?:pour|à|de|d'|que|qu')?\s*/i,"").replace(/^(?:une?\s+)?(?:alarme|rappel|réveil)\s*(?:pour|à|de|d'|:)?\s*/i,"");
   t=t.replace(/\brappel(?:le|er)?[- ]moi\b/gi," ").replace(/\b(?:à|vers)\s+\d{1,2}\s*(?:h|heures?|:)\s*\d{0,2}\b/gi," ").replace(/\bdans\s+(?:\d+|une?|deux|trois)\s+(?:minutes?|min|heures?|h)\b/gi," ")
@@ -2051,7 +2094,7 @@ function alTitle(s,sum){let t=String(sum||s||"").trim();
   t=t.replace(/\s+/g," ").replace(/\s+([,.])/g,"$1").trim();return t?t.charAt(0).toUpperCase()+t.slice(1):"Rappel"}
 /* v70 : plusieurs rappels dans une même dictée = plusieurs alarmes */
 const ALDAY=/\b(?:après-demain|demain|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|\d{1,2}[\/.]\d{1,2}|\d{1,2}\s+(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre))\b/i;
-function alParts(text){let raw;try{raw=String(text).replace(/’/g,"'").split(/(?<=[.!?…;])\s+|\n+/).flatMap(AG.cueSplit)}catch(e){raw=[text]}
+function alParts(text){let raw;try{raw=String(text).replace(/’/g,"'").split(/(?<=[.!?…;])(?<!(?<![\wÀ-ÿ])(?:M|Mr|Dr|Pr|cf|art|ex)\.)\s+|\n+/).flatMap(AG.cueSplit)}catch(e){raw=[text]}
   raw=raw.flatMap(x=>(x.match(/\b\d{1,2}\s*(?:h|heures?)\b/gi)||[]).length>1?x.split(/\s+(?:et|puis|ensuite)\s+(?=(?:à|vers)\s+\d{1,2}\s*(?:h|heures?)\b)/i):[x]);
   const P=raw.map(x=>x.trim()).filter(x=>x&&ALCUE.test(x));if(P.length<2)return[text];
   let day="";return P.map(x=>{const m=x.match(ALDAY);if(m){day=m[0];return x}return day?day+" "+x:x})}
@@ -2066,7 +2109,7 @@ async function voiceAlarms(parts){$("rstate").textContent="Je règle "+parts.len
   closeAll();resetRec();renderAls();alBadge();open("als");setNav("alarm");
   toast(ok.length+" alarme"+(ok.length>1?"s":"")+" réglée"+(ok.length>1?"s":"")+(ko.length?" ("+ko.length+" ignorée"+(ko.length>1?"s":"")+" : heure passée)":"")+". Touchez « Inscrire dans Agenda » sur chacune pour qu'elle sonne même téléphone fermé.")}
 async function voiceAlarm(text){
-  text=String(text||"").trim();
+  text=frNums(String(text||"").trim());
   if(!text){$("rstate").textContent="Je n'ai rien entendu. Touchez le micro et dites par exemple : rappelle-moi d'appeler M. Kouassi demain à 9 h.";return}
   if(!ALCUE.test(text)){$("rstate").textContent="Il me manque le moment. Ajoutez-le, par exemple « demain à 8 h » ou « dans 30 minutes », puis touchez Créer l'alarme.";return}
   const parts=alParts(text);if(parts.length>1)return voiceAlarms(parts);
@@ -2113,7 +2156,7 @@ $("sec-wipe").onclick=async()=>{const b=$("sec-wipe");if(b.dataset.c!=="1"){b.da
   try{if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){}
   try{const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister()}catch(e){}
   toast("Données effacées.");setTimeout(()=>location.reload(),600)};
-const NOEXP=new Set(["consigne-llm","consigne-jeton","consigne-etat","consigne-client-id"]);
+const NOEXP=new Set(["consigne-agenda-lu","consigne-llm","consigne-jeton","consigne-etat","consigne-client-id"]);
 $("sec-exp").onclick=()=>{const o={app:"consigne",v:1,t:Date.now(),d:{}};for(const k of secKeys())if(!NOEXP.has(k))o.d[k]=store.get(k);
   const b=new Blob([JSON.stringify(o)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="Consigne-sauvegarde-"+ymd(new Date())+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Sauvegarde exportée. Gardez-la en lieu sûr : elle contient vos notes en clair.")};
 $("sec-imp").onchange=async()=>{const f=$("sec-imp").files[0];$("sec-imp").value="";if(!f)return;
@@ -2193,18 +2236,20 @@ const AUDK="consigne-aud";
 const audGet=()=>{try{const l=JSON.parse(store.get(AUDK)||"[]");return Array.isArray(l)?l:[]}catch(e){return[]}};
 const audSet=l=>store.set(AUDK,JSON.stringify(l));
 let mr=null,mst=null,mch=[],mT0=0,mIv=null,mLock=null,auPlay=null;
+/* au-delà de 20 enregistrements, seuls les plus anciens déjà transcrits sont retirés */
+function audTrim(L){while(L.length>20){const i=L.findIndex(x=>x.txt&&!x.why);if(i<0)break;const o=L.splice(i,1)[0];idb("del","aud:"+o.id).catch(()=>{})}}
 const audMB=n=>n<1048576?Math.max(1,Math.round(n/1024))+" Ko":(n/1048576).toFixed(1).replace(".",",")+" Mo";
 function audRender(){
   const L=audGet(),el=$("aud-list");if(!el)return;
   el.innerHTML=L.length?`<p class="mute" style="margin:8px 0 4px">Enregistrements gardés sur ce téléphone (${L.length})</p>`+L.slice().reverse().map(x=>{const d=new Date(x.at);
-    return`<div class="nai"><span>🎙 ${esc(ymd(d))} ${esc(hm(d))} <small>${esc(mmss(x.dur))} · ${esc(audMB(x.size))}${x.txt?" · transcrit":" · en attente de transcription"}</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn g" data-ap="${x.id}">Écouter</button><button type="button" class="btn g" data-at="${x.id}">Transcrire</button><button type="button" class="btn g" data-ad="${x.id}">Télécharger</button><button type="button" class="btn g" data-ax="${x.id}">Supprimer</button></span></div>`}).join(""):"";
+    return`<div class="nai"><span>🎙 ${esc(ymd(d))} ${esc(hm(d))} <small>${esc(mmss(x.dur))} · ${esc(audMB(x.size))}${x.why?" · non transcrit : "+esc(x.why):x.txt?" · transcrit":" · en attente de transcription"}</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn g" data-ap="${x.id}">Écouter</button><button type="button" class="btn g" data-at="${x.id}">Transcrire</button><button type="button" class="btn g" data-ad="${x.id}">Télécharger</button><button type="button" class="btn g" data-ax="${x.id}">Supprimer</button></span></div>`}).join(""):"";
   $("aud-rec").textContent=mr&&mr.state==="recording"?"Arrêter l'enregistrement audio":"Enregistrer l'audio (sans Internet)"}
 async function audStart(){
   if(!window.MediaRecorder||!navigator.mediaDevices){$("rstate").textContent="Ce navigateur ne sait pas enregistrer l'audio. Ouvrez Consigne dans Chrome.";return}
   if(listening){userStop=true;try{await dict.stop()}catch(e){}}
-  try{mst=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){$("rstate").textContent="Micro refusé : autorisez le micro pour ce site (cadenas de la barre d'adresse).";return}
+  try{mst=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){$("rstate").textContent="Micro refusé : autorisez le micro pour ce site (cadenas de la barre d'adresse).";return}
   const mt=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].find(t=>MediaRecorder.isTypeSupported(t))||"";
-  mr=new MediaRecorder(mst,mt?{mimeType:mt}:{});mch=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)mch.push(e.data)};mr.onstop=audDone;
+  mr=new MediaRecorder(mst,{audioBitsPerSecond:32000,...(mt?{mimeType:mt}:{})});mch=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)mch.push(e.data)};mr.onstop=audDone;
   mr.start(1000);mT0=Date.now();clearInterval(mIv);mIv=setInterval(()=>$("timer").textContent=mmss(Date.now()-mT0),500);
   $("rec").classList.add("on");$("rstate").textContent="J'enregistre l'audio sur le téléphone (aucun Internet nécessaire). Touchez « Arrêter » à la fin.";
   if(navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>mLock=l).catch(()=>{});audRender()}
@@ -2216,45 +2261,84 @@ async function audDone(){
   const id=Date.now().toString(36);
   try{await idb("set","aud:"+id,blob)}catch(e){$("rstate").textContent="Espace insuffisant : impossible de garder l'enregistrement. Téléchargez-le.";dlFile("Consigne enregistrement "+ymd(new Date())+".webm",blob,blob.type,"Enregistrement téléchargé.");audRender();return}
   let L=audGet();L.push({id,at:Date.now(),dur,mime:blob.type,size:blob.size});
-  while(L.length>20){const o=L.shift();idb("del","aud:"+o.id).catch(()=>{})}
+  audTrim(L);
   audSet(L);$("timer").textContent=mmss(dur);
   $("rstate").textContent="Enregistrement gardé ("+mmss(dur)+")."+(navigator.onLine?"":" Il sera transcrit tout seul dès que vous aurez Internet.");audRender();if(navigator.onLine)setTimeout(()=>audAuto("saved"),800)}
 const audGetBlob=id=>idb("get","aud:"+id);
 function b64(blob){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=ko;r.readAsDataURL(blob)})}
 let audAutoBusy=false,audWarned=false;
 const audPending=()=>audGet().filter(x=>!x.txt);
-function audGem(){const c=LLM.get();return c&&(c.prov==="gemini"||c.prov==="groq"||c.prov==="openai")?c:null}
-/* envoie l'audio à Gemini : renvoie le texte, ou lève une erreur avec .msg lisible */
+function audGem(){const c=LLM.get();if(c&&/^(?:gemini|groq|openai)$/.test(c.prov))return c;try{const k=k62(),p=["gemini","groq","openai"].find(x=>k[x]);if(p)return{prov:p,key:k[p],model:""}}catch(e){}return null}
+/* v74 : fichiers trop gros pour une demande directe : dépôt temporaire chez Google (effacé après lecture, au plus tard sous 48 h) */
+const GUP="https://generativelanguage.googleapis.com/upload/v1beta/files",GAPI="https://generativelanguage.googleapis.com/v1beta/";
+async function gemUp(blob,mime,key,signal){
+  const bd="consigne"+Date.now().toString(36),H={"x-goog-api-key":key};
+  const r=await fetch(GUP,{method:"POST",signal,headers:{...H,"x-goog-upload-protocol":"multipart","content-type":"multipart/related; boundary="+bd},body:new Blob(["--"+bd+"\r\ncontent-type: application/json; charset=utf-8\r\n\r\n"+JSON.stringify({file:{display_name:"consigne"}})+"\r\n--"+bd+"\r\ncontent-type: "+mime+"\r\n\r\n",blob,"\r\n--"+bd+"--\r\n"])});
+  if(!r.ok)return{r};let f=(await r.json()).file||{};
+  for(let i=0;i<40&&f.state==="PROCESSING";i++){await new Promise(z=>setTimeout(z,3000));const q=await fetch(GAPI+f.name,{headers:H,signal});if(!q.ok)return{r:q};f=await q.json()}
+  return{uri:f.uri,del:()=>fetch(GAPI+f.name,{method:"DELETE",headers:H}).catch(()=>{})}}
+/* mots horodatés → phrases : coupure après un point, un silence ou 30 mots */
+function wordSegs(W,txt){const u=new TextEncoder().encode(txt),D=new TextDecoder(),sec=x=>parseFloat(x)||0,out=[];let c=null;
+  for(const w of W){const s0=sec(w.start_offset),e0=sec(w.end_offset);
+    if(c&&(c.n>=30||s0-c.e>1.5||(/[.!?…]["»)\s]*$/.test(c.l)&&c.n>=3))){out.push(c);c=null}
+    if(!c)c={s:s0,e:e0,n:0,a:w.start_index,w:[]};c.e=Math.max(c.e,e0);c.n++;c.b=w.end_index;c.l=c.b!=null?D.decode(u.subarray(w.start_index||0,c.b+3)).replace(/\s.*$/,""):w.text;c.w.push(w.text)}
+  if(c)out.push(c);
+  return out.map((x,i)=>({s:x.s,e:x.e,t:(x.b!=null?D.decode(u.subarray(x.a||0,i<out.length-1&&out[i+1].a!=null?out[i+1].a:u.length)):x.w.join(" ").replace(/(['’]) /g,"$1")).trim()})).filter(x=>x.t)}
+const P_AUD="Transcris fidèlement cet enregistrement dans la langue parlée (français ou anglais). Le locuteur peut avoir un accent africain (Afrique de l'Ouest ou centrale, Côte d'Ivoire) : comprends-le. Commence chaque phrase par son horodatage exact au format [mm:ss]. Écris uniquement ce qui est dit, sans résumer, sans ajouter, sans commentaire, sans traduire. Si un passage est inaudible, écris [inaudible]. Si l'enregistrement ne contient aucune parole, réponds exactement [silence] et rien d'autre.";
+const audVoc=()=>{const o=new Set();for(const l of String(store.get("consigne-gloss")||"").split("\n")){const m=l.split(/\s*(?:=|→|->)\s*/);if(m.length===2&&m[1].trim())o.add(m[1].trim())}for(const x of String(($("m-who")||{}).value||"").split(/[,;\n]/)){const t=x.trim();if(t.length>2)o.add(t)}return[...o].map(x=>x.slice(0,60)).slice(0,200)};
+/* envoie l'audio au service de la clé enregistrée : renvoie {t,segs}, ou lève une erreur avec .msg lisible.
+   Chaque service a son modèle spécialisé, puis des modèles de repli si le premier est retiré, saturé ou en panne. */
 async function audTxt(id){
-  const c=audGem(),blob=await audGetBlob(id),E=m=>{const e=new Error("x");e.msg=m;return e};
-  if(!blob)throw E("Enregistrement introuvable.");
-  {const o=audGet().find(x=>x.id===id);if(o&&o.dur&&o.dur<1500){const e=E("Enregistrement trop court (moins de 2 secondes) : rien à transcrire.");e.perm=1;throw e}}
-  const lim=c.prov==="gemini"?14e6:24e6;
-  if(blob.size>lim){const e=E("Enregistrement trop long pour la transcription en ligne (limite environ "+Math.round(lim/1e6)+" Mo). Téléchargez-le.");e.perm=1;throw e}
-  const L0=selLang(),lg=L0==="auto"?"":L0.slice(0,2);let r;
+  const c=audGem(),blob=await audGetBlob(id),E=(m,x)=>Object.assign(new Error("x"),{msg:m},x);
+  if(!c)throw E("La transcription d'un fichier audio demande une clé IA Gemini, Groq ou OpenAI (Menu, Rédaction IA).");
+  if(!blob)throw E("Enregistrement introuvable.",{perm:1,why:"fichier introuvable"});
+  {const o=audGet().find(x=>x.id===id);if(o&&o.dur&&o.dur<1500)throw E("Enregistrement trop court (moins de 2 secondes) : rien à transcrire.",{perm:1,why:"trop court"})}
+  const G=c.prov==="gemini",lim=G?500e6:24e6;
+  if(blob.size>lim)throw E("Enregistrement trop lourd pour ce service (limite "+Math.round(lim/1e6)+" Mo). Une clé Gemini accepte les longs enregistrements ; sinon téléchargez-le et découpez-le.",{perm:1,why:"trop lourd pour "+(PRN[c.prov]||c.prov)});
+  const L0=selLang(),lg=L0==="auto"?"":L0.slice(0,2),mime=(blob.type||"audio/webm").split(";")[0].replace("video/webm","audio/webm").replace(/^audio\/(?:x-m4a|mp4)$/,"audio/m4a").replace("audio/mpeg","audio/mp3");
+  /* délai large pour un réseau lent, mais jamais d'attente sans fin */
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),180000+blob.size/15);
+  let up=null,data=null,j=null,kind="",last=null;
+  const net=x=>E(x&&x.name==="AbortError"?"Le service de transcription ne répond pas : nouvel essai plus tard.":"Pas de réseau ou accès refusé : nouvel essai au retour d'Internet.",{net:1});
+  const bad=async r=>{let b="";try{b=await r.text()}catch(e){}if(badKey(r.status,b))throw E("Clé IA refusée (code "+r.status+"). Vérifiez-la (Menu, Rédaction IA).",{stop:1});last={st:r.status,b}};
   try{
-    if(c.prov==="gemini"){const data=await b64(blob);
-      r=await fetch(LLMDEF.gemini.base+encodeURIComponent(c.model||LLMDEF.gemini.model)+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":c.key},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Transcris fidèlement cet enregistrement dans la langue parlée (français ou anglais). Le locuteur peut avoir un accent africain (Afrique de l'Ouest ou centrale, Côte d'Ivoire) : comprends-le. Commence chaque phrase par son horodatage exact au format [mm:ss]. Écris uniquement ce qui est dit, sans résumer, sans ajouter, sans commentaire, sans traduire. Si un passage est inaudible, écris [inaudible]. Si l'enregistrement ne contient aucune parole, réponds exactement [silence] et rien d'autre."},{inline_data:{mime_type:(blob.type||"audio/webm").split(";")[0],data}}]}],generationConfig:{temperature:0}})})}
-    else{const G=c.prov==="groq",fd=new FormData(),ext=(blob.type||"").includes("mp4")?"m4a":(blob.type||"").includes("ogg")?"ogg":"webm";
-      fd.append("file",blob,"audio."+ext);fd.append("model",G?"whisper-large-v3-turbo":"whisper-1");if(lg)fd.append("language",lg);fd.append("temperature","0");fd.append("response_format","verbose_json");
-      r=await fetch(G?"https://api.groq.com/openai/v1/audio/transcriptions":"https://api.openai.com/v1/audio/transcriptions",{method:"POST",headers:{authorization:"Bearer "+c.key},body:fd})}}
-  catch(x){const e=E("Pas de réseau ou accès refusé : nouvel essai au retour d'Internet.");e.net=1;throw e}
-  if(!r.ok){const e=E("Transcription refusée (code "+r.status+")."+(r.status===429?" Quota atteint : nouvel essai plus tard.":r.status===401||r.status===403?" Vérifiez votre clé (Menu, Rédaction IA).":""));e.stop=1;throw e}
-  const j=await r.json();let t="",segs=[];
-  if(c.prov==="gemini"){const raw=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(x=>x.text||"").join("").trim();
-    const re=/\[(\d{1,2}):(\d{2})\]\s*([^\[]*)/g;let m;while((m=re.exec(raw))){const tx=m[3].trim();if(tx)segs.push({s:+m[1]*60+ +m[2],t:tx})}
+    if(G){
+      if(blob.size>14e6){up=await gemUp(blob,mime,c.key,ac.signal);if(!up.uri){await bad(up.r);up=null}}
+      else data=await b64(blob);
+      if(up||data){
+        const src=up?{uri:up.uri}:{data},tc={mode:{type:"verbatim",timestamp_granularities:["word"]}},voc=audVoc();if(lg)tc.language_codes=[lg==="en"?(L0==="en-US"?"en-US":"en-GB"):L0];if(voc.length)tc.custom_vocabulary=voc;
+        const post=(u,b)=>fetch(GAPI+u,{method:"POST",signal:ac.signal,headers:{"content-type":"application/json","x-goog-api-key":c.key},body:JSON.stringify(b)});
+        let r=await post("interactions",{model:"gemini-transcribe-1",store:false,input:[{type:"audio",...src,mime_type:mime}],generation_config:{transcription_config:tc}});
+        if(r.ok){j=await r.json();kind="mots";if(j.status&&j.status!=="completed"){last={st:0,b:j.status};j=null}}else await bad(r);
+        for(const m of GEMS){if(j)break;
+          r=await post("models/"+m+":generateContent",{contents:[{role:"user",parts:[{text:P_AUD+(voc.length?" Noms et termes possibles : "+voc.join(", ")+".":"")},up?{file_data:{file_uri:up.uri,mime_type:mime}}:{inline_data:{mime_type:mime,data}}]}]});
+          if(r.ok){j=await r.json();kind="gen";const cd=j.candidates&&j.candidates[0];if(!cd||!cd.content||(cd.finishReason&&cd.finishReason!=="STOP")){last={st:0,b:String((cd&&cd.finishReason)||"réponse vide")};j=null}}else await bad(r)}}}
+    else{const Q=c.prov==="groq",ext=mime.includes("mp4")||mime.includes("m4a")?"m4a":mime.includes("ogg")?"ogg":mime.includes("mp3")?"mp3":mime.includes("wav")?"wav":mime.includes("flac")?"flac":"webm";
+      for(const m of Q?["whisper-large-v3","whisper-large-v3-turbo"]:["gpt-transcribe","whisper-1"]){if(j)break;
+        const fd=new FormData(),W=/^whisper/.test(m);fd.append("file",blob,"audio."+ext);fd.append("model",m);
+        if(W){if(lg)fd.append("language",lg);fd.append("temperature","0");fd.append("response_format","verbose_json")}
+        const v=audVoc();if(v.length)fd.append("prompt",("Noms et termes : "+v.join(", ")).slice(0,600));
+        const r=await fetch(Q?"https://api.groq.com/openai/v1/audio/transcriptions":"https://api.openai.com/v1/audio/transcriptions",{method:"POST",signal:ac.signal,headers:{authorization:"Bearer "+c.key},body:fd});
+        if(r.ok){j=await r.json();kind="whisper"}else await bad(r)}}}
+  catch(x){if(x&&x.msg)throw x;throw net(x)}
+  finally{clearTimeout(to);if(up&&up.del)up.del()}
+  if(!j)throw E(last&&last.st===429?"Quota de transcription atteint : l'audio est gardé, nouvel essai plus tard.":last&&last.st===413?"Enregistrement trop lourd pour ce service.":"Transcription refusée par le service ("+(last&&last.st?"code "+last.st:(last&&last.b)||"réponse vide")+"). L'audio est gardé.",{stop:1});
+  let t="",segs=[];
+  if(kind==="mots"){for(const st of j.steps||[])for(const ct of st.content||[])if(ct.type==="text"&&ct.text){const W=(ct.annotations||[]).filter(x=>x.type==="word_info"&&x.start_offset!=null);if(W.length)segs.push(...wordSegs(W,ct.text));t+=(t?" ":"")+ct.text.trim()}}
+  else if(kind==="gen"){const raw=(j.candidates[0].content.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join("").trim();
+    const re=/\[(?:(\d{1,2}):)?(\d{1,3}):(\d{2})\]\s*((?:(?!\[(?:\d{1,2}:)?\d{1,3}:\d{2}\])[^])*)/g;let m;while((m=re.exec(raw))){const tx=m[4].trim();if(tx)segs.push({s:(+m[1]||0)*3600+ +m[2]*60+ +m[3],t:tx})}
     segs.forEach((x,i)=>x.e=i<segs.length-1?segs[i+1].s:x.s+5);
-    if(segs.length>=2)t=segs.map(x=>x.t).join(" ");else{segs=[];t=raw.replace(/\[\d{1,2}:\d{2}\]\s*/g,"").trim()}}
-  else{t=String(j.text||"").trim();segs=(j.segments||[]).map(s=>({s:+s.start||0,e:+s.end||0,t:String(s.text||"").trim()})).filter(x=>x.t)}
+    if(segs.length>=2)t=segs.map(x=>x.t).join(" ");else{segs=[];t=raw.replace(/\[(?:\d{1,2}:)?\d{1,3}:\d{2}\]\s*/g,"").trim()}}
   /* v70 : phrases que la transcription automatique invente sur du silence ou du bruit */
-  const HALP=/(?:sous-titres? réalisés? par[^.!]*|sous-titrage[^.!]*|[^.!]*amara\.org[^.!]*|merci d'avoir regardé[^.!]*|abonnez-vous à la chaîne[^.!]*|thanks for watching[^.!]*)[.!]?/gi,SIL=/^\s*\[?(?:silence|musique|music|inaudible|rires?)\]?\s*[.…]*\s*$/i,clr=x=>String(x||"").replace(HALP,"").trim();
-  if(c.prov!=="gemini"){const ns=(j.segments||[]);if(ns.length){segs=ns.filter(x=>!(+x.no_speech_prob>0.6&&+x.avg_logprob<-0.8)).map(x=>({s:+x.start||0,e:+x.end||0,t:clr(x.text)})).filter(x=>x.t&&!SIL.test(x.t));t=segs.map(x=>x.t).join(" ").trim()}}
-  if(segs.length){segs=segs.map(x=>({...x,t:clr(x.t)})).filter(x=>x.t&&!SIL.test(x.t));t=segs.map(x=>x.t).join(" ").trim()}else t=clr(t);
+  const HALP=/(?:sous-titres? réalisés? par[^!]{0,60}amara\.org|sous-titres? réalisés? par[^.!]*|sous-titrage[^.!]*|[^.!]*amara\.org[^.!]*|merci d'avoir regardé[^.!]*|abonnez-vous à la chaîne[^.!]*|thanks for watching[^.!]*)[.!]?/gi,SIL=/^\s*\[?(?:silence|musique|music|inaudible|rires?)\]?\s*[.…]*\s*$/i,clr=x=>String(x||"").replace(HALP,"").trim();
+  if(kind==="whisper"){const ns=j.segments||[];t=String(j.text||"").trim();
+    if(ns.length){segs=ns.filter(x=>!(+x.no_speech_prob>0.6&&+x.avg_logprob<-0.8)).map(x=>({s:+x.start||0,e:+x.end||0,t:clr(x.text)})).filter(x=>x.t&&!SIL.test(x.t));t=segs.map(x=>x.t).join(" ").trim()}}
+  if(segs.length&&kind!=="mots"){segs=segs.map(x=>({...x,t:clr(x.t)})).filter(x=>x.t&&!SIL.test(x.t));t=segs.map(x=>x.t).join(" ").trim()}else t=clr(t);
   if(SIL.test(t))t="";
-  if(!t){const e=E("Aucune parole reconnue dans cet enregistrement (silence ou bruit).");e.perm=1;throw e}
+  if(!t)throw E("Aucune parole reconnue dans cet enregistrement (silence ou bruit).",{perm:1});
   return{t,segs}}
 let pendAud=null;
-const audMark=id=>{const L=audGet(),o=L.find(x=>x.id===id);if(o){o.txt=1;audSet(L)}};
+const audMark=(id,why)=>{const L=audGet(),o=L.find(x=>x.id===id);if(o){o.txt=1;if(why)o.why=why;else delete o.why;audSet(L)}};
 /* transcription d'un seul enregistrement, à la demande */
 async function audTranscribe(id){
   if(!audGem()){toast("Activez votre clé IA (Menu, Rédaction IA : Gemini, Groq ou OpenAI) : la transcription se fera alors toute seule dès que vous avez Internet.");return}
@@ -2266,6 +2350,7 @@ async function audTranscribe(id){
 async function audAuto(why){
   if(audAutoBusy||!navigator.onLine||(mr&&mr.state==="recording"))return;
   const q=audPending();if(!q.length)return;
+  if(listening||(mr&&mr.state!=="inactive")||editing||(why!=="saved"&&!$("rec").hidden&&$("rtxt").value.trim())){clearTimeout(audAuto.t);audAuto.t=setTimeout(()=>audAuto("attente"),20000);return}
   if(!audGem()){if(!audWarned){audWarned=true;toast(q.length+" enregistrement"+(q.length>1?"s":"")+" en attente. Activez votre clé IA (Menu, Rédaction IA : Gemini, Groq ou OpenAI) pour la transcription automatique.")}return}
   audAutoBusy=true;let ok=0,last="";
   try{
@@ -2273,7 +2358,7 @@ async function audAuto(why){
     try{setMode("note")}catch(e){}
     for(const x of q){
       try{const rr=await audTxt(x.id),t=rr.t;pendAud={id:x.id,segs:rr.segs};audMark(x.id);ok++;base="";$("rtxt").value=t;fromVoice=true;await analyse(t);last=t;audRender()}
-      catch(e){if(e.perm){audMark(x.id);continue}toast(e.msg||"Transcription interrompue.");break}}
+      catch(e){if(e.perm){audMark(x.id,e.why||"aucune parole reconnue");audRender();toast(e.msg);continue}toast(e.msg||"Transcription interrompue.");break}}
   }finally{audAutoBusy=false}
   if(ok){const idle=$("scrim").hidden;toast(ok+" enregistrement"+(ok>1?"s transcrits":" transcrit")+" : retrouvez-"+(ok>1?"les":"le")+" dans Notes.");if(idle)open("rec")}}
 window.addEventListener("online",()=>setTimeout(()=>audAuto("online"),2500));
@@ -2328,10 +2413,11 @@ const acr=s=>String(s).match(/\b[A-ZÉ]{2,}\b/g)||[]
 function okCorr(a,b){if(numsOf(a).sort().join()!==numsOf(b).sort().join())return false;
   {const sa=AG.sp(a);if((b.match(/(?<=\S\s+)[A-ZÉÈ][a-zà-ÿ]{2,}/g)||[]).some(w=>!sa.includes(AG.sp(w))))return false}const r=b.length/Math.max(1,a.length);if(r<.8||r>1.3)return false;if(acr(a).some(x=>!b.includes(x)))return false;return true}
 function localFix(t){let x=String(t).replace(/\s+/g," ").trim();
-  x=x.replace(/\b(\w{2,})\s+\1\b/gi,"$1").replace(/\s+([,.;:!?])/g,"$1").replace(/(\d)\s*(?:h|heures?)\s*(\d{2})\b/gi,"$1 h $2").replace(/(\d)\s*(?:h|heures?)\b(?!\s*\d)/gi,"$1 h");
+  x=x.replace(/\b(\w{2,})\s+\1\b/gi,"$1").replace(/\s+([,.])/g,"$1").replace(/(\d)\s*(?:h|heures?)\s*(\d{2})\b/gi,"$1 h $2").replace(/(\d)\s*(?:h|heures?)\b(?!\s*\d)/gi,"$1 h");
   x=x.replace(/(^|[.!?]\s+)([a-zà-ÿ])/g,(m,a,b)=>a+b.toUpperCase());if(x&&!/[.!?]$/.test(x))x+=".";return x}
 async function corrFr(t){
-  const x=localFix(t);if(!fromVoice||!corrOn()||!sample||x.split(/\s+/).length<6)return x;
+  const c0=fromVoice?dictClean(t):t,x=localFix(c0);if(numsOf(c0).length!==numsOf(t).length)showOrig(t,"Texte original (avant correction)");
+  if(!fromVoice||!corrOn()||!sample||x.split(/\s+/).length<6)return x;
   $("rstate").textContent="Correction des erreurs de transcription…";
   try{const r=await sample.json(`Voici une transcription vocale en français (reconnaissance automatique, accent africain possible). Corrige UNIQUEMENT les erreurs évidentes de reconnaissance : mots mal entendus, accords, orthographe, ponctuation, majuscules des noms propres et sigles. Règles strictes : n'ajoute aucune information, ne supprime aucune information, ne reformule pas, ne change aucun chiffre, date, heure, nom ou sigle ; si tu hésites, laisse tel quel. Réponds uniquement en JSON : {"texte":"<texte corrigé>"}.\nTranscription : """${x}"""`,{modelTier:"quick"});
     const y=String(r&&r.texte||"").trim();
@@ -2624,7 +2710,7 @@ const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 $("fr-go").onclick=()=>{const a=$("fr-a").value.trim(),b=$("fr-b").value;if(!a){toast("Indiquez le mot ou le nom à remplacer.");return}
   const re=new RegExp("(?<![\\p{L}\\p{N}])"+reEsc(a)+"(?![\\p{L}\\p{N}])","giu");let n=0;const t=$("rtxt").value.replace(re,()=>{n++;return b});
   if(!n){toast("« "+a+" » n'apparaît pas dans la transcription.");return}
-  $("rtxt").value=t;if(curH){curH.text=t;if(curH.orig)curH.orig=curH.orig.replace(re,b);saveHist(curH)}
+  $("rtxt").value=t;if(curH){curH.text=t;if(curH.orig)curH.orig=curH.orig.replace(re,()=>b);saveHist(curH)}
   if($("fr-keep").checked){const g=(store.get("consigne-gloss")||"").trim();const line=a.toLowerCase()+" = "+b;if(!g.split("\n").some(l=>l.trim().toLowerCase()===line))store.set("consigne-gloss",(g?g+"\n":"")+line)}
   toast(n+" remplacement"+(n>1?"s":"")+". Touchez « Extraire les actions » pour mettre à jour le résumé.")};
 /* Mémoire : rôle et format préféré, transmis aux rendus et réponses IA */
@@ -2658,10 +2744,10 @@ window.__dbg&&(window.__dbg.ag={alPend,agNext,setDemo:v=>{demo=v},stubIns:f=>{_i
 
 /* ---- Sources : lien web, YouTube, PDF, Word, PowerPoint, texte, image, audio, vidéo ---- */
 window.rSources=[];
-window.SRCT={pdf:"PDF",docx:"Word",pptx:"PowerPoint",txt:"Texte",img:"Image",aud:"Audio",vid:"Vidéo",yt:"YouTube",web:"Page web",paste:"Texte collé"};
+window.SRCT={pdf:"PDF",docx:"Word",pptx:"PowerPoint",xlsx:"Excel",odt:"LibreOffice",txt:"Texte",img:"Image",aud:"Audio",vid:"Vidéo",yt:"YouTube",web:"Page web",paste:"Texte collé"};
 const SRC_MAX=30000,SRC_MB=14e6;
 const srcSt=(t,err)=>{const e=$("src-st");e.textContent=t||"";e.style.color=err?"var(--danger)":""};
-const aiKey=()=>window.claude?null:LLM.get();
+const aiKey=()=>{if(window.claude)return null;const c=LLM.get();if(c&&c.prov==="gemini")return c;try{const g=k62().gemini;if(g)return{prov:"gemini",key:g,model:""}}catch(e){}return c};
 function srcList(){const el=$("src-list");if(!el)return;
   el.innerHTML=rSources.length?"<b>Sources de cette note</b>"+rSources.map(s=>`<div class="nai"><span>${esc(s.title)}<small>${esc(SRCT[s.type]||s.type)}${s.url?" · "+esc(s.url.slice(0,50)):""} · ${Math.round(s.n/100)/10} k caractères${s.ia?" · lecture par IA, à vérifier":""}${s.cut?" · coupée":""}</small></span></div>`).join(""):"";
   $("src-open").textContent="Ajouter une source (lien, PDF, image, vidéo…)"+(rSources.length?" · "+rSources.length:"")}
@@ -2680,30 +2766,74 @@ async function zipRead(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let
   const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const ent={};
   for(let i=0;i<n;i++){if(dv.getUint32(p,true)!==0x02014b50)break;const meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true),name=new TextDecoder().decode(u.subarray(p+46,p+46+nl));ent[name]={meth,csz,off};p+=46+nl+xl+cl}
   return{names:Object.keys(ent),get:async nm=>{const f=ent[nm];if(!f)return null;const ln=dv.getUint16(f.off+26,true),lx=dv.getUint16(f.off+28,true),st=f.off+30+ln+lx,d=u.subarray(st,st+f.csz);return new TextDecoder().decode(f.meth===0?d:await inflateRaw(d))}}}
-const xmlTxt=x=>String(x).replace(/<w:tab\/>/g," ").replace(/<\/(?:w:p|a:p)>/g,"\n").replace(/<[^>]+>/g,"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&");
-async function docxText(buf){const z=await zipRead(buf),x=await z.get("word/document.xml");if(!x)throw new Error("ce fichier Word n'a pas de texte lisible");return xmlTxt(x)}
+const entTxt=x=>String(x).replace(/&#x([0-9a-f]+);/gi,(m,h)=>String.fromCodePoint(Math.min(0x10ffff,parseInt(h,16)))).replace(/&#(\d+);/g,(m,d)=>String.fromCodePoint(Math.min(0x10ffff,+d))).replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&");
+/* texte d'un document Word ou PowerPoint : sans le texte supprimé en suivi des modifications, les codes de champ ni les doublons de compatibilité ; un tableau = une ligne par rangée */
+const xmlTxt=x=>entTxt(String(x).replace(/<mc:Fallback>[^]*?<\/mc:Fallback>/g,"").replace(/<w:(delText|instrText)\b[^>]*>[^]*?<\/w:\1>/g,"")
+  .replace(/<(w|a):tc[ >][^]*?<\/\1:tc>/g,c=>c.replace(/<\/(?:w|a):p>/g," ").replace(/<\/(?:w|a):tc>$/," | ")).replace(/<\/(?:w|a):tr>/g,"\n")
+  .replace(/<(?:w:tab|w:ptab)\b[^>]*\/>/g," ").replace(/<(?:w:br|w:cr|a:br)\b[^>]*\/?>/g,"\n").replace(/<w:noBreakHyphen\/>/g,"-").replace(/<\/(?:w:p|a:p)>/g,"\n").replace(/<[^>]+>/g,"")).replace(/ *\| *(?=\n|$)/g,"");
+async function docxText(buf){const z=await zipRead(buf),x=await z.get("word/document.xml");if(!x)throw new Error("ce fichier Word n'a pas de texte lisible");
+  const more=async re=>{const o=[];for(const n of z.names.filter(n=>re.test(n))){const t=xmlTxt(await z.get(n)).trim();if(t&&!o.includes(t))o.push(t)}return o};
+  const hd=await more(/^word\/header\d*\.xml$/),ft=await more(/^word\/(?:foot|end)notes\.xml$/);
+  return[...hd,xmlTxt(x),...ft.map(t=>"Notes de bas de page :\n"+t)].join("\n")}
 async function pptxText(buf){const z=await zipRead(buf),ns=z.names.map(n=>(n.match(/^ppt\/slides\/slide(\d+)\.xml$/)||[])[1]).filter(Boolean).map(Number).sort((a,b)=>a-b);if(!ns.length)throw new Error("aucune diapositive lisible");
-  const o=[];for(const n of ns){const t=xmlTxt(await z.get("ppt/slides/slide"+n+".xml")).trim();if(t)o.push(t)}return o.join("\n\n")}
+  const o=[];for(const n of ns){let t=xmlTxt(await z.get("ppt/slides/slide"+n+".xml")).trim();
+    const rl=await z.get("ppt/slides/_rels/slide"+n+".xml.rels"),nf=rl&&(rl.match(/notesSlides\/(notesSlide\d+\.xml)/)||[])[1];
+    if(nf){const x=await z.get("ppt/notesSlides/"+nf);const c=x&&xmlTxt(x.replace(/<a:fld\b[^]*?<\/a:fld>/g,"")).trim();if(c)t+="\nCommentaires : "+c}
+    if(t)o.push(t)}return o.join("\n\n")}
+/* classeur Excel : une ligne par rangée, dates reconnues par leur format */
+async function xlsxText(buf){const z=await zipRead(buf),wb=await z.get("xl/workbook.xml");if(!wb)throw new Error("ce classeur n'est pas lisible");
+  const si=await z.get("xl/sharedStrings.xml"),S=si?[...si.matchAll(/<si\b[^>]*>([^]*?)<\/si>/g)].map(m=>entTxt(m[1].replace(/<rPh\b[^]*?<\/rPh>/g,"").replace(/<[^>]+>/g,""))):[];
+  const st=await z.get("xl/styles.xml")||"",fm={};for(const m of st.matchAll(/<numFmt\b[^>]*numFmtId="(\d+)"[^>]*formatCode="([^"]*)"/g))fm[m[1]]=/[ymdhs]/i.test(m[2].replace(/&quot;.*?&quot;|\[[^\]]*\]/g,""));
+  const XF=[...((st.match(/<cellXfs[^]*?<\/cellXfs>/)||[""])[0]).matchAll(/<xf\b[^>]*numFmtId="(\d+)"/g)].map(m=>+m[1]),isD=i=>{const f=XF[i];return f>=14&&f<=22||f>=45&&f<=47||!!fm[f]};
+  const dt=v=>{const d=new Date(Math.round((v-25569)*864e5)),p=n=>String(n).padStart(2,"0"),h=v%1?p(d.getUTCHours())+":"+p(d.getUTCMinutes()):"";return v<1?h:p(d.getUTCDate())+"/"+p(d.getUTCMonth()+1)+"/"+d.getUTCFullYear()+(h?" "+h:"")};
+  const rl=await z.get("xl/_rels/workbook.xml.rels")||"",R={};for(const m of rl.matchAll(/<Relationship\b[^>]*>/g)){const i=(m[0].match(/\bId="([^"]*)"/)||[])[1],t=(m[0].match(/\bTarget="([^"]*)"/)||[])[1];if(i&&t)R[i]=t.replace(/^\/?(?:xl\/)?/,"xl/")}
+  const o=[];for(const m of wb.matchAll(/<sheet\b[^>]*>/g)){if(/state="(?:hidden|veryHidden)"/.test(m[0]))continue;const nm=entTxt((m[0].match(/\bname="([^"]*)"/)||[])[1]||""),x=await z.get(R[(m[0].match(/r:id="([^"]*)"/)||[])[1]]||"");if(!x)continue;
+    const L=[];for(const r of x.matchAll(/<row\b[^>]*>([^]*?)<\/row>/g)){const c=[...r[1].matchAll(/<c\b([^>]*?)(?:\/>|>([^]*?)<\/c>)/g)].map(c=>{const t=(c[1].match(/\bt="(\w+)"/)||[])[1],b=c[2]||"",v=(b.match(/<v>([^]*?)<\/v>/)||[])[1];
+        if(t==="inlineStr")return entTxt(b.replace(/<[^>]+>/g,""));if(v==null)return"";if(t==="s")return S[+v]||"";if(t==="b")return v==="1"?"oui":"non";if(t==="str"||t==="e")return entTxt(v);
+        const s=+(c[1].match(/\bs="(\d+)"/)||[])[1];return isD(s)?dt(+v):String(+(+v).toPrecision(12)).replace(".",",")}).map(x=>x.replace(/\s+/g," ").trim());
+      if(c.some(Boolean))L.push(c.filter(Boolean).join(" | "))}
+    if(L.length)o.push("Feuille « "+nm+" »\n"+L.join("\n"))}
+  if(!o.length)throw new Error("ce classeur est vide");return o.join("\n\n")}
+/* LibreOffice */
+async function odfText(buf){const z=await zipRead(buf),x=await z.get("content.xml");if(!x)throw new Error("document illisible");
+  return entTxt(x.replace(/<office:(automatic-styles|scripts|font-face-decls)[^]*?<\/office:\1>/g,"").replace(/<text:tracked-changes>[^]*?<\/text:tracked-changes>/g,"").replace(/<table:table-cell\b[^>]*>[^]*?<\/table:table-cell>/g,c=>c.replace(/<\/text:p>/g," ")+" | ").replace(/<\/table:table-row>/g,"\n").replace(/<text:line-break\/>/g,"\n").replace(/<text:(?:tab|s)\b[^>]*\/>/g," ").replace(/<\/text:(?:p|h)>/g,"\n").replace(/<[^>]+>/g,"")).replace(/ *\| *(?=\n|$)/g,"")}
+function rtfText(t){let o="",i=0,skip=[],sk=false,uc=1,ig=0;const D=new TextDecoder("windows-1252");
+  while(i<t.length){const c=t[i];
+    if(c==="{"){skip.push([sk,uc]);i++;if(/^\\\*|^\\(?:fonttbl|colortbl|stylesheet|info|pict|header|footer|themedata|listtable|listoverridetable|rsidtbl|generator|object)\b/.test(t.slice(i,i+24)))sk=true;continue}
+    if(c==="}"){[sk,uc]=skip.pop()||[false,1];i++;continue}
+    if(c==="\\"){const m=/^\\(?:'([0-9a-f]{2})|([a-z]+)(-?\d+)? ?|([^]))/i.exec(t.slice(i,i+40));if(!m){i++;continue}i+=m[0].length;let w="";
+      if(m[1]){if(ig>0){ig--;continue}w=D.decode(new Uint8Array([parseInt(m[1],16)]))}
+      else if(m[2]){const k=m[2];if(k==="u"){w=String.fromCharCode((+m[3]+65536)%65536);ig=uc}else if(k==="uc")uc=+m[3]||0;else if(/^(?:par|line|row|sect|page)$/.test(k))w="\n";else if(k==="cell")w=" | ";else if(k==="tab")w=" ";else w=({rquote:"’",lquote:"‘",ldblquote:"“",rdblquote:"”",endash:"–",emdash:"—",bullet:"•"})[k]||""}
+      else if(m[4]==="~")w=" ";else if(/[\\{}]/.test(m[4]))w=m[4];
+      if(!sk)o+=w;continue}
+    i++;if(c==="\r"||c==="\n")continue;if(ig>0){ig--;continue}if(!sk)o+=c}
+  return o.replace(/ *\| *(?=\n|$)/g,"")}
+/* texte brut : UTF-8, sinon l'encodage des anciens fichiers Windows */
+async function txtRead(f){const b=await f.arrayBuffer(),u=new Uint8Array(b);if(u[0]===255&&u[1]===254)return new TextDecoder("utf-16le").decode(b);if(u[0]===254&&u[1]===255)return new TextDecoder("utf-16be").decode(b);
+  try{return new TextDecoder("utf-8",{fatal:true}).decode(b)}catch(e){return new TextDecoder("windows-1252").decode(b)}}
+function htmlTxt(t){const d=new DOMParser().parseFromString(t,"text/html");d.querySelectorAll("script,style,noscript,template,svg").forEach(x=>x.remove());d.querySelectorAll("p,div,li,h1,h2,h3,h4,h5,h6,tr,br,section,article").forEach(x=>x.after("\n"));d.querySelectorAll("td,th").forEach(x=>{if(x.nextElementSibling)x.after(" | ")});return d.body?d.body.textContent:""}
 async function pdfText(buf){
   const lib=await import("./vendor/pdfjs/pdf.min.mjs");lib.GlobalWorkerOptions.workerSrc=new URL("vendor/pdfjs/pdf.worker.min.mjs",document.baseURI).href;
-  const doc=await lib.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise,N=Math.min(doc.numPages,80),out=[];
+  let doc;try{doc=await lib.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise}catch(e){const n=(e&&e.name)||"";throw Object.assign(new Error(n==="PasswordException"?"ce PDF est protégé par un mot de passe : ouvrez-le, enregistrez-en une copie sans mot de passe puis ajoutez-la":"ce PDF est abîmé ou incomplet"),{def:/Password|InvalidPDF|MissingPDF/.test(n)})}
+  const N=Math.min(doc.numPages,80),out=[];
   for(let i=1;i<=N;i++){const pg=await doc.getPage(i),tc=await pg.getTextContent();let line="",y=null;const L=[];
     for(const it of tc.items){if(!("str" in it))continue;const yy=it.transform[5];if(y!==null&&Math.abs(yy-y)>3){L.push(line);line=""}line+=it.str+" ";y=yy}L.push(line);out.push(L.join("\n"))}
   return{text:out.join("\n\n"),pages:doc.numPages,read:N}}
 /* --- lecture par l'IA de l'utilisateur (clé personnelle) --- */
 const b64d=blob=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=ko;r.readAsDataURL(blob)});
-async function aiFail(r){let b="";try{b=await r.text()}catch(e){}const e=new Error(r.status===429?"quota de votre clé IA atteint : réessayez plus tard":r.status===401||r.status===403?"clé IA refusée (Menu, Rédaction IA)":"le service IA a refusé la demande (code "+r.status+")");e.body=b;return e}
-async function gemCall(parts,tools){const c=aiKey();let r;
-  try{r=await fetch(LLMDEF.gemini.base+encodeURIComponent(c.model||LLMDEF.gemini.model)+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":c.key},body:JSON.stringify({contents:[{role:"user",parts}],...(tools?{tools}:{}),generationConfig:{temperature:0.1}})})}catch(e){throw new Error("pas de réseau")}
-  if(!r.ok)throw await aiFail(r);const j=await r.json();return((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(x=>x.text||"").join("").trim()}
+async function aiFail(r){let b="";try{b=await r.text()}catch(e){}const e=new Error(r.status===429?"quota de votre clé IA atteint : réessayez plus tard":badKey(r.status,b)?"clé IA refusée (Menu, Rédaction IA)":"le service IA a refusé la demande (code "+r.status+")");e.body=b;e.key=badKey(r.status,b);return e}
+async function gemCall(parts,tools){return(await gemCall2(parts,tools)).text}
 async function llmFile(blob,mime,prompt){
   const c=aiKey();if(!c)throw new Error("aucune clé IA enregistrée (Menu, Rédaction IA)");
-  if(blob.size>SRC_MB)throw new Error("fichier trop lourd pour la lecture IA (limite "+Math.round(SRC_MB/1e6)+" Mo)");
+  const big=blob.size>SRC_MB;
+  if(blob.size>(c.prov==="gemini"?300e6:SRC_MB))throw new Error("fichier trop lourd pour la lecture IA (limite "+(c.prov==="gemini"?300:Math.round(SRC_MB/1e6))+" Mo)");
+  if(big){srcSt("Envoi du fichier à votre IA ("+Math.round(blob.size/1e6)+" Mo)…");let u;try{u=await gemUp(blob,mime,c.key)}catch(e){throw new Error("pas de réseau")}
+    if(!u.uri)throw await aiFail(u.r);try{return await gemCall([{text:prompt},{file_data:{file_uri:u.uri,mime_type:mime}}])}finally{u.del()}}
   const data=await b64d(blob);
   if(c.prov==="gemini")return gemCall([{text:prompt},{inline_data:{mime_type:mime,data}}]);
   if(c.prov==="anthropic"&&(/^image\//.test(mime)||mime==="application/pdf")){let r;
-    try{r=await fetch(LLMDEF.anthropic.url,{method:"POST",headers:{"content-type":"application/json","x-api-key":c.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:c.model||LLMDEF.anthropic.model,max_tokens:4096,messages:[{role:"user",content:[{type:/^image\//.test(mime)?"image":"document",source:{type:"base64",media_type:mime,data}},{type:"text",text:prompt}]}]})})}catch(e){throw new Error("pas de réseau")}
-    if(!r.ok)throw await aiFail(r);const j=await r.json();return String(j.content&&j.content[0]&&j.content[0].text||"").trim()}
+    try{r=await fetch(LLMDEF.anthropic.url,{method:"POST",headers:{"content-type":"application/json","x-api-key":c.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:c.model||LLMDEF.anthropic.model,max_tokens:16000,messages:[{role:"user",content:[{type:/^image\//.test(mime)?"image":"document",source:{type:"base64",media_type:mime,data}},{type:"text",text:prompt}]}]})})}catch(e){throw new Error("pas de réseau")}
+    if(!r.ok)throw await aiFail(r);const j=await r.json();return(j.content||[]).filter(x=>x.type==="text").map(x=>x.text||"").join("").trim()}
   if(c.prov==="openai"&&/^image\//.test(mime)){let r;
     try{r=await fetch(c.url||LLMDEF.openai.url,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+c.key},body:JSON.stringify({model:c.model||LLMDEF.openai.model,messages:[{role:"user",content:[{type:"text",text:prompt},{type:"image_url",image_url:{url:"data:"+mime+";base64,"+data}}]}]})})}catch(e){throw new Error("pas de réseau")}
     if(!r.ok)throw await aiFail(r);const j=await r.json();return String(j.choices&&j.choices[0]&&j.choices[0].message.content||"").trim()}
@@ -2740,13 +2870,15 @@ async function srcFile(f){
   const ext=FEXT(f.name),mime=f.type||"",title=f.name.replace(/\.\w+$/,"").slice(0,70);srcSt("Lecture de « "+f.name+" »…");
   try{
     if(ext==="pdf"||mime==="application/pdf"){const buf=await f.arrayBuffer();let r=null;
-      try{r=await pdfText(buf)}catch(e){if(window.claude)throw new Error("la lecture des PDF n'est pas disponible dans Claude : ouvrez la version du site");r=null}
+      try{r=await pdfText(buf)}catch(e){if(window.claude)throw new Error("la lecture des PDF n'est pas disponible dans Claude : ouvrez la version du site");if(e&&e.def)throw e;r=null}
       if(r&&r.text.replace(/\s/g,"").length>=60){srcAdd({type:"pdf",title,text:r.text});if(r.pages>r.read)srcSt("PDF lu sur les "+r.read+" premières pages (sur "+r.pages+").");return}
       if(aiKey()){srcSt("PDF sans texte (scanné ?) : lecture par votre IA…");const t=await llmFile(f,"application/pdf",P_PDF);srcAdd({type:"pdf",title,text:t,ia:true});return}
       srcSt("Ce PDF ne contient pas de texte (scan). Enregistrez une clé IA (Menu, Rédaction IA) pour le lire, ou ajoutez-le comme photo.",1);return}
     if(ext==="docx"){srcAdd({type:"docx",title,text:await docxText(await f.arrayBuffer())});return}
     if(ext==="pptx"){srcAdd({type:"pptx",title,text:await pptxText(await f.arrayBuffer())});return}
-    if(ext==="doc"||ext==="ppt"||ext==="xls"||ext==="xlsx"){srcSt("Format ."+ext+" non lu : enregistrez-le en .docx, .pptx ou PDF, ou collez le texte.",1);return}
+    if(ext==="xlsx"||ext==="xlsm"){srcAdd({type:"xlsx",title,text:await xlsxText(await f.arrayBuffer())});return}
+    if(ext==="odt"||ext==="odp"||ext==="ods"){srcAdd({type:"odt",title,text:await odfText(await f.arrayBuffer())});return}
+    if(ext==="doc"||ext==="ppt"||ext==="xls"){srcSt("Format ."+ext+" (ancien Office) non lu : enregistrez-le en .docx, .pptx, .xlsx ou PDF, ou collez le texte.",1);return}
     if(/^image\//.test(mime)||/^(jpe?g|png|webp|gif|heic)$/.test(ext)){
       if(!aiKey()){srcSt("Lire le texte d'une image demande une clé IA (Menu, Rédaction IA). Sans clé, utilisez le bouton « Photo » de la synthèse pour l'insérer telle quelle.",1);return}
       const t=await llmFile(f,mime||"image/jpeg",P_IMG);if(srcAdd({type:"img",title,text:t,ia:true})&&typeof curH!=="undefined"&&curH){try{const r=await fileToJpeg(f);await addVisuel(r.url,r.w,r.h,title)}catch(e){}}return}
@@ -2755,9 +2887,9 @@ async function srcFile(f){
     if(/^video\//.test(mime)||/^(mp4|mov|mkv|3gp)$/.test(ext)){
       if(!aiKey()||aiKey().prov!=="gemini"){srcSt("Les vidéos se lisent avec une clé Gemini (Menu, Rédaction IA). Sinon, extrayez le son ou mettez la vidéo sur YouTube (non répertoriée) et collez le lien.",1);return}
       const t=await llmFile(f,mime||"video/mp4",P_VID);srcAdd({type:"vid",title,text:t,ia:true});return}
-    if(/^text\//.test(mime)||/^(txt|md|csv|json|html?|xml|srt|vtt|log|rtf)$/.test(ext)){let t=await f.text();if(/^html?$/.test(ext))t=t.replace(/<(script|style)[\s\S]*?<\/\1>/gi,"").replace(/<\/(p|div|li|h\d|tr)>/gi,"\n").replace(/<[^>]+>/g,"");
-      if(/^(srt|vtt)$/.test(ext))t=t.replace(/^\d+\s*$/gm,"").replace(/^[\d:.,]+ --> .*$/gm,"").replace(/^WEBVTT.*$/gm,"");srcAdd({type:"txt",title,text:t});return}
-    srcSt("Type de fichier non pris en charge ("+(ext||mime||"inconnu")+"). Formats : PDF, Word .docx, PowerPoint .pptx, texte, image, audio, vidéo.",1)
+    if(/^text\//.test(mime)||/^(txt|md|csv|json|html?|xml|srt|vtt|log|rtf)$/.test(ext)){let t=await txtRead(f);if(/^html?$/.test(ext)||mime==="text/html")t=htmlTxt(t);else if(ext==="rtf"||/^\{\\rtf/.test(t))t=rtfText(t);
+      if(/^(srt|vtt)$/.test(ext))t=t.replace(/\r/g,"").replace(/^(?:\d+[ \t]*\n)?[\d:.,]+[ \t]*-->.*$/gm,"").replace(/^WEBVTT.*$/gm,"").replace(/<[^>\n]+>/g,"");srcAdd({type:"txt",title,text:t});return}
+    srcSt("Type de fichier non pris en charge ("+(ext||mime||"inconnu")+"). Formats : PDF, Word .docx, PowerPoint .pptx, Excel .xlsx, LibreOffice, texte, image, audio, vidéo.",1)
   }catch(e){srcSt("« "+f.name+" » : "+((e&&(e.msg||e.message))||"lecture impossible")+".",1)}}
 $("src-link").onclick=srcLink;$("src-url").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();srcLink()}};
 $("src-pick").onclick=()=>$("src-file").click();
@@ -2804,12 +2936,13 @@ async function drvPut(f,src){
   catch(e){const m=(e&&e.message)||"erreur";srcSt("Envoi vers Drive impossible : "+m+(e&&e.code==="blocked_by_policy"?" (droit refusé : reconnectez Google)":"")+".",1);s.drive=null;srcList()}}
 let drvBusy=false;
 async function drvFlush(){if(drvBusy)return;const q=sqGet();if(!q.length||!navigator.onLine||!driveOK())return;drvBusy=true;const rest=[];try{
-  for(const it of q){let f=null;try{f=await idb("get","sq:"+it.id)}catch(e){}if(!f){continue}
+  for(const it of q){let f=null;try{f=await idb("get","sq:"+it.id)}catch(e){rest.push(it);continue}if(!f)continue;
     try{const pid=await srcFolderId().catch(()=>"");const r=await drvUpload(f,pid);const h=hist().find(x=>x.t===it.t);
       if(h&&h.sources&&h.sources[it.i]){h.sources[it.i].drive={id:r.id,url:/^https:\/\//.test(r.url)?r.url:"",size:r.size,name:it.name};store.set("consigne-notes",JSON.stringify(hist().map(x=>x.t===h.t?h:x)))}
       const cs=rSources[it.i];if(cs&&cs.drive&&cs.drive.pending)cs.drive={id:r.id,url:/^https:\/\//.test(r.url)?r.url:"",size:r.size,name:it.name};
       idb("del","sq:"+it.id).catch(()=>{});toast("« "+it.name+" » rangé sur Drive.")}catch(e){rest.push(it)}}
-  store.set(SQK,JSON.stringify(rest));srcList()}finally{drvBusy=false}}
+  /* les fichiers ajoutés pendant l'envoi restent en attente */
+  const vus=new Set(q.map(x=>x.id));store.set(SQK,JSON.stringify(rest.concat(sqGet().filter(x=>!vus.has(x.id)))));srcList()}finally{drvBusy=false}}
 window.addEventListener("online",()=>setTimeout(drvFlush,1500));setTimeout(drvFlush,8000);
 /* accord : demander à chaque fois, toujours, jamais */
 let drvAsk=[];
@@ -2887,7 +3020,7 @@ async function jrnRecover(){
     const blob=new Blob(bl,{type:j.mime||"audio/webm"}),id=Date.now().toString(36);
     await idb("set","aud:"+id,blob);
     const dur=Math.max(1000,(j.last||Date.now())-j.sid),L=audGet();L.push({id,at:j.sid,dur,mime:blob.type,size:blob.size});
-    while(L.length>20){const o=L.shift();idb("del","aud:"+o.id).catch(()=>{})}
+    audTrim(L);
     audSet(L);await jrnClear(j);audRender();
     toast("Un enregistrement interrompu a été récupéré ("+mmss(dur)+"). Il est dans la liste des enregistrements.");
     if(navigator.onLine)setTimeout(()=>audAuto("saved"),1200)}
@@ -2945,9 +3078,9 @@ const isYT=u=>{try{return /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$
 function errDetail(e){let m=(e&&e.message)||"erreur";const b=e&&e.body;if(b){try{const j=JSON.parse(b);const g=j.error&&j.error.message;if(g)e.gmsg=String(g)}catch(x){}}return m}
 async function gemCall2(parts,tools){
   const c=aiKey();if(!c||c.prov!=="gemini")throw new Error("clé Gemini requise");
-  const mods=[...new Set([c.model||LLMDEF.gemini.model,"gemini-2.5-flash","gemini-2.5-flash-lite","gemini-2.0-flash"])];let last=null;
+  const mods=[...new Set([c.model||LLMDEF.gemini.model,...GEMS])];let last=null;
   for(const m of mods){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),150000);let r;
-    try{r=await fetch(LLMDEF.gemini.base+encodeURIComponent(m)+":generateContent",{method:"POST",signal:ac.signal,headers:{"content-type":"application/json","x-goog-api-key":c.key},body:JSON.stringify({contents:[{role:"user",parts}],...(tools?{tools}:{}),generationConfig:{temperature:0.1}})})}
+    try{r=await fetch(LLMDEF.gemini.base+encodeURIComponent(m)+":generateContent",{method:"POST",signal:ac.signal,headers:{"content-type":"application/json","x-goog-api-key":c.key},body:JSON.stringify({contents:[{role:"user",parts}],...(tools?{tools}:{})})})}
     catch(e){clearTimeout(to);throw new Error(e&&e.name==="AbortError"?"la lecture a pris trop de temps (vidéo ou page trop longue ?)":"pas de réseau")}
     clearTimeout(to);
     if(r.ok){const j=await r.json(),cd=(j.candidates&&j.candidates[0])||{};
@@ -2955,7 +3088,7 @@ async function gemCall2(parts,tools){
       if(!text&&j.promptFeedback&&j.promptFeedback.blockReason)throw new Error("le contenu a été refusé par le service IA ("+j.promptFeedback.blockReason+")");
       return{text,meta:cd.urlContextMetadata||cd.url_context_metadata||null,model:m}}
     const e=await aiFail(r);errDetail(e);last=e;
-    if(r.status===401||r.status===403)throw e;
+    if(e.key)throw e;
     if(r.status===400&&/private|unavailable|permission|not found|restricted|age|region|copyright/i.test(e.gmsg||""))throw e}
   throw last}
 function ytMsg(e){const g=(e&&e.gmsg)||"";
@@ -3136,7 +3269,7 @@ async function vidDiag(){
     add(null,"Lecture d\'une page web d\'exemple…");
     try{const w=await gemCall2([{text:P_WEB+"\nAdresse : https://example.com"}],[{url_context:{}}]);L.pop();const ms=w.meta&&(w.meta.urlMetadata||w.meta.url_metadata);const ok=w.text.length>40&&(!ms||ms.some(x=>/SUCCESS/i.test(String(x.urlRetrievalStatus||x.url_retrieval_status||""))));add(ok,ok?"Pages web lues.":"Pages web : la lecture directe n\'a pas abouti.")}
     catch(e){L.pop();add(false,"Pages web : "+ytMsg(e))}
-    add(true,"Fichiers vidéo : jusqu\'à 14 Mo (extrait court). Au-delà : mettez la vidéo sur YouTube en « non répertoriée » et collez le lien.")}
+    add(true,"Fichiers vidéo : jusqu\'à 300 Mo (l\'envoi peut être long). Au-delà : mettez la vidéo sur YouTube en « non répertoriée » et collez le lien.")}
   catch(e){L.pop();add(false,"Test impossible : "+ytMsg(e))}
   finally{$("c-diag").disabled=false}}
 /* ---- liens vidéo d'autres plateformes et fichiers distants ---- */
@@ -3358,7 +3491,7 @@ function drawInfo(h){
       st.forEach((s,i)=>{x.fillStyle="#0b6e6d";x.beginPath();x.arc(P+30,yy+s.h/2,24,0,7);x.fill();x.fillStyle="#fff";x.font="700 26px "+FONT;x.textAlign="center";x.fillText(String(i+1),P+30,yy+s.h/2-14);x.textAlign="left";
         x.fillStyle="#fff";rrect(x,P+74,yy,IW-74,s.h,16);x.fill();x.fillStyle="#12232e";x.font="500 28px "+FONT;s.L.forEach((l,j)=>x.fillText(l,P+96,yy+12+j*36));yy+=s.h+10})}})}
   /* échéances : actions datées dans l'ordre */
-  const dated=D.acts.filter(a=>a.date).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
+  const dated=D.acts.filter(a=>a.date&&!a.def&&a.dl!=="").sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
   if(dated.length){t.font="500 27px "+FONT;const ev=dated.slice(0,6).map(a=>{const L=wrapL(t,fullL(a.summary),IW-250,2);return{a,L,h:Math.max(60,L.length*34+20)}});const hh=64+ev.reduce((s,e)=>s+e.h+8,0);
     B.push({h:hh,d:(x,y)=>{x.fillStyle="#12232e";x.font="700 36px "+FONT;x.fillText("Échéances",P+8,y+8);let yy=y+64;
       x.strokeStyle="#c9d6da";x.lineWidth=4;x.beginPath();x.moveTo(P+30,yy+20);x.lineTo(P+30,yy+hh-64-ev[ev.length-1].h+20);x.stroke();
@@ -3416,12 +3549,13 @@ const fmem=new WeakMap();
 const _of3=AG.of;
 AG.of=function(h){const A=_of3.apply(this,arguments);if(!h||h.aiinfo)return A;let r=fmem.get(A);if(r)return r;
   const q=x=>typeof x==="string"?x:(x&&(x.q||x.summary))||"";
-  const ss=A.ss||[],ok=ss.map(s=>relOK(s,A)),drop=ss.length?ss.filter((s,i)=>!ok[i]).length:0;
+  const ss=A.ss||[],noisy=ss.length>=8&&ss.filter(s=>!structOK(s)).length/ss.length>.35,ok1=s=>noisy?relOK(s,A):structOK(s),ok=ss.map(ok1),drop=ok.filter(x=>!x).length;
   let best=-1;ss.forEach((s,i)=>{if(ok[i]&&(best<0||(A.score&&A.score[i]>A.score[best])))best=i});
-  const f=a=>(a||[]).filter(x=>relOK(q(x),A));
-  const pts=f(A.points),res=A.resume&&relOK(A.resume,A)?A.resume:(pts[0]||(best>=0?AG.short(ss[best],220):A.resume));
+  /* v74 : une phrase marquée décision, action, risque ou question n'est écartée faute de mot répété que si la dictée est vraiment bruyante */
+  const f=a=>(a||[]).filter(x=>ok1(q(x)));
+  const pts=f(A.points),rs=String(A.resume||"").split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý])/).filter(x=>x&&ok1(x)).join(" "),res=rs?rs:(pts[0]||(best>=0?AG.short(ss[best],220):A.resume));
   r={...A,resume:res,decisions:f(A.decisions),risques:f(A.risques),questions:f(A.questions),points:pts,chrono:f(A.chrono),
-    actions:(A.actions||[]).filter(a=>relOK(a.summary,A)&&String(a.summary).split(/\s+/).length>=3),_f:1,_drop:drop,_n:ss.length};
+    actions:(A.actions||[]).filter(a=>noisy?relOK(a.summary,A)&&String(a.summary).split(/\s+/).length>=3:structOK(a.src||a.summary)||structOK(a.summary)||cw(a.summary).length>=1&&String(a.summary).split(/\s+/).length>=2),_f:1,_drop:drop,_n:ss.length};
   fmem.set(A,r);return r};
 /* objets graphiques sans IA : chiffres cités, sujets, déroulé */
 const UNIT="FCFA|F CFA|francs?|euros?|€|%|pour cent|heures?|minutes?|jours?|semaines?|mois|km|kg|agents?|postes?|personnes?|caméras?|rondes?|véhicules?|sites?";
@@ -3450,9 +3584,9 @@ window.__dbg&&(window.__dbg.v60b={relOK,structOK,locChiffres});
 const K62="consigne-llm2";
 const k62=()=>{try{const o=JSON.parse(store.get(K62)||"{}");return o&&typeof o==="object"?o:{}}catch(e){return{}}};
 const M62={
-  gemini:{deep:["gemini-2.5-pro","gemini-2.5-flash","gemini-2.5-flash-lite"],quick:["gemini-2.5-flash","gemini-2.5-flash-lite"]},
+  gemini:{deep:GEMS,quick:["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.6-flash","gemini-flash-latest"]},
   anthropic:{deep:["claude-sonnet-5-5","claude-haiku-5-5"],quick:["claude-haiku-5-5","claude-sonnet-5-5"]},
-  openai:{deep:["gpt-4.1","gpt-4o","gpt-4o-mini"],quick:["gpt-4o-mini","gpt-4.1-mini"]},
+  openai:{deep:["gpt-6-luna","gpt-4.1","gpt-4o"],quick:["gpt-6-luna","gpt-4o-mini"]},
   groq:{deep:["openai/gpt-oss-120b","openai/gpt-oss-20b","qwen/qwen3.8-27b"],quick:["openai/gpt-oss-20b","openai/gpt-oss-120b"]}};
 const CP62={gemini:150000,anthropic:120000,openai:90000,groq:18000};
 window.llmCap=()=>{const c=window.claude?null:LLM.get();return c?(CP62[c.prov]||30000):30000};
@@ -3467,25 +3601,33 @@ function rj62(t){t=String(t||"").replace(/```(?:json)?/gi,"");const a=t.indexOf(
   try{return JSON.parse(out.replace(/,\s*([}\]])/g,"$1"))}catch(e){return null}}
 const e62=(m,code,status,body)=>{const e=new Error(m);if(code)e.code=code;if(status)e.status=status;if(body)e.body=body;return e};
 async function co62(prov,key,model,prompt,o){
-  const deep=!(o&&o.modelTier==="quick"),temp=deep?0.2:0,ac=new AbortController(),to=setTimeout(()=>ac.abort(),deep?150000:60000);let r;
-  try{
-    if(prov==="anthropic")r=await fetch(LLMDEF.anthropic.url,{signal:ac.signal,method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model,max_tokens:deep?8192:2048,temperature:temp,system:"Tu réponds uniquement par un objet JSON valide, sans texte avant ni après.",messages:[{role:"user",content:prompt},{role:"assistant",content:"{"}]})});
-    else if(prov==="gemini"){const gc={temperature:temp,maxOutputTokens:deep?16384:4096,responseMimeType:"application/json"};
-      if(/2\.5-(?:flash|pro)/.test(model)&&!/lite/.test(model))gc.thinkingConfig={thinkingBudget:/pro/.test(model)?-1:(deep?2048:0)};
-      r=await fetch(LLMDEF.gemini.base+encodeURIComponent(model)+":generateContent",{signal:ac.signal,method:"POST",headers:{"content-type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:gc})});
-      if(r.status===400){const tx=await r.clone().text();if(/thinking/i.test(tx)){delete gc.thinkingConfig;r=await fetch(LLMDEF.gemini.base+encodeURIComponent(model)+":generateContent",{signal:ac.signal,method:"POST",headers:{"content-type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:gc})})}}}
-    else{const G=prov==="groq",body={model,temperature:temp,response_format:{type:"json_object"},max_tokens:deep?8192:2048,messages:[{role:"system",content:"Tu réponds uniquement par un objet JSON valide."},{role:"user",content:prompt}]};if(G)body.reasoning_effort=deep?"medium":"low";
-      const url=G?LLMDEF.groq.url:LLMDEF.openai.url,hd={"content-type":"application/json",authorization:"Bearer "+key};
-      r=await fetch(url,{signal:ac.signal,method:"POST",headers:hd,body:JSON.stringify(body)});
-      if(r.status===400){const tx=await r.clone().text();if(/max_tokens|max_completion_tokens/i.test(tx)){delete body.max_tokens;body.max_completion_tokens=deep?8192:2048;r=await fetch(url,{signal:ac.signal,method:"POST",headers:hd,body:JSON.stringify(body)})}
-        else if(/reasoning_effort|temperature/i.test(tx)){delete body.reasoning_effort;if(/temperature/i.test(tx))delete body.temperature;r=await fetch(url,{signal:ac.signal,method:"POST",headers:hd,body:JSON.stringify(body)})}}}
-  }catch(e){clearTimeout(to);throw e62(e&&e.name==="AbortError"?"délai dépassé":"réseau","net")}
-  clearTimeout(to);
-  if(r.status===429){const ra=+r.headers.get("retry-after")||0;const e=e62("quota atteint","quota",429);e.wait=Math.min(20,ra);throw e}
-  if(r.status===401||r.status===403)throw e62("clé refusée","not_granted",r.status);
-  if(!r.ok){let bd="";try{bd=await r.text()}catch(e){}throw e62("erreur "+r.status,/model|not found|unsupported|does not exist|invalid/i.test(bd)&&r.status<500?"model":"srv",r.status,bd)}
-  const j=await r.json();
-  let t=prov==="anthropic"?"{"+((j.content&&j.content[0]&&j.content[0].text)||""):prov==="gemini"?((j.candidates&&j.candidates[0]&&j.candidates[0].content&&(j.candidates[0].content.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join(""))||""):((j.choices&&j.choices[0]&&j.choices[0].message.content)||"");
+  const deep=!(o&&o.modelTier==="quick"),ac=new AbortController(),to=setTimeout(()=>ac.abort(),deep?150000:60000),SYS="Tu réponds uniquement par un objet JSON valide, sans texte avant ni après.";
+  let url,hd={"content-type":"application/json"},body;
+  /* réglages actuels des services : plus de « temperature » ni de réponse préremplie chez Gemini, Claude et OpenAI (refus 400) */
+  if(prov==="anthropic"){url=LLMDEF.anthropic.url;Object.assign(hd,{"x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"});
+    body={model,max_tokens:deep?16000:8000,system:SYS,messages:[{role:"user",content:prompt}],output_config:{effort:deep?"medium":"low"}}}
+  else if(prov==="gemini"){url=LLMDEF.gemini.base+encodeURIComponent(model)+":generateContent";hd["x-goog-api-key"]=key;
+    body={contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:deep?32768:8192,responseMimeType:"application/json",...(deep?{}:{thinkingConfig:{thinkingLevel:"low"}})}}}
+  else{const G=prov==="groq";url=G?LLMDEF.groq.url:LLMDEF.openai.url;hd.authorization="Bearer "+key;
+    body={model,response_format:{type:"json_object"},max_completion_tokens:deep?16000:4096,messages:[{role:"system",content:SYS},{role:"user",content:prompt}]};
+    if(G){body.temperature=deep?0.2:0;body.max_completion_tokens=deep?8192:2048}
+    if(G?/gpt-oss/.test(model):/^gpt-[5-9]/.test(model))body.reasoning_effort=deep?"medium":"low"}
+  const call=()=>fetch(url,{signal:ac.signal,method:"POST",headers:hd,body:JSON.stringify(body)});let r,bd="";
+  try{r=await call();
+    /* un réglage refusé par ce modèle est retiré, puis on réessaie */
+    for(let n=0;n<3&&r.status===400;n++){bd=await r.clone().text();if(badKey(400,bd))break;let ch=false;const gc=body.generationConfig;
+      if(/thinking/i.test(bd)&&gc&&gc.thinkingConfig){delete gc.thinkingConfig;ch=true}
+      if(/output_config|effort/i.test(bd)&&(body.output_config||body.reasoning_effort)){delete body.output_config;delete body.reasoning_effort;ch=true}
+      if(/temperature/i.test(bd)&&body.temperature!=null){delete body.temperature;ch=true}
+      if(/max_completion_tokens/i.test(bd)&&body.max_completion_tokens){delete body.max_completion_tokens;ch=true}
+      if(!ch)break;r=await call()}
+    bd=r.ok?"":await r.clone().text()}
+  catch(e){clearTimeout(to);throw e62(e&&e.name==="AbortError"?"délai dépassé":"réseau","net")}
+  if(r.status===429){clearTimeout(to);const e=e62("quota atteint","quota",429,bd);e.wait=Math.min(20,+r.headers.get("retry-after")||0);throw e}
+  if(badKey(r.status,bd)){clearTimeout(to);throw e62("clé refusée","not_granted",r.status)}
+  if(!r.ok){clearTimeout(to);throw e62("erreur "+r.status,/model|not found|unsupported|does not exist|invalid/i.test(bd)&&r.status<500?"model":"srv",r.status,bd)}
+  let j;try{j=await r.json()}catch(e){throw e62(e&&e.name==="AbortError"?"délai dépassé":"réseau","net")}finally{clearTimeout(to)}
+  const t=prov==="anthropic"?(j.content||[]).filter(x=>x.type==="text").map(x=>x.text||"").join(""):prov==="gemini"?((j.candidates&&j.candidates[0]&&j.candidates[0].content&&(j.candidates[0].content.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join(""))||""):((j.choices&&j.choices[0]&&j.choices[0].message.content)||"");
   const v=rj62(t);if(!v)throw e62("réponse illisible","json");return v}
 function llmShim2(c){
   /* v70 : Gemini d'abord dès qu'une clé Gemini existe (principale ou secours), les autres seulement en secours */
@@ -3499,9 +3641,9 @@ function llmShim2(c){
       let refused=false;
       for(const m of list){
         for(let k=0;k<2;k++){
-          try{const pr=P.prov==="groq"&&prompt.length>CP62.groq+4000?prompt.slice(0,CP62.groq+4000):prompt;const v=await co62(P.prov,P.key,m,pr,o);window.lastLLM={prov:P.prov,model:m,fallback:P!==CH[0]};return v}
+          try{const cut=P.prov==="groq"&&prompt.length>CP62.groq+4000,pr=cut?prompt.slice(0,CP62.groq+4000):prompt;const v=await co62(P.prov,P.key,m,pr,o);window.lastLLM={prov:P.prov,model:m,fallback:P!==CH[0],cut};return v}
           catch(e){errs.push(P.prov+"/"+m+": "+e.message);
-            if(e.code==="not_granted"){if(m===list[list.length-1])refused=true;break}
+            if(e.code==="not_granted"){refused=true;break}
             if(e.code==="quota"&&k===0&&e.wait&&e.wait<=20){await slp62(e.wait*1000);continue}
             if(e.code==="json"&&k===0)continue;
             break}}
@@ -3563,12 +3705,12 @@ genMd=function(h,p){const md=_genMd64.apply(this,arguments);
   if(cons.length)L.push("\n## Constats\n\n"+cons.map((c,k)=>"- C"+(k+1)+" — "+c).join("\n"));
   if((A.decisions||[]).length)L.push("\n## Décisions\n\n"+A.decisions.map((d,k)=>"- D"+(k+1)+" — "+d).join("\n"));
   if(acts.length){
-    const rows=acts.map((a,k)=>{const dl=a.dl||(a.date?dmy(a)+(a.time&&!a.def?" "+a.time:""):"");
+    const rows=acts.map((a,k)=>{const dl=a.dl!==undefined?a.dl:(a.date&&!a.def?dmy(a)+(a.time&&!a.def?" "+a.time:""):"");
       return "| A"+(k+1)+" | "+cell64(a.constat)+" | "+cell64(a.summary)+" | "+cell64(a.owner||"Non précisé")+" | "+cell64(dl||"Non précisé")+" | "+cell64(a.obs)+" |"});
     L.push("\n## Actions à mener\n\n| N° | Constat | Action à mener | Responsable | Délai | Observations |\n|---|---|---|---|---|---|\n"+rows.join("\n"))}
   const obs=[...(A.questions||[]).map(q=>q.q||q)].filter(Boolean);
   if(obs.length)L.push("\n## Observations\n\n"+obs.map(q=>"- "+q).join("\n"));
-  const ps=String(h.text||"").replace(/\s+/g," ").split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(x=>x.split(" ").length>=3).slice(0,60);
+  const ps=String(h.text||"").replace(/\s+/g," ").split(/(?<=[.!?])(?<!(?<![\wÀ-ÿ])(?:M|Mr|Dr|Pr|cf|art|ex)\.)\s+/).map(x=>x.trim()).filter(x=>x.split(" ").length>=3).slice(0,60);
   if(ps.length)L.push("\n## Propos relevés (dans l'ordre, tels que dictés)\n\n"+ps.map(x=>"- "+x).join("\n"));
   return L.join("\n")+"\n"};
 /* ---- partage : fichier préparé à l'avance, partage immédiat, repli téléchargement jamais silencieux ---- */
@@ -3605,13 +3747,20 @@ $("sh-native").onclick=async()=>{if(!curH)return;
 for(const id of["sh-wa","sh-mail"]){const a=$(id);if(a&&!a.dataset.k64){a.dataset.k64=1;a.addEventListener("click",()=>{if(!SA)try{copyTxt(docPlain(curH,tpl),"Texte copié (au cas où le lien serait bloqué).")}catch(e){}})}}
 /* ---- exports : image haute découpée en tranches pleine largeur (Word, PDF : 1 page par tranche ; PowerPoint : 1 diapo) ---- */
 let EXP64=0;
+/* v74 : on coupe dans un espace vide (ligne de couleur unie), jamais au milieu d'un texte */
+function cuts64(d,lim){const max=Math.floor(d.w*lim),o=[0],vide=(()=>{let px=null;try{px=d.cv.getContext("2d").getImageData(0,0,d.w,d.h).data}catch(e){}
+    return y=>{if(!px)return false;const r=y*d.w*4;for(let x=8;x<d.w*4;x+=8)for(let k=0;k<3;k++)if(Math.abs(px[r+x+k]-px[r+k])>6)return false;return true}})();
+  let y=0;while(d.h-y>max){const min=y+Math.floor(max*.4),G=[];/* espaces vides [bas, hauteur] ; le plus grand sépare deux rubriques : un titre reste avec sa liste */
+    for(let c=y+max;c>min;c--)if(vide(c)){let t=c;while(t>min&&vide(t-1))t--;G.push([c,c-t+1]);c=t}
+    const big=Math.max(0,...G.map(g=>g[1])),g=G.find(g=>g[1]>=big*.95),c=g?Math.round(g[0]-g[1]/2):y+max;o.push(c);y=c}
+  o.push(d.h);return o}
 const _diag64=diag;
 diag=function(kind,h){const m=/^(.+)#(\d+)\/(\d+)$/.exec(kind);
   if(!m)return _diag64.apply(this,arguments);
   const d=_diag64(m[1],h);if(!d||!d.cv)return d;
-  const i=+m[2]-1,n=+m[3],key="s64|"+m[1]+"|"+h.t+"|"+d.w+"x"+d.h+"|"+i+"/"+n+"|"+d.bytes.length;
+  const i=+m[2]-1,n=+m[3],K=d.cuts64&&d.cuts64[n];if(!K)return d;const key="s64|"+m[1]+"|"+h.t+"|"+d.w+"x"+d.h+"|"+i+"/"+n+"|"+d.bytes.length;
   if(dcache[key])return dcache[key];
-  const sh=Math.ceil(d.h/n),y=i*sh,hh=Math.min(sh,d.h-y),c=document.createElement("canvas");c.width=d.w;c.height=hh;
+  const y=K[i],hh=K[i+1]-y,c=document.createElement("canvas");c.width=d.w;c.height=hh;
   const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,hh);x.drawImage(d.cv,0,y,d.w,hh,0,0,d.w,hh);
   return dcache[key]={w:c.width,h:hh,bytes:b64u8(c.toDataURL("image/png").split(",")[1]),ext:"png",jpg:b64u8(c.toDataURL("image/jpeg",.93).split(",")[1]),url:null}};
 const _pm64=parseMd;
@@ -3620,7 +3769,7 @@ parseMd=function(md){const B=_pm64.apply(this,arguments);if(!EXP64||!curH)return
   for(const b of B){if(b.t!=="img"||/#/.test(b.k)){out.push(b);continue}
     let d=null;try{d=diag(b.k,curH)}catch(e){}
     if(!d||!d.cv||d.h/d.w<=lim){out.push(b);continue}
-    const n=Math.ceil(d.h/(d.w*lim));for(let i=1;i<=n;i++)out.push({...b,k:b.k+"#"+i+"/"+n,part:i,of:n})}
+    const K=cuts64(d,lim),n=K.length-1;(d.cuts64=d.cuts64||{})[n]=K;for(let i=1;i<=n;i++)out.push({...b,k:b.k+"#"+i+"/"+n,part:i,of:n})}
   return out};
 const _mk64={pdf:makePdf,docx:makeDocx,pptx:makePptx};
 const w64=(f,fl)=>function(){EXP64=fl;try{return f.apply(this,arguments)}finally{EXP64=0}};
@@ -3630,10 +3779,12 @@ const _ic66=infoClean;
 infoClean=function(j){const o=_ic66.apply(this,arguments);if(!o)return o;
   const T=String(curH&&curH.text||"").toLowerCase();if(!T)return o;
   const cue=/\d|demain|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|semaine|mois|janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre|avant|d'ici|fin |prochain|aujourd/.test(T);
+  /* v74 : une échéance doit correspondre à une date réellement dite (à un jour ou une semaine près pour « jeudi ») */
+  const dit=[],n0=new Date(curH.t||Date.now());for(const p of T.split(/(?<=[.!?…;])\s+|\n+/)){let r=p;for(let i=0;i<4;i++){const w=whenOf(r,n0);if(!w.d)break;dit.push(w.d);if(w.rest===r)break;r=w.rest}}
   o.risques=o.risques.map(r=>({...r,niveau:/(faible|moyen|élevé|eleve|critique|grave)/.test(T)?r.niveau:""}));
   o.actions=o.actions.map(a=>{const ow=(a.owner||"").toLowerCase().replace(/^(monsieur|madame|m\.|mme)\s+/,"");
     if(a.owner&&ow&&!T.includes(ow)&&!ow.split(/\s+/).some(w=>w.length>2&&T.includes(w)))a={...a,owner:""};
-    if(a.date&&!cue)a={...a,date:"",time:""};
+    if(a.date&&(!cue||!dit.some(x=>[0,1,7].includes(Math.abs(Math.round((new Date(a.date+"T12:00")-x)/864e5))))))a={...a,date:"",time:""};
     if(a.time&&!/\d\s*(h|:)|heure/.test(T))a={...a,time:""};
     return a});
   return o};
@@ -3740,6 +3891,51 @@ $("cfg-body").addEventListener("click",async e=>{const i=e.target.id,st=$("gw-st
     GW69.set({url:u,code:c});llmApply();st.textContent="✔ Passerelle active"+(j.name?" pour "+j.name:"")+(j.daily?" ("+j.used+"/"+j.daily+" aujourd'hui)":"")+".";toast("Passerelle enregistrée.")}
   catch(err){st.textContent="Passerelle injoignable : vérifiez l'adresse et votre connexion."}});
 
+/* ---- v70 : corbeille des rendus (une note supprimée y est rangée, restaurable) ---- */
+const TR70K="consigne-corbeille",TR70MAX=30;
+function tr70(){try{const l=JSON.parse(store.get(TR70K)||"[]");return Array.isArray(l)?l.filter(x=>x&&x.h&&x.h.t):[]}catch(e){return[]}}
+function tr70Save(l){let n=Math.min(TR70MAX,l.length);while(!store.set(TR70K,JSON.stringify(l.slice(0,n)))&&n>0)n=n>4?n-4:n-1;tr70Badge()}
+/* range des notes dans la corbeille (why : "manuel" ou "limite" quand la liste dépasse 15 notes) */
+function tr70Put(notes,why){if(!notes.length)return;const now=Date.now(),ids=new Set(notes.map(h=>String(h.t)));
+  tr70Save(notes.map(h=>({h,d:now,why})).concat(tr70().filter(x=>!ids.has(String(x.h.t)))))}
+function trashNote(t){const L=hist(),h=L.find(x=>String(x.t)===String(t));if(!h)return;
+  store.set("consigne-notes",JSON.stringify(L.filter(x=>String(x.t)!==String(t))));tr70Put([h],"manuel");
+  if(curH&&String(curH.t)===String(t))curH=null;try{showHist()}catch(e){}if(!hist().length)$("hist").innerHTML='<p class="mute" style="padding:0 14px">Aucun pour l\'instant.</p>'}
+function tr70Restore(t){const T=tr70(),it=T.find(x=>String(x.h.t)===String(t));if(!it)return 0;
+  const L=hist().filter(x=>String(x.t)!==String(t));L.unshift(it.h);const out=L.slice(15);
+  store.set("consigne-notes",JSON.stringify(L.slice(0,15)));tr70Save(T.filter(x=>x!==it));if(out.length)tr70Put(out,"limite");try{showHist()}catch(e){}return 1+out.length}
+function tr70Badge(){const n=tr70().length;for(const id of["tr70-nb","tr70-nb2"]){const b=$(id);if(b)b.textContent=n?" ("+n+")":""}}
+const tr70Title=h=>(h.obj||h.titre||h.resume||h.text||"Note").replace(/\s+/g," ").trim().slice(0,80);
+const tr70When=t=>{const d=new Date(t);return JC[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()]+" · "+fh(d)};
+document.body.insertAdjacentHTML("beforeend",'<section class="sheet" id="trash" hidden role="dialog" aria-modal="true" aria-labelledby="trt" style="z-index:34"><h2 id="trt">Corbeille</h2><p class="mute" id="tr-info" style="margin:0 0 8px"></p><div id="tr-list"></div><div class="acts stick" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn g" id="tr-empty">Vider la corbeille</button><button type="button" class="btn p" id="tr-close">Fermer</button></div></section>'+
+  '<style>#trash .tri{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}#trash .tri>div:first-child{flex:1 1 240px;min-width:0}#trash .tri b{display:block;overflow-wrap:anywhere}#trash .tri small{display:block;color:var(--mute,#667)}#trash .tri .ta{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}#trash .tri .btn{white-space:nowrap}#trash .btn.dz{color:#b3261e;border-color:#b3261e}@media(min-width:900px){#trash .tri{padding:12px 4px}}</style>');
+function tr70Render(){const T=tr70();
+  $("tr-info").textContent=T.length?"Une note supprimée reste ici jusqu'à sa suppression définitive. Restaurer la remet dans Mes notes, avec sa synthèse et ses actions. "+TR70MAX+" notes au plus : au-delà, la plus ancienne est effacée.":"";
+  $("tr-list").innerHTML=T.length?T.map(x=>{const h=x.h,n=(h.actions||[]).length;return'<div class="tri"><div><b>'+esc(tr70Title(h))+'</b><small>'+(h.mode==="reunion"?"Réunion · ":"Note · ")+esc(tr70When(h.t))+" · "+n+" action"+(n>1?"s":"")+'</small><small>'+(x.why==="limite"?"Sortie de Mes notes (plus de 15 notes) le ":"Supprimée le ")+esc(tr70When(x.d))+'</small></div><div class="ta"><button type="button" class="btn p" data-r="'+h.t+'">Restaurer</button><button type="button" class="btn g dz" data-k="'+h.t+'">Supprimer définitivement</button></div></div>'}).join(""):'<p class="mute">La corbeille est vide.</p>';
+  const e=$("tr-empty");e.hidden=!T.length;e.dataset.c="";e.textContent="Vider la corbeille";e.classList.remove("dz");tr70Badge()}
+function trOpen(){closeAll();try{$("cfg").hidden=true}catch(e){}tr70Render();open("trash")}
+const tr70Close=()=>{$("trash").hidden=true;$("scrim").hidden=true};
+$("tr-close").onclick=tr70Close;$("scrim").addEventListener("click",()=>{$("trash").hidden=true});
+$("tr-list").onclick=e=>{const r=e.target.closest("[data-r]");if(r){const n=tr70Restore(r.dataset.r);tr70Render();
+    toast(n>1?"Note restaurée dans Mes notes. La plus ancienne (au-delà de 15) est passée à la corbeille.":"Note restaurée dans Mes notes.");return}
+  const k=e.target.closest("[data-k]");if(!k)return;
+  if(k.dataset.c!=="1"){k.dataset.c="1";k.textContent="Confirmer : effacer";return}
+  tr70Save(tr70().filter(x=>String(x.h.t)!==k.dataset.k));tr70Render();toast("Note effacée définitivement.")};
+$("tr-empty").onclick=()=>{const b=$("tr-empty");if(b.dataset.c!=="1"){b.dataset.c="1";b.classList.add("dz");b.textContent="Confirmer : tout effacer ("+tr70().length+")";return}
+  const n=tr70().length;tr70Save([]);tr70Render();toast(n+" note"+(n>1?"s":"")+" effacée"+(n>1?"s":"")+" définitivement.")};
+/* accès : Menu, Mes notes, Paramètres */
+(function(){const s=$("opensec");if(s&&!$("opentrash"))s.insertAdjacentHTML("afterend",'<button class="nav" id="opentrash"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Corbeille<span id="tr70-nb"></span></button>');
+  $("opentrash").onclick=trOpen;
+  const c=$("ns-close");if(c&&!$("ns-trash")){c.insertAdjacentHTML("beforebegin",'<button class="btn g" id="ns-trash" type="button">Corbeille<span id="tr70-nb2"></span></button>');$("ns-trash").onclick=trOpen}
+  tr70Badge()})();
+const _cr70=cfgRender;
+cfgRender=function(){const r=_cr70.apply(this,arguments);
+  try{const n=tr70().length,h=document.createElement("div");h.id="tr70cfg";h.innerHTML='<h3>Corbeille</h3>'+cfgRow("","Notes supprimées",n?n+" note"+(n>1?"s":"")+" à restaurer ou effacer":"vide",cfgBtn("c-trash","Ouvrir"));
+    const sec=$("cfg-body").querySelector("#gw69");if(sec)sec.before(h);else $("cfg-body").append(h)}catch(e){}
+  return r};
+$("cfg-body").addEventListener("click",e=>{if(e.target.id==="c-trash")trOpen()});
+window.__dbg&&(window.__dbg.v70={tr70,trashNote,tr70Restore,trOpen});
+
 function showRes(h){
   $("rsum").innerHTML=`<p style="margin:0">${esc(h.resume||"")}</p>${(h.decisions||[]).length?`<h4>Décisions</h4><ul>${h.decisions.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}`;
   recItems=h.actions||[];renderItems();$("rres").hidden=false;showDrive(h);if(editing)endEdit();renderDoc();loadVisuels(h);setTab(h.mode==="reunion"?"S":"A");naAuto(h);
@@ -3784,10 +3980,12 @@ $("rsave").onclick=async()=>{
 function hist(){try{return JSON.parse(store.get("consigne-notes")||"[]")}catch(e){return[]}}
 function saveHist(h){const l=hist().filter(x=>x.t!==h.t&&x.text!==h.text);l.unshift(h);
   /* v71 : si la mémoire du téléphone est pleine, on garde moins de notes anciennes au lieu d'échouer sans rien dire */
-  let n=Math.min(15,l.length),ok=false;while(n>=1&&!(ok=store.set("consigne-notes",JSON.stringify(l.slice(0,n)))))n=n>3?n-3:n-1;
+  /* et la corbeille est vidée avant de toucher aux notes */
+  let n=Math.min(15,l.length),ok=store.set("consigne-notes",JSON.stringify(l.slice(0,n)));if(!ok&&tr70().length){tr70Save([]);ok=store.set("consigne-notes",JSON.stringify(l.slice(0,n)))}
+  while(!ok&&n>=1&&!(ok=store.set("consigne-notes",JSON.stringify(l.slice(0,n)))))n=n>3?n-3:n-1;
   if(!ok)toast("⚠ Mémoire du téléphone pleine : cette note n'a pas pu être gardée ici. Enregistrez-la sur Drive ou partagez-la tout de suite.");
   else if(n<Math.min(15,l.length))toast("Mémoire presque pleine : seules les "+n+" notes les plus récentes restent sur ce téléphone.");
-  showHist()}
+  if(ok&&l.length>n)tr70Put(l.slice(n),"limite");showHist()}
 function showHist(){const l=hist();if(!l.length)return;$("hist").innerHTML=l.slice(0,6).map((h,i)=>{const d=new Date(h.t);return`<button class="hist" data-h="${i}">${esc((h.obj||h.resume||h.text).slice(0,70))}<small>${h.mode==="reunion"?"Réunion · ":""}${JC[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} · ${fh(d)} · ${(h.actions||[]).length} action${(h.actions||[]).length>1?"s":""}${h.drive?" · sur Drive":""}</small></button>`}).join("")}
 $("hist").onclick=e=>{const b=e.target.closest("[data-h]");if(!b)return;const h=hist()[+b.dataset.h];if(!h)return;closeAll();
   curH=h;recText=h.text;$("rtxt").value=h.orig||h.text;setMode(h.mode||"note");$("m-obj").value=h.obj||"";$("m-who").value=h.who||"";showRes(h);$("timer").textContent=mmss((h.dur||0)*6e4);$("rstate").textContent="Enregistrement du "+new Date(h.t).toLocaleDateString("fr-FR");open("rec")};
@@ -3947,7 +4145,8 @@ async function watch(){
   if(demo){upcoming=seed();return}
   const now=new Date();
   try{const p=payload(await mcp.callTool(SRV,"list_events",{startTime:iso(new Date(now.getTime()-36e5)),endTime:iso(addD(now,2)),orderBy:"startTime",pageSize:100}));
-    upcoming=((p&&(p.events||p.items))||[]).map(norm).filter(Boolean)}catch(e){}
+    upcoming=((p&&(p.events||p.items))||[]).concat(SA?agPend():[]).map(norm).filter(Boolean)}
+  catch(e){if(SA&&isNetErr(e))upcoming=agGet().l.concat(agPend()).map(norm).filter(x=>x&&x.end>now)}/* sans Internet : rappels de la dernière lecture */
 }
 function tick(){
   const now=Date.now();
@@ -3985,7 +4184,8 @@ function gcalUrl(r){
   return"https://calendar.google.com/calendar/render?"+q.toString();
 }
 const icsEsc=s=>String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
-const fold=l=>{const o=[];let x=l;while(x.length>73){o.push(x.slice(0,73));x=" "+x.slice(73)}o.push(x);return o.join("\r\n")};
+/* lignes de 75 octets au plus, sans couper un accent ni un émoji */
+const fold=l=>{const E=new TextEncoder(),o=[];let x="",n=0;for(const ch of l){const k=E.encode(ch).length;if(n+k>74){o.push(x);x=" ";n=1}x+=ch;n+=k}o.push(x);return o.join("\r\n")};
 function icsText(list){
   const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Consigne//Agenda vocal//FR","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-TIMEZONE:"+TZ],now=utc(new Date());
   for(const r of list){const t=typeOf(r.summary||"",r.colorId||"");
@@ -4057,7 +4257,7 @@ function signInRedirect(){
   const q=new URLSearchParams({client_id:id,redirect_uri:redirectUri(),response_type:"token",scope:SCOPES,state:st,include_granted_scopes:"true",prompt:signedIn()?"":"consent"});
   location.href="https://accounts.google.com/o/oauth2/v2/auth?"+q;
 }
-function signOut(){if(tok&&window.google)try{google.accounts.oauth2.revoke(tok.t,()=>{})}catch(e){}tok=null;tokStore.set("");demo=true;load();initCx()}
+function signOut(){if(tok&&window.google)try{google.accounts.oauth2.revoke(tok.t,()=>{})}catch(e){}tok=null;tokStore.set("");store.set(AGC,"");demo=true;load();initCx()}
 const mkErr=(code,message)=>Object.assign(new Error(message),{code,message});
 async function gapi(method,url,body,headers){
   if(!signedIn())throw mkErr(tok?"needs_reauth":"server_not_connected","Non connecté à Google");
@@ -4065,7 +4265,7 @@ async function gapi(method,url,body,headers){
   if(r.status===401){tok=null;tokStore.set("");throw mkErr("needs_reauth","Session Google expirée")}
   if(r.status===204)return{};
   const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw mkErr(r.status===403?"blocked_by_policy":r.status>=500?"server_unavailable":"tool_error",(j.error&&j.error.message)||("Erreur "+r.status));
+  if(!r.ok)throw mkErr(r.status===409?"exists":r.status===403?"blocked_by_policy":r.status>=500?"server_unavailable":"tool_error",(j.error&&j.error.message)||("Erreur "+r.status));
   return j;
 }
 const toRfc=s=>new Date(s).toISOString();
@@ -4074,7 +4274,7 @@ const SA_TOOLS={
   "Google Calendar":{
     async list_events(a){const q=new URLSearchParams({singleEvents:"true",orderBy:"startTime",maxResults:String(a.pageSize||250)});if(a.startTime)q.set("timeMin",toRfc(a.startTime));if(a.endTime)q.set("timeMax",toRfc(a.endTime));if(a.pageToken)q.set("pageToken",a.pageToken);
       const j=await gapi("GET",`${CAL}/calendars/${encodeURIComponent(a.calendarId||"primary")}/events?${q}`);return{events:j.items||[],nextPageToken:j.nextPageToken}},
-    async create_event(a){const body={summary:a.summary,description:a.description,colorId:a.colorId,start:{dateTime:toRfc(a.startTime)},end:{dateTime:toRfc(a.endTime)},reminders:a.overrideReminders?{useDefault:false,overrides:a.overrideReminders}:{useDefault:a.useDefaultReminders!==false}};
+    async create_event(a){const body={...(a.eventId?{id:a.eventId}:{}),summary:a.summary,description:a.description,colorId:a.colorId,start:{dateTime:toRfc(a.startTime)},end:{dateTime:toRfc(a.endTime)},reminders:a.overrideReminders?{useDefault:false,overrides:a.overrideReminders}:{useDefault:a.useDefaultReminders!==false}};
       return gapi("POST",`${CAL}/calendars/${encodeURIComponent(a.calendarId||"primary")}/events`,body)},
     async update_event(a){const body={summary:a.summary,description:a.description,colorId:a.colorId,start:{dateTime:toRfc(a.startTime)},end:{dateTime:toRfc(a.endTime)},reminders:a.overrideReminders?{useDefault:false,overrides:a.overrideReminders}:{useDefault:a.useDefaultReminders!==false}};
       return gapi("PATCH",`${CAL}/calendars/${encodeURIComponent(a.calendarId||"primary")}/events/${encodeURIComponent(a.eventId)}`,body)},
@@ -4123,7 +4323,7 @@ function saDictation(){
     onPartial:f=>cb.p=f,onFinal:f=>cb.f=f,onState:f=>cb.s=f
   };
 }
-function onSignedIn(){demo=false;$("sync").textContent="";load();watch();initCx();loadCals();toast("Connecté à Google.")}
+function onSignedIn(){demo=false;$("sync").textContent="";load();watch();initCx();loadCals();toast("Connecté à Google.");setTimeout(agFlush,1500)}
 async function loadCals(){
   if(!mcp||demo)return;try{const p=payload(await mcp.callTool(SRV,"list_calendars",{}));const sel=$("f-cal");while(sel.options.length>1)sel.remove(1);
     for(const c of (p&&(p.calendars||p.items))||[]){if(!c.id||/holiday|#/.test(c.id)||c.primary||c.id.includes("@gmail.com"))continue;const o=document.createElement("option");o.value=c.id;o.textContent=c.summary||c.id;sel.append(o)}}catch(e){}
@@ -4135,6 +4335,81 @@ async function notify(e,m){
   try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)reg.showNotification(TYPES[e.ty][0]+" : "+e.title,{body,tag:e.id+m,icon:"icon-192.png",vibrate:[400,200,400,200,600],requireInteraction:true,renotify:true});else new Notification(TYPES[e.ty][0]+" : "+e.title,{body})}catch(x){}
 }
 if(SA&&"serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* ---- v73 : nettoyage de la dictée (règles de tics et de répétitions d'après Handy, github.com/cjpais/Handy, licence MIT, © 2025 CJ Pais) ---- */
+/* nombres dictés en lettres → chiffres : « quatorze heures trente » n'était pas compris et l'action tombait à 8 h par défaut */
+const NU1={"zéro":0,un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12,treize:13,quatorze:14,quinze:15,seize:16},NU10={vingt:20,trente:30,quarante:40,cinquante:50,soixante:60};
+function numFr(w,i){/* nombre lu à partir du mot i : [valeur, mots lus] */
+  const u=(k,lo,hi)=>{const v=NU1[w[k]];return v>=lo&&v<=hi?v:-1};
+  const teen=k=>{if(w[k]==="dix"&&u(k+1,7,9)>0)return[10+NU1[w[k+1]],2];const v=u(k,10,16);return v>0?[v,1]:null};
+  const p99=k=>{
+    if(w[k]==="quatre"&&/^vingts?$/.test(w[k+1]||"")){const t=teen(k+2);if(t)return[80+t[0],2+t[1]];const v=u(k+2,1,9);return v>0?[80+v,3]:[80,2]}
+    const t=NU10[w[k]];if(t){const et=w[k+1]==="et"?1:0;if(t===60){if(et&&w[k+2]==="onze")return[71,3];const x=!et&&teen(k+1);if(x)return[60+x[0],1+x[1]]}
+      if(et)return u(k+2,1,1)>0?[t+1,3]:[t,1];const v=u(k+1,1,9);return v>0?[t+v,2]:[t,1]}
+    const x=teen(k);if(x)return x;const v=u(k,0,9);return v>=0?[v,1]:null};
+  const p999=k=>{let c=0,n=0;if(/^cents?$/.test(w[k])){c=100;n=1}else if(u(k,2,9)>0&&/^cents?$/.test(w[k+1]||"")){c=100*NU1[w[k]];n=2}
+    const r=p99(k+n);if(!n)return r;return r&&r[0]>0?[c+r[0],n+r[1]]:[c,n]};
+  let a=w[i]==="mille"?[1,0]:p999(i);if(!a)return null;
+  if(w[i+a[1]]==="mille"&&a[0]>0){const n=a[1]+1,b=p999(i+n);return b&&b[0]>0?[a[0]*1000+b[0],n+b[1]]:[a[0]*1000,n]}
+  return a}
+const NUNIT=/^(?:heures?|minutes?|secondes?|jours?|semaines?|mois|ans?|années?|kilomètres?|mètres?|kilos?|litres?|euros?|francs?|millions?|milliards?|pour|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)$/;
+function frNums(t){
+  const T=String(t).replace(/’/g,"'").match(/[A-Za-zÀ-ÿœŒ]+|[^A-Za-zÀ-ÿœŒ]+/g)||[],W=[],P=[];/* W : mots ; P : position dans T */
+  T.forEach((x,i)=>{if(/^[A-Za-zÀ-ÿœŒ]/.test(x)){W.push(x.toLowerCase());P.push(i)}});
+  const glued=(a,b)=>{for(let i=a;i<b;i++)if(!/^(?:\s+|-)$/.test(T[P[i]+1]))return false;return true},cut=i=>{let j=i;while(j<W.length-1&&glued(j,j+1))j++;return W.slice(0,j+1)};
+  let out="",at=0;const put=(i,n,s)=>{out+=T.slice(at,P[i]).join("")+s;at=P[i+n-1]+1};
+  for(let i=0;i<W.length;){
+    const w=cut(i);
+    if(w[i]==="midi"||w[i]==="minuit"){const h=w[i]==="midi"?12:0;if(w[i+1]==="et"&&/^demie?$/.test(w[i+2]||"")){put(i,3,h+" h 30");i+=3;continue}
+      if(w[i+1]==="et"&&w[i+2]==="quart"){put(i,3,h+" h 15");i+=3;continue}const m=w[i+1]&&numFr(w,i+1);if(m&&m[0]>=5&&m[0]<60){put(i,1+m[1],h+" h "+pad(m[0]));i+=1+m[1];continue}i++;continue}
+    const r=numFr(w,i);if(!r){i++;continue}
+    const[v,n]=r,nx=w[i+n]||"";if(/ièmes?$/.test(nx)){i+=n+1;continue}/* « dix-huitième » */
+    const pv=i&&glued(i-1,i)?W[i-1]:"";
+    if(/^heures?$/.test(nx)&&v<=24){
+      let k=n+1,h=v,m=null;const q=w.slice(i+k,i+k+4);
+      if(q[0]==="et"&&/^demie?$/.test(q[1]||"")){m=30;k+=2}else if(q[0]==="et"&&q[1]==="quart"){m=15;k+=2}
+      else if(q[0]==="moins"&&q[1]==="le"&&q[2]==="quart"){h--;m=45;k+=3}
+      else if(q[0]==="moins"){const d=numFr(w,i+k+1);if(d&&d[0]>0&&d[0]<30){h--;m=60-d[0];k+=1+d[1]}}
+      else{const d=numFr(w,i+k);if(d&&d[0]>=1&&d[0]<60&&(d[0]>=10||/^minutes?$/.test(w[i+k+d[1]]||""))){m=d[0];k+=d[1];if(/^minutes?$/.test(w[i+k]||""))k++}}
+      /* « une heure » seul est souvent une durée : converti seulement après « à, vers, avant, dès… » */
+      if(v===1&&m===null&&!/^(?:à|a|vers|avant|dès|jusqu|jusqu'à|dans)$/.test(pv)){i+=k;continue}
+      if(h<0)h=23;put(i,k,h+" h"+(m===null?"":" "+pad(m)));i+=k;continue}
+    if(v===0&&u09(w[i+n])>=0){put(i,n+1,"0"+u09(w[i+n]));i+=n+1;continue}
+    const conv=v>=10||(v>1&&NUNIT.test(nx)&&!(nx==="pour"&&w[i+n+1]!=="cent"))||/^(?:numéro|page|article|étage|niveau|poste|porte|zone|site|secteur|bâtiment)$/.test(pv);
+    if(conv){if(nx==="pour"&&w[i+n+1]==="cent"){put(i,n+2,v+" %");i+=n+2;continue}put(i,n,String(v))}
+    i+=n}
+  return out+T.slice(at).join("")}
+const u09=x=>{const v=NU1[x];return v>=0&&v<=9?v:-1};
+/* tics de parole et répétitions (règles de Handy, text.rs) + écritures attendues par l'analyse */
+function dictClean(t){
+  const x=String(t).replace(/(^|[\s,])(?:euh+|uh+|uhm|umm|hmm+|mmm+|hm|ehm|ahm)(?=[\s,.?!]|$),?/gi,"$1").replace(/(^|\s)([a-zà-ÿœ]+)(?:\s+\2){2,}(?=[\s,.?!]|$)/gi,"$1$2");
+  return frNums(x).replace(/\brendez vous\b/gi,m=>m[0]+"endez-vous").replace(/\brappelle moi\b/gi,m=>m[0]+"appelle-moi").replace(/\s+([,.])/g,"$1").replace(/\s+/g," ").replace(/^[\s,]+/,"").trim()}
+
+
+/* ---- v73 : Google Agenda sans Internet : dernière lecture affichée, inscriptions gardées puis envoyées au retour du réseau ---- */
+const AGC="consigne-agenda-lu";
+const isNetErr=e=>!navigator.onLine||e instanceof TypeError||/failed to fetch|networkerror|load failed/i.test(String(e&&e.message));
+const agGet=()=>{try{const o=JSON.parse(store.get(AGC)||"null");return o&&Array.isArray(o.l)?o:{at:0,l:[]}}catch(e){return{at:0,l:[]}}};
+const agT=(e,k)=>new Date((e[k]&&(e[k].dateTime||e[k].date))||0).getTime();
+function agKeep(raw,a,b){if(!SA)return;
+  const lo=Date.now()-31*864e5,l=agGet().l.filter(e=>!(agT(e,"start")<b&&agT(e,"end")>a)).concat(raw.map(e=>({id:e.id,summary:e.summary,colorId:e.colorId,start:e.start,end:e.end,location:e.location,description:String(e.description||"").slice(0,600),reminders:e.reminders,htmlLink:e.htmlLink}))).filter(e=>agT(e,"end")>lo).sort((x,y)=>agT(x,"start")-agT(y,"start")).slice(0,400);
+  store.set(AGC,JSON.stringify({at:Date.now(),l}))}
+const agPend=()=>{seed();return DEMO.filter(x=>x.pend)};
+/* identifiant choisi par l'appli : si la réponse de Google se perd, un second envoi ne crée pas de doublon */
+const agId=()=>"cs"+[...crypto.getRandomValues(new Uint8Array(13))].map(x=>(x%32).toString(32)).join("");
+let agBusy=false;
+async function agFlush(){
+  if(!SA||agBusy||demo||!navigator.onLine||!signedIn())return;const q=agPend();if(!q.length)return;agBusy=true;let ok=0;
+  try{for(const x of q){
+      try{await mcp.callTool(SRV,"create_event",x.pend)}
+      catch(e){if(e.code!=="exists"){if(isNetErr(e)||isAuthErr(e))break;x.pendErr=(x.pendErr||0)+1;if(x.pendErr>=3)delete x.pend;saveLocal();continue}}
+      DEMO=DEMO.filter(y=>y!==x);saveLocal();ok++}
+  }finally{agBusy=false}
+  if(ok){toast(ok+" consigne"+(ok>1?"s gardées hors connexion ont été inscrites":" gardée hors connexion a été inscrite")+" dans Google Agenda.");load();watch()}}
+window.addEventListener("online",()=>{if(!demo)load();setTimeout(agFlush,2000)});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(agFlush,2000)});
+setTimeout(agFlush,7000);
+if(window.__dbg)Object.assign(window.__dbg,{frNums,dictClean,localFix,agFlush,agGet,setTok:t=>{tok=t;tokStore.set(JSON.stringify(t));onSignedIn()}});
 
 /* ---------- démarrage ---------- */
 (async()=>{
