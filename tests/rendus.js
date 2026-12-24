@@ -23,7 +23,7 @@ const gen=o=>({json:{candidates:[{finishReason:"STOP",content:{parts:[{text:JSON
   B.t(!/éléments/.test(d),"cercle d'une seule catégorie non dessiné");
   B.t(/## À retenir/.test(pr)&&POINTS.every((_,i)=>pr.includes(o.points[i])),"présentation : tous les faits",pr);
   B.t((await ev("verify('# x\\n\\n'+infoText(curH.aiinfo).split('\\n').map(l=>'- '+l).join('\\n'),curH).bad")).filter(w=>/Zhuhai|Hainan|Wushan/.test(w)).length===0,"nom rétabli : pas compté comme invention");
-  B.t(/^Presentation de projets/.test(await ev('tpl="infographie",outName("pdf")')),"nom du fichier : titre de la note",await ev('outName("pdf")'));
+  B.t(/^Présentation de projets/.test(await ev('tpl="infographie",outName("pdf")')),"nom du fichier : titre de la note",await ev('outName("pdf")'));
   /* cas limites */
   const af=(j,h)=>ev("affine78(window.__a[0],window.__a[1])",[{...o,noms:[],doutes:[],...j},{text:T,t:Date.UTC(2026,11,24),...h}]);
   B.t((await af({questions:["La livraison de 2028 est-elle une date future ou une erreur ?"]})).questions.length===1,"vraie date future : question gardée");

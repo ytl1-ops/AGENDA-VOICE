@@ -289,6 +289,11 @@ body{font-family:'Atkinson Hyperlegible',system-ui,sans-serif;letter-spacing:.00
 .sheet{border-radius:18px 18px 0 0;border-top:2px solid var(--ink)}
 .sheet::before{background:var(--ink);opacity:.25}
 .nsi,.nai,.it{border-bottom-color:var(--line)}
+.nsi{flex-wrap:wrap}.nso{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}.nso b{font-size:15px}.nsb{display:flex;gap:6px;margin-left:auto}
+.grp{font-size:15px;margin:14px 0 4px}.anc{border-top:2px solid var(--line);padding-top:14px;margin-top:20px}.per{font-size:13px;color:var(--mute);margin:12px 0 0;font-weight:700}
+.der{border:2px solid var(--acc);border-radius:14px;padding:2px 12px 8px;margin:10px 0}.der .grp{margin:8px 0 0;color:var(--acc)}.der .nsi{border-bottom:0}.der .nso b{font-size:17px}
+#hist .grp,#hist .per{padding-left:14px;padding-right:14px}#hist .der{margin:4px 8px}#hist .der .grp,#hist .der .hist{padding-left:4px}
+.ren{display:flex;flex-wrap:wrap;gap:6px;width:100%;padding:8px 0}.ren .f{flex:1 1 220px}#obj79{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:8px 0}#obj79 small{display:block;color:var(--mute)}#obj79 b{overflow-wrap:anywhere}#obj79>span{min-width:0;flex:1}#obj79>.btn{flex:none}
 :focus-visible{outline:3px solid var(--amb);outline-offset:2px}
 .doc{font-family:'Atkinson Hyperlegible',system-ui,sans-serif;border-radius:6px;border-left:4px solid var(--acc)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -373,7 +378,6 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
   <h2>Où ranger les fichiers</h2>
   <div class="opt" style="flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>Dossier du PC</b><br><small class="mute" id="pcst">Aucun dossier choisi</small></div><div style="display:flex;gap:6px"><button class="btn g" id="pcpick">Choisir</button><button class="btn g" id="pcoff" hidden>Retirer</button></div></div>
   <div class="opt" style="flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>Dossier Google Drive</b><br><small class="mute">Nom du dossier. Il est créé s'il n'existe pas.</small><input class="f" id="drvnom" autocomplete="off" spellcheck="false" aria-label="Nom du dossier Google Drive"></div></div>
-  <h2>Enregistrements récents</h2>
   <div id="hist"><p class="mute" style="padding:0 14px">Aucun pour l'instant.</p></div>
   <h2>Synchronisation</h2>
   <button class="nav" id="refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>Actualiser depuis Google Agenda</button>
@@ -429,6 +433,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
     <button type="button" class="tpbtn" id="tpbtn" aria-haspopup="dialog"><span>Modèle</span><b id="tpname">Complet</b><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
     <p class="mute" id="tpldesc" style="margin:6px 2px 0"></p>
     <p class="mute" id="aist" role="status" style="margin:2px 2px 0"></p>
+    <div id="obj79"></div>
     <div class="doc" id="rdoc"></div>
     <button type="button" class="btn g" id="recapbtn" hidden style="margin-top:6px"></button>
     <textarea class="f" id="redit" hidden spellcheck="true" aria-label="Texte de la synthèse" style="min-height:280px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace"></textarea>
@@ -543,8 +548,8 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
   <input class="f" id="nsq" type="search" placeholder="Rechercher dans mes notes" aria-label="Rechercher dans mes notes">
   <div style="display:flex;gap:6px;margin:6px 0"><input class="f" id="naq" placeholder="Demander à toutes mes notes" aria-label="Demander à toutes mes notes" style="flex:1"><button type="button" class="btn p" id="na-go">Demander</button></div>
   <div id="nar" class="mute" style="margin:4px 0"></div>
-  <div id="nrev" style="margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:10px"><b>Revue de la semaine</b><p class="mute" style="margin:2px 0 8px">Décisions, actions et risques des 7 derniers jours, en un document.</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn p" id="rev-go">Ouvrir la revue</button><button type="button" class="btn g" id="rev-cal">Rappel du lundi 9 h dans Google Agenda</button></div><label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="rev-on"> Ouvrir la revue chaque lundi à 9 h (appli ouverte)</label></div>
   <div id="nslist"></div>
+  <div id="nrev" style="margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:10px"><b>Revue de la semaine</b><p class="mute" style="margin:2px 0 8px">Décisions, actions et risques des 7 derniers jours, en un document.</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn p" id="rev-go">Ouvrir la revue</button><button type="button" class="btn g" id="rev-cal">Rappel du lundi 9 h dans Google Agenda</button></div><label class="mute" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="rev-on"> Ouvrir la revue chaque lundi à 9 h (appli ouverte)</label></div>
   <div class="acts stick"><button class="btn g" id="ns-close">Fermer</button></div>
 </section>
 
@@ -974,7 +979,7 @@ function recStart(){
   dict.start().catch(e=>{if(!(e&&e.code==="not_granted")&&window.MediaRecorder&&navigator.mediaDevices){bascule();return}if(e&&e.code==="not_granted"){$("rstate").textContent="Micro refusé : autorisez le micro pour ce site (cadenas de la barre d'adresse), ou écrivez et utilisez le micro du clavier."}else $("rstate").textContent="Dictée indisponible ("+((e&&e.message)||"erreur")+") : touchez la zone de texte puis le micro du clavier."});
   if(mode==="reunion"&&navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>lock=l).catch(()=>{});
 }
-function resetRec(){recSes++;$("rres").hidden=true;$("rtxt").value="";recAcc=0;recT0=0;$("timer").textContent="00:00";recItems=[];curH=null;$("dstat").textContent="Pas encore sauvegardé sur Drive"}
+function resetRec(){recSes++;$("rres").hidden=true;$("rtxt").value="";$("m-obj").value="";$("m-who").value="";/* v79 : l'objet et les participants de la note précédente ne passent pas à la suivante */recAcc=0;recT0=0;$("timer").textContent="00:00";recItems=[];curH=null;$("dstat").textContent="Pas encore sauvegardé sur Drive"}
 $("mic").onclick=()=>{closeAll();resetRec();open("rec");recStart()};
 $("rbtn").onclick=()=>{if(listening){userStop=true;dict.stop().catch(()=>{});return}recStart()};
 $("rclose").onclick=()=>{if(audOn())audStop();if(listening){userStop=true;dict.stop().catch(()=>{})}closeAll()};
@@ -1061,7 +1066,13 @@ const byDate=l=>[...l].sort((x,y)=>((x.def||!x.date?"9999-99-99":x.date)+(x.time
 const STOP=new Set("avec dans pour cette comme mais sont nous vous être avoir fait faire plus très aussi alors donc ainsi leur leurs elles ils elle cela celui celle entre depuis sans sous chez même tout tous toute toutes ceux dont quand quoi encore pourrait peut faut doit après avant cela voici".split(" "));
 function kw(h){const f={};for(const w of(String(h.text||"")+" "+(h.resume||"")).toLowerCase().replace(/[^a-zàâäçéèêëîïôöùûüÿœ'\- ]/g," ").split(/\s+/)){if(w.length<5||STOP.has(w))continue;f[w]=(f[w]||0)+1}
   return Object.entries(f).sort((a,b)=>b[1]-a[1]||b[0].length-a[0].length).slice(0,8).map(x=>x[0])}
-const docTitle=h=>h.obj||h.titre||(h.aiinfo&&h.aiinfo.titre)||(h.mode==="reunion"?"Compte rendu de réunion":"Note vocale");
+/* v79 : l'objet du rendu : celui saisi, sinon le titre de l'analyse, sinon la première décision, action ou idée assez courte pour tenir entière */
+const VIDE79=/^(?:(?:la |une |ma )?note(?: vocale)?|(?:la |une )?réunion|(?:un |le )?compte[ -]rendu(?: de réunion)?|enregistrement|rappel|sans titre|consigne)$/i;
+const docTitle=h=>{const net=v=>String(v&&(v.summary||v.t||v.q)||v||"").replace(/\*\*/g,"").replace(/\s+/g," ").trim().replace(/[.!,;:\s]+$/,""),ok=v=>v&&!VIDE79.test(v);
+  for(const v of[h.obj,h.aiinfo&&h.aiinfo.titre,h.titre]){const t=net(v);if(ok(t))return t}
+  const ph=String(h.resume||"").split(/(?<=[.!?])\s+/),C=[...(h.decisions||[]),...(h.actions||[]),...ph,...(h.points||[])].map(net).filter(t=>ok(t)&&t.length>=6);
+  const c=C.find(t=>t.length<=70);if(c)return c;if(C.length)return tc(C[0],70);
+  return h.mode==="reunion"?"Compte rendu de réunion":"Note vocale"};
 const docMd0=(h,p)=>h&&h.docs&&h.docs[p]!=null?h.docs[p]:genMd(h,p);
 const docMd=(h,p)=>outEn(docMd0(h,p),h,p);
 const docText=(h,p)=>docMd(h,p).replace(/^\{\{\w+\}\}\s*$/gm,"").replace(/\n{3,}/g,"\n\n").trim()+"\n\nCompte rendu généré avec Consigne";
@@ -1461,7 +1472,9 @@ $("sh-reset").onclick=()=>{if(curH&&curH.docs){delete curH.docs[tpl];saveHist(cu
 function addBlock(tok){if(!curH)return;const md=docMd(curH,tpl);curH.docs=curH.docs||{};curH.docs[tpl]=md.replace(/\s+$/,"")+"\n\n"+tok+"\n";saveHist(curH);if(editing)$("redit").value=curH.docs[tpl];renderDoc()}
 $("ins").onclick=e=>{const b=e.target.closest("[data-k]");if(b){addBlock("{{"+b.dataset.k+"}}");toast("Schéma ajouté en bas du document.")}};
 /* ----- fichiers ----- */
-const outName=ext=>{const n=(allTpls().find(t=>t[0]===tpl)||[])[1]||"Synthèse";return fname(tc(docTitle(curH),50,"")+" - "+n+" "+ymd(new Date(curH.t))).slice(0,90)+"."+ext};
+const outName=ext=>{const n=(allTpls().find(t=>t[0]===tpl)||[])[1]||"Synthèse";return nomFichier(docTitle(curH),70)+" - "+nomFichier(n,30)+" "+ymd(new Date(curH.t))+"."+ext};
+/* nom de fichier lisible : accents gardés, caractères interdits retirés, jamais coupé au milieu d'un mot */
+function nomFichier(t,n){return tc(String(t).normalize("NFC").replace(/[\\/:*?"<>|#%\u0000-\u001f]+/g," ").replace(/…/g,"").replace(/\s+/g," ").trim(),n,"").replace(/^[. ]+|[. ]+$/g,"")||"Consigne"}
 async function buildFile(){
   await loadVisuels(curH);
   if(fmt==="png"){const d=diag("infographie",curH);if(!d)throw{message:"Rien à illustrer : ajoutez une décision, une action ou un risque."};return new Blob([d.bytes],{type:"image/png"})}
@@ -2140,9 +2153,27 @@ function renderAls(){const L=alList().slice(0,12);
   $("alauto").checked=naAutoOn();
   const ok="Notification" in window;$("alnotif").textContent=!SA?"Dans Claude, les alarmes sonnent pendant que la page est ouverte.":!ok?"Ce navigateur n'affiche pas de notifications : l'alarme sonne dans l'appli.":Notification.permission==="granted"?"Notifications du téléphone activées.":Notification.permission==="denied"?"Notifications refusées dans le navigateur : l'alarme sonne dans l'appli.":"Notifications non activées.";
   $("alperm").hidden=!(SA&&ok&&Notification.permission==="default");alBadge()}
-function renderNotes(){const q=AG.sp($("nsq").value||""),l=hist().filter(h=>!q||AG.sp((h.obj||"")+" "+(h.titre||"")+" "+(h.resume||"")+" "+(h.text||"")).includes(q));
-  $("nslist").innerHTML=l.length?l.map(h=>{const d=new Date(h.t),n=(h.actions||[]).length;return`<div class="nsi"><button type="button" class="nso" data-t="${h.t}"><b>${esc(tc(h.obj||h.titre||h.resume||h.text||"Note",70))}</b><small>${h.mode==="reunion"?"Réunion · ":"Note · "}${JC[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} · ${fh(d)} · ${n} action${n>1?"s":""}${h.drive?" · Drive":""}</small></button><button type="button" class="btn g" data-x="${h.t}" aria-label="Supprimer la note">Supprimer</button></div>`}).join(""):`<p class="mute">${q?"Aucune note ne correspond.":"Aucune note enregistrée pour l'instant."}</p>`}
-function openNote(h){closeAll();recSes++;curH=h;recText=h.text;$("rtxt").value=h.orig||h.text;setMode(h.mode||"note");$("m-obj").value=h.obj||"";$("m-who").value=h.who||"";showRes(h);$("timer").textContent=mmss((h.dur||0)*6e4);$("rstate").textContent="Note du "+new Date(h.t).toLocaleDateString("fr-FR");open("rec");setTab("S")}
+function renderNotes(){const q=AG.sp($("nsq").value||""),l=hist().filter(h=>!q||AG.sp((h.obj||"")+" "+docTitle(h)+" "+(h.resume||"")+" "+(h.text||"")).includes(q));
+  $("nslist").innerHTML=!l.length?`<p class="mute">${q?"Aucune note ne correspond.":"Aucune note enregistrée pour l'instant."}</p>`:q?`<h3 class="grp">Résultats (${l.length})</h3>`+parDate(l).map(h=>ligne79(h)).join(""):groupes79(l,ligne79)}
+/* v79 : le dernier enregistrement à part, en haut ; les anciens rangés par période (date d'enregistrement, pas de modification) */
+const parDate=l=>l.slice().sort((a,b)=>b.t-a.t);
+const estDernier=h=>!hist().some(x=>x.t>h.t);
+function periode79(t,n){const J=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()),d=new Date(t),k=Math.round((J(n||new Date())-J(d))/864e5);
+  if(k<=0)return"Plus tôt aujourd'hui";if(k===1)return"Hier";if(k<7)return"Cette semaine";const m=MOIS[d.getMonth()];return m[0].toUpperCase()+m.slice(1)+" "+d.getFullYear()}
+function groupes79(l,f){const L=parDate(l),A=L.slice(1);let p="",o=`<div class="der"><h3 class="grp">Dernier enregistrement</h3>${f(L[0])}</div>`;if(!A.length)return o;
+  o+=`<h3 class="grp anc">Anciens enregistrements (${A.length})</h3>`;for(const h of A){const g=periode79(h.t);if(g!==p){p=g;o+=`<h4 class="per">${g}</h4>`}o+=f(h)}return o}
+const info79=h=>{const d=new Date(h.t),n=(h.actions||[]).length;return`${h.mode==="reunion"?"Réunion · ":"Note · "}${JC[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} · ${fh(d)}${h.dur?" · "+h.dur+" min":""} · ${n} action${n>1?"s":""}${h.drive?" · Drive":""}`};
+const ligne79=h=>`<div class="nsi"><button type="button" class="nso" data-t="${h.t}"><b>${esc(docTitle(h))}</b><small>${info79(h)}</small></button><span class="nsb"><button type="button" class="btn g" data-n="${h.t}">Renommer</button><button type="button" class="btn g" data-x="${h.t}">Supprimer</button></span></div>`;
+/* renommer : l'objet choisi devient le titre des rendus et le nom des fichiers */
+function renomme79(h,v){v=String(v||"").replace(/\s+/g," ").trim().slice(0,120);if(!v)return false;const old=docTitle(h);h.obj=v;
+  for(const k in h.docs||{})if(typeof h.docs[k]==="string")h.docs[k]=h.docs[k].replace(/^#\s[^\n]*/,l=>l.replace(old,()=>v));
+  const L=hist(),i=L.findIndex(x=>x.t===h.t);if(i>=0){L[i]=h;if(!store.set("consigne-notes",JSON.stringify(L)))return false}
+  if(curH&&curH.t===h.t){if(curH!==h){curH.obj=v;curH.docs=h.docs}$("m-obj").value=v;for(const k in dcache)delete dcache[k];if(!$("rres").hidden&&!editing)renderDoc();objet79()}
+  showHist();return true}
+function champ79(z,h,fin){z.innerHTML='<form class="ren"><input class="f" maxlength="120" aria-label="Objet"><button class="btn p">Enregistrer</button><button type="button" class="btn g">Annuler</button></form>';const f=z.firstChild,i=f.querySelector("input");i.value=docTitle(h);
+  f.onsubmit=e=>{e.preventDefault();if(!i.value.trim()){i.focus();return}toast(renomme79(h,i.value)?"Rendu renommé.":"Le nom n'a pas pu être gardé : mémoire du téléphone pleine.");fin()};f.lastChild.onclick=fin;i.focus();i.select()}
+function objet79(){const z=$("obj79");if(!z||!curH)return;z.innerHTML='<span><small>Objet du rendu</small><b></b></span><button type="button" class="btn g">Renommer</button>';z.querySelector("b").textContent=docTitle(curH);z.querySelector("button").onclick=()=>champ79(z,curH,objet79)}
+function openNote(h){closeAll();recSes++;curH=h;recText=h.text;$("rtxt").value=h.orig||h.text;setMode(h.mode||"note");$("m-obj").value=h.obj||"";$("m-who").value=h.who||"";showRes(h);$("timer").textContent=mmss((h.dur||0)*6e4);$("rstate").textContent=(estDernier(h)?"Dernier enregistrement":"Ancien enregistrement")+" · "+new Date(h.t).toLocaleDateString("fr-FR")+" à "+fh(new Date(h.t));open("rec");setTab("S")}
 function setNav(k){for(const b of document.querySelectorAll(".tabbar .tb"))b.setAttribute("aria-current",b.dataset.nav===k?"page":"false")}
 $("tb-agenda").onclick=()=>{closeAll();setNav("agenda");try{$("main").scrollTo({top:0,behavior:"smooth"})}catch(e){}};
 $("tb-notes").onclick=()=>{closeAll();renderNotes();open("notes");setNav("notes")};
@@ -2151,6 +2182,7 @@ $("tb-more").onclick=()=>{closeAll();open("drawer");setNav("more")};
 $("scrim").addEventListener("click",()=>setNav("agenda"));
 $("nsq").oninput=renderNotes;$("ns-close").onclick=()=>{closeAll();setNav("agenda")};$("al-close").onclick=()=>{closeAll();setNav("agenda")};
 $("nslist").onclick=e=>{const o=e.target.closest(".nso");if(o){const h=hist().find(x=>String(x.t)===o.dataset.t);if(h)openNote(h);return}
+  const r=e.target.closest("[data-n]");if(r){const h=hist().find(x=>String(x.t)===r.dataset.n);if(h)champ79(r.closest(".nsi"),h,renderNotes);return}
   const x=e.target.closest("[data-x]");if(x){trashNote(x.dataset.x);renderNotes();toast("Note placée dans la corbeille : restaurable depuis Mes notes > Corbeille.")}};
 function toAgenda(a){const d=new Date(a.at);closeAll();resetCard();editIdx=null;fill({type:a.ty==="appel"?"appel":"tache",summary:a.ty==="appel"?a.title.replace(/^appel(?:er|le)\s+(?:à\s+)?/i,""):a.title,date:ymd(d),time:hm(d),duration:15,reminders:[0,10],notes:""},a.title);setNav("agenda")}
 $("allist").onclick=e=>{const hb=e.target.closest("[data-h]");if(hb){const a=NA.find(x=>x.id===hb.dataset.h);if(a)clockAlarm(a);return}const g=e.target.closest("[data-g]");if(g){const a=NA.find(x=>x.id===g.dataset.g);if(a)toAgenda(a);return}const b=e.target.closest("[data-d]");if(b){const a=NA.find(x=>x.id===b.dataset.d);if(a){a.off=1;saveNA();renderAls()}}};
@@ -2639,7 +2671,7 @@ function suiviBadge(){const n=suiviLate().length,b=$("suivi-n");if(b){b.hidden=!
 function histEdit(t,i,fn){const L=hist(),h=L.find(x=>x.t===t);if(h&&h.actions&&h.actions[i])fn(h.actions[i]);store.set("consigne-notes",JSON.stringify(L));
   if(typeof curH!=="undefined"&&curH&&curH.t===t&&curH.actions&&curH.actions[i])fn(curH.actions[i])}
 const dayKey=ms=>new Date(ms).toDateString();
-function suiviRow(x,late){const a=x.a,when=naWhen(x.at),ti=x.h.obj||x.h.titre||x.h.resume||"Note";
+function suiviRow(x,late){const a=x.a,when=naWhen(x.at),ti=docTitle(x.h);
   return`<div class="nai${late?" late":""}"><span><b>${esc(a.summary)}</b><small>${a.owner&&a.owner!=="Moi"?esc(a.owner)+" · ":""}${late?"en retard · ":""}${esc(when)} · ${esc(tc(ti,40))}</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn p" data-sf="${x.h.t}:${x.i}">Fait</button><button type="button" class="btn g" data-sr="${x.h.t}:${x.i}">Reporter à demain</button><button type="button" class="btn g" data-so="${x.h.t}">Voir la note</button></span></div>`}
 function suiviRender(){
   const all=suiviAll(),open=all.filter(x=>!x.a.fait).sort((a,b)=>a.at-b.at),n=Date.now(),td=dayKey(n);
@@ -2696,13 +2728,13 @@ function regRender(){const L=regAll(),el=$("reg-b");
   <h3 style="margin:12px 0 4px">Par niveau</h3>${regBars(by("lvl",["Élevé","Moyen","Faible"]))}
   <h3 style="margin:12px 0 4px">8 dernières semaines</h3>${regSvg(regTrend(L))}
   <p class="mute" style="margin:8px 0">Catégorie et niveau sont estimés par les mots repérés dans la note : corrigez-les si besoin.</p>
-  <h3 style="margin:12px 0 4px">Registre</h3>`+L.map(x=>{const h=x.h,d=new Date(h.t),ti=h.obj||h.titre||h.resume||"Note";
+  <h3 style="margin:12px 0 4px">Registre</h3>`+L.map(x=>{const h=x.h,d=new Date(h.t),ti=docTitle(h);
    const sel=(k,opts,v)=>`<select data-rk="${k}" data-rt="${h.t}" aria-label="${k==="cat"?"Catégorie":"Niveau"}" style="max-width:48%">${opts.map(o=>`<option${o===v?" selected":""}>${o}</option>`).join("")}</select>`;
    return`<div class="nai" style="display:block"><b>${esc(String(ti).slice(0,70))}</b><small>${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()}${x.late?" · "+x.late+" action"+(x.late>1?"s":"")+" en retard":""}</small>
    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${sel("cat",REG_CATS,x.cat)}${sel("lvl",["Élevé","Moyen","Faible"],x.lvl)}<input data-rk="lieu" data-rt="${h.t}" placeholder="Lieu" value="${esc(x.lieu)}" aria-label="Lieu" style="flex:1;min-width:90px"></div>
    <div style="margin-top:4px"><button type="button" class="btn g" data-ro="${h.t}">Voir la note</button> <button type="button" class="btn g" data-ri="${h.t}">Pas un incident</button></div></div>`}).join("")}
 function regCsv(){const L=regAll(),q=s=>'"'+String(s==null?"":s).replace(/"/g,'""').replace(/\s+/g," ")+'"';
-  const rows=[["Date","Note","Catégorie","Niveau (estimé)","Lieu","Risques repérés","Actions en retard"]].concat(L.map(x=>{const d=new Date(x.h.t);return[d.toLocaleDateString("fr-FR"),x.h.obj||x.h.titre||x.h.resume||"",x.cat,x.lvl,x.lieu,(x.h.risques||[]).join(" | "),x.late]}));
+  const rows=[["Date","Note","Catégorie","Niveau (estimé)","Lieu","Risques repérés","Actions en retard"]].concat(L.map(x=>{const d=new Date(x.h.t);return[d.toLocaleDateString("fr-FR"),docTitle(x.h),x.cat,x.lvl,x.lieu,(x.h.risques||[]).join(" | "),x.late]}));
   return"﻿"+rows.map(r=>r.map(q).join(";")).join("\r\n")}
 $("qk-reg").onclick=()=>{closeAll();regRender();open("reg")};
 $("reg-close").onclick=()=>closeAll();
@@ -2802,7 +2834,7 @@ async function askAll(){
   for(const h of hist()){const ss=nSnip(h);ss.forEach((s,i)=>{const ws=new Set(s.split(/\s+/).map(qnorm));let k=0;for(const w of qw)if(ws.has(w)||[...ws].some(x=>x.length>=5&&(x.startsWith(w)||w.startsWith(x))))k++;if(k)hits.push({k,h,i,s})})}
   hits.sort((a,b)=>b.k-a.k||b.h.t-a.h.t);const top=hits.slice(0,6);
   if(!top.length){out.textContent="Aucune de vos notes ne répond à cette question.";return}
-  const ti=h=>tc(h.obj||h.titre||h.resume||"Note",40),dt=h=>{const d=new Date(h.t);return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()};
+  const ti=h=>tc(docTitle(h),40),dt=h=>{const d=new Date(h.t);return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()};
   out.innerHTML="<b>Dans vos notes :</b><ul style='margin:4px 0;padding-left:18px'>"+top.map(x=>`<li>${esc(fullL(x.s))} <button type="button" class="btn g" style="padding:2px 8px;min-height:0" data-no="${x.h.t}">${esc(ti(x.h))} · ${dt(x.h)}</button></li>`).join("")+"</ul>";
   if(sample){out.insertAdjacentHTML("beforeend",`<p class="mute" id="naai">Rédaction de la réponse…</p>`);
     try{const ex=top.map(x=>"["+dt(x.h)+" "+ti(x.h)+"] "+x.s).join("\n");
@@ -3584,7 +3616,7 @@ const _gm=genMd;
 genMd=function(h,p){
   if(h&&h.aiinfo&&p==="presentation"){const o=h.aiinfo,d0=new Date(h.t),p2=n=>String(n).padStart(2,"0");
     const sub=[p2(d0.getDate())+"/"+p2(d0.getMonth()+1)+"/"+d0.getFullYear()+(h.dur?" · "+h.dur+" min":""),h.who?"Participants : "+h.who:""].filter(Boolean).join(" · ");
-    const L=["# "+(o.titre||docTitle(h)),sub],S=(t,a)=>{a=(a||[]).filter(Boolean);if(a.length)L.push("","## "+t,...a)};
+    const L=["# "+docTitle(h),sub],S=(t,a)=>{a=(a||[]).filter(Boolean);if(a.length)L.push("","## "+t,...a)};
     S("En bref",o.enbref?[o.enbref]:[]);L.push("","## Infographie","","{{infographie}}");
     const re=retenir(h,o,16);S("À retenir",re.map(x=>"- "+x));if(!(re.length&&intitules(o.deroule)))S("Déroulé",o.deroule.filter(x=>!re.some(y=>pareil(x,y))).map(x=>"- "+x));S("Décisions",ulS(o.decisions));
     if(o.actions.length){const ow=o.actions.some(a=>a.owner),dd=o.actions.some(a=>a.date);
@@ -3600,7 +3632,7 @@ function drawInfo(h){
   const tous=ai?retenir(h,ai,99):[],plein=D.acts.length+D.dec.length>4,NR=plein?8:12,der=X?(tous.length&&intitules(X.deroule)?[]:X.deroule.filter(a=>!tous.slice(0,NR).some(b=>pareil(a,b)))):[];
   const W=DRW||1080,P=44,FW=W-2*P;let IW=FW;const t=mkC(10,10)[1],B=[];
   const d0=new Date(h.t),dd=String(d0.getDate()).padStart(2,"0")+"/"+String(d0.getMonth()+1).padStart(2,"0")+"/"+d0.getFullYear();
-  let title=(ai&&ai.titre)||docTitle(h);if(/^(?:Note vocale|Compte rendu de réunion)$/.test(title))title=(h.mode==="reunion"?"Réunion":"Note")+" du "+d0.getDate()+" "+MOIS[d0.getMonth()];
+  let title=docTitle(h);if(/^(?:Note vocale|Compte rendu de réunion)$/.test(title))title=(h.mode==="reunion"?"Réunion":"Note")+" du "+d0.getDate()+" "+MOIS[d0.getMonth()];
   const meta=[dd,h.dur?h.dur+" min":"",h.who?h.who:""].filter(Boolean).join(" · ");
   t.font="700 48px "+FONT;const TL=wrapL(t,title,IW-64,60);t.font="500 24px "+FONT;const ML=wrapL(t,meta,IW-64,9);
   const hdrH=36+TL.length*58+(meta?8+ML.length*30:0)+34;
@@ -3878,7 +3910,7 @@ function prep64(){if(!curH)return Promise.reject(new Error("rien"));const k=key6
   SH64.k=k;SH64.blob=null;SH64.fail=0;
   const p=buildFile().then(b=>{if(SH64.k===k)SH64.blob=b;SH64.p=null;return b},e=>{SH64.p=null;SH64.k="";throw e});SH64.p=p;p.catch(()=>{});return p}
 const _rd64=renderDoc;
-renderDoc=function(){const r=_rd64.apply(this,arguments);
+renderDoc=function(){const r=_rd64.apply(this,arguments);const z79=$("obj79");if(z79&&!z79.contains(document.activeElement))objet79();
   try{$("sh-native").hidden=false}catch(e){}
   clearTimeout(SH64.t);SH64.t=setTimeout(()=>{if(curH&&!editing)prep64().catch(()=>{})},700);return r};
 $("fmt").addEventListener("click",()=>{clearTimeout(SH64.t);SH64.t=setTimeout(()=>{if(curH&&!editing)prep64().catch(()=>{})},300)});
@@ -4098,7 +4130,7 @@ function tr70Restore(t){const T=tr70(),it=T.find(x=>String(x.h.t)===String(t));i
   const L=hist().filter(x=>String(x.t)!==String(t));L.unshift(it.h);const out=L.slice(15);
   store.set("consigne-notes",JSON.stringify(L.slice(0,15)));tr70Save(T.filter(x=>x!==it));if(out.length)tr70Put(out,"limite");try{showHist()}catch(e){}return 1+out.length}
 function tr70Badge(){const n=tr70().length;for(const id of["tr70-nb","tr70-nb2"]){const b=$(id);if(b)b.textContent=n?" ("+n+")":""}}
-const tr70Title=h=>(h.obj||h.titre||h.resume||h.text||"Note").replace(/\s+/g," ").trim().slice(0,80);
+const tr70Title=h=>tc(docTitle(h),80);
 const tr70When=t=>{const d=new Date(t);return JC[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()]+" · "+fh(d)};
 document.body.insertAdjacentHTML("beforeend",'<section class="sheet" id="trash" hidden role="dialog" aria-modal="true" aria-labelledby="trt" style="z-index:34"><h2 id="trt">Corbeille</h2><p class="mute" id="tr-info" style="margin:0 0 8px"></p><div id="tr-list"></div><div class="acts stick" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn g" id="tr-empty">Vider la corbeille</button><button type="button" class="btn p" id="tr-close">Fermer</button></div></section>'+
   '<style>#trash .tri{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}#trash .tri>div:first-child{flex:1 1 240px;min-width:0}#trash .tri b{display:block;overflow-wrap:anywhere}#trash .tri small{display:block;color:var(--mute,#667)}#trash .tri .ta{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}#trash .tri .btn{white-space:nowrap}#trash .btn.dz{color:#b3261e;border-color:#b3261e}@media(min-width:900px){#trash .tri{padding:12px 4px}}</style>');
@@ -4179,9 +4211,8 @@ function saveHist(h){const l=hist().filter(x=>x.t!==h.t&&x.text!==h.text);l.unsh
   if(!ok)toast("⚠ Mémoire du téléphone pleine : cette note n'a pas pu être gardée ici. Enregistrez-la sur Drive ou partagez-la tout de suite.");
   else if(n<Math.min(15,l.length))toast("Mémoire presque pleine : seules les "+n+" notes les plus récentes restent sur ce téléphone.");
   if(ok&&l.length>n)tr70Put(l.slice(n),"limite");showHist()}
-function showHist(){const l=hist();if(!l.length)return;$("hist").innerHTML=l.slice(0,6).map((h,i)=>{const d=new Date(h.t);return`<button class="hist" data-h="${i}">${esc(tc(h.obj||h.resume||h.text,70))}<small>${h.mode==="reunion"?"Réunion · ":""}${JC[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} · ${fh(d)} · ${(h.actions||[]).length} action${(h.actions||[]).length>1?"s":""}${h.drive?" · sur Drive":""}</small></button>`}).join("")}
-$("hist").onclick=e=>{const b=e.target.closest("[data-h]");if(!b)return;const h=hist()[+b.dataset.h];if(!h)return;closeAll();
-  curH=h;recText=h.text;$("rtxt").value=h.orig||h.text;setMode(h.mode||"note");$("m-obj").value=h.obj||"";$("m-who").value=h.who||"";showRes(h);$("timer").textContent=mmss((h.dur||0)*6e4);$("rstate").textContent="Enregistrement du "+new Date(h.t).toLocaleDateString("fr-FR");open("rec")};
+function showHist(){const l=hist();if(!l.length)return;$("hist").innerHTML=groupes79(parDate(l).slice(0,6),h=>`<button class="hist" data-h="${h.t}">${esc(docTitle(h))}<small>${info79(h)}</small></button>`)}
+$("hist").onclick=e=>{const b=e.target.closest("[data-h]");if(!b)return;const h=hist().find(x=>String(x.t)===b.dataset.h);if(h)openNote(h)};
 showHist();setMode(store.get("consigne-mode")||"note");
 
 /* ---------- Google Drive : stockage compact ---------- */
@@ -4231,7 +4262,7 @@ async function saveDrive(h,manual){
   const b=$("dsave");b.disabled=true;$("dstat").textContent="Sauvegarde sur Drive…";
   try{
     const txt=txt0,gz=store.get("consigne-gz")==="1",d=new Date(h.t);
-    const name=`Consigne ${ymd(d)} ${pad(d.getHours())}h${pad(d.getMinutes())} - ${tc((h.obj||h.resume||h.text).replace(/[\\/:*?"<>|\n]+/g," ").trim(),48,"")}.txt${gz?".gz":""}`;
+    const name=`Consigne ${ymd(d)} ${pad(d.getHours())}h${pad(d.getMinutes())} - ${nomFichier(docTitle(h),60)}.txt${gz?".gz":""}`;
     const input={title:name,disableConversionToGoogleType:true};let size;
     if(gz){const [b64,n]=await gzipB64(txt);input.base64Content=b64;input.contentMimeType="application/gzip";size=n}
     else{input.textContent=txt;input.contentMimeType="text/plain";size=new Blob([txt]).size}
@@ -4245,7 +4276,7 @@ async function saveDrive(h,manual){
   finally{b.disabled=false}
 }
 $("dsave").onclick=()=>{if(curH)saveDrive(curH,true)};
-$("tsave").onclick=()=>{if(!curH)return;const d=new Date(curH.t),name=`Consigne ${ymd(d)} ${pad(d.getHours())}h${pad(d.getMinutes())} - ${tc((curH.obj||curH.resume||curH.text).replace(/[\\/:*?"<>|\n]+/g," ").trim(),48,"")}.txt`;
+$("tsave").onclick=()=>{if(!curH)return;const d=new Date(curH.t),name=`Consigne ${ymd(d)} ${pad(d.getHours())}h${pad(d.getMinutes())} - ${nomFichier(docTitle(curH),60)}.txt`;
   dlFile(fname(name.slice(0,-4))+".txt",compact(curH),"text/plain;charset=utf-8",SA?"Fichier .txt téléchargé (dossier Téléchargements).":"Si rien ne se télécharge, le texte est copié.");curH.txt=1;saveHist(curH);showDrive(curH)};
 
 /* ---------- dossier du PC (Chrome sur ordinateur) + nom du dossier Drive ---------- */
@@ -4261,7 +4292,7 @@ async function pcPerm(ask){
 async function savePC(h,ask){
   if(!h||!pcDir)return;const pcTxt=compact(h),pcSig=noteSig(pcTxt);if(h.pc&&(h.pc.sig===pcSig||!h.pc.sig))return;
   if(!await pcPerm(ask)){$("psave").hidden=false;toast("Dossier du PC : touchez « Sauver sur le PC » pour l'autoriser.");return}
-  try{const d=new Date(h.t),name=(h.pc&&h.pc.dir===pcDir.name&&h.pc.name)||`Consigne ${ymd(d)} ${pad(d.getHours())}h${pad(d.getMinutes())} - ${tc((h.obj||h.resume||h.text).replace(/[\\/:*?"<>|\n]+/g," ").trim(),48,"")}.txt`;
+  try{const d=new Date(h.t),name=(h.pc&&h.pc.dir===pcDir.name&&h.pc.name)||`Consigne ${ymd(d)} ${pad(d.getHours())}h${pad(d.getMinutes())} - ${nomFichier(docTitle(h),60)}.txt`;
     const w=await(await pcDir.getFileHandle(name,{create:true})).createWritable();await w.write(pcTxt);await w.close();
     h.pc={name,dir:pcDir.name,sig:pcSig};saveHist(h);showPC();toast("Enregistrement rangé dans le dossier "+pcDir.name+".")}
   catch(e){toast("Dossier du PC injoignable : choisissez-le de nouveau.")}}
