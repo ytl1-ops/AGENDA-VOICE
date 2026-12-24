@@ -14,7 +14,7 @@ for f in sorted(glob.glob(os.path.join(sys.argv[1], "*"))):
             for m in z.namelist():
                 if m.endswith((".xml", ".rels")): minidom.parseString(z.read(m))
         if ext == "docx":
-            d = Document(f); assert any(p.text.strip() for p in d.paragraphs)
+            d = Document(f); assert any(p.text.strip() for p in d.paragraphs) or len(d.inline_shapes)  # infographie et carte : le dessin porte le titre
         elif ext == "pptx":
             P = Presentation(f); W, H = P.slide_width, P.slide_height
             for i, s in enumerate(P.slides, 1):

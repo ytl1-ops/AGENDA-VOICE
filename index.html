@@ -1103,6 +1103,10 @@ function fitL(x,t,w,h,fs){let L,k=fs;for(;;k--){x.font="700 "+k+"px "+FONT;L=wra
 function rrect(x,px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath()}
 function fullL(s){s=String(s||"").replace(/\s*\[\d+\]/g,"").replace(/…$/,"").replace(/\s+/g," ").trim().replace(/[.!]+$/,"");
   return s.charAt(0).toUpperCase()+s.slice(1)}
+/* v77 : à l'export, un dessin haut est redessiné plus large ou sur plusieurs colonnes pour tenir sur une page */
+let DRW=0,DRC=1,DSP={};const MEMO={};
+/* rubriques rangées dans la colonne la moins remplie */
+function colPose(hs,n){const c=Array(n).fill(0),pos=hs.map(v=>{const k=c.indexOf(Math.min(...c)),y=c[k];c[k]+=v;return{c:k,y}});return{pos,h:Math.max(0,...c)}}
 function drawMap(h){
   const A=AG.of(h),L0=h.loc||(h.man&&Object.keys(h.man).length),g=k=>(!L0&&h[k]&&h[k].length)?h[k]:(A[k]||[]);
   const idx=t=>{const k=String(t).replace(/…$/,"").slice(0,30);return(A.ss||[]).findIndex(z=>z.startsWith(k)||z.includes(k))};
@@ -1117,21 +1121,21 @@ function drawMap(h){
     BR=T.map((t,n)=>({n:t.titre,c:pal[n%pal.length],l:items.filter(it=>t.i.includes(it.i))})).filter(b=>b.l.length)}
   else BR=Object.keys(TY).map(k=>({n:TY[k][2],c:TY[k][1],l:items.filter(it=>it.k===k)})).filter(b=>b.l.length);
   BR.forEach(b=>b.l=b.l.slice(0,3));
-  const W=1080,P=40,[tmp,t]=mkC(10,10);t.font="500 30px "+FONT;
+  const W=DRW||1080,P=40,NC=Math.min(DRC,BR.length||1),CB=(W-2*P-(NC-1)*30)/NC,[tmp,t]=mkC(10,10);t.font="500 30px "+FONT;
   let title=docTitle(h);if(/^(?:Note vocale|Compte rendu de réunion)$/.test(title)){const d=new Date(h.t);title=(h.mode==="reunion"?"Réunion":"Note")+" du "+d.getDate()+" "+MOIS[d.getMonth()]}
   t.font="700 38px "+FONT;const TL=wrapL(t,title,W-2*P-48,60);t.font="500 30px "+FONT;
-  const leafs=BR.map(b=>b.l.map(it=>({it,L:wrapL(t,it.l,W-150-P-60,60)})));
-  let H=P+TL.length*46+48+30;BR.forEach((b,n)=>{H+=60+18;leafs[n].forEach(f=>H+=f.L.length*38+28+14);H+=20});H+=P;
+  const leafs=BR.map(b=>b.l.map(it=>({it,L:wrapL(t,it.l,CB-170,60)})));
+  const bhs=BR.map((b,n)=>98+leafs[n].reduce((a,f)=>a+f.L.length*38+42,0)),{pos,h:hc}=colPose(bhs,NC),H=P+TL.length*46+48+30+hc+P;
   const [c,x]=mkC(W,Math.max(H,400));let y=P;
   x.fillStyle="#1f3b8f";rrect(x,P,y,W-2*P,TL.length*46+48,24);x.fill();x.fillStyle="#fff";x.font="700 38px "+FONT;x.textAlign="left";x.textBaseline="top";TL.forEach((s,k)=>x.fillText(s,P+24,y+24+k*46));
-  y+=TL.length*46+48+30;
-  BR.forEach((b,n)=>{x.fillStyle=b.c;x.font="700 30px "+FONT;const bw=Math.min(W-2*P,x.measureText(b.n).width+48);rrect(x,P,y,bw,60,30);x.fill();x.fillStyle="#fff";x.textBaseline="middle";x.fillText(b.n,P+24,y+31);
+  y+=TL.length*46+48+30;const y0=y;
+  BR.forEach((b,n)=>{y=y0+pos[n].y;x.save();x.translate(pos[n].c*(CB+30),0);x.fillStyle=b.c;x.font="700 30px "+FONT;const bw=Math.min(CB,x.measureText(b.n).width+48);rrect(x,P,y,bw,60,30);x.fill();x.fillStyle="#fff";x.textBaseline="middle";x.fillText(b.n,P+24,y+31);
     const top=y+60;y+=60+18;let last=top;
     for(const f of leafs[n]){const bh=f.L.length*38+28;x.strokeStyle=b.c;x.lineWidth=4;x.beginPath();x.moveTo(P+30,last);x.lineTo(P+30,y+bh/2);x.lineTo(150,y+bh/2);x.stroke();last=y+bh/2;
-      x.fillStyle=b.c+"14";rrect(x,150,y,W-150-P,bh,18);x.fill();x.strokeStyle=b.c+"88";x.lineWidth=2;x.stroke();
+      x.fillStyle=b.c+"14";rrect(x,150,y,CB-110,bh,18);x.fill();x.strokeStyle=b.c+"88";x.lineWidth=2;x.stroke();
       const ic=TY[f.it.k];x.fillStyle=ic[1];x.beginPath();x.arc(150+30,y+bh/2,17,0,7);x.fill();x.fillStyle="#fff";x.font="700 24px "+FONT;x.textAlign="center";x.fillText(ic[0],150+30,y+bh/2+1);
       x.textAlign="left";x.textBaseline="top";x.fillStyle="#1d1f23";x.font="500 30px "+FONT;f.L.forEach((s,k)=>x.fillText(s,150+60,y+14+k*38));x.textBaseline="middle";y+=bh+14}
-    y+=20});
+    x.restore()});
   return c;
 }
 function drawPlan(h){
@@ -1157,20 +1161,22 @@ function drawPlan(h){
 }
 function drawProc(h){
   const A=byDate(h.actions||[]);
-  return drawSteps((A.length?A.map(a=>({t:a.summary,s:dmy(a)+" · "+tmS(a)+(a.owner?" · "+a.owner:""),c:COL[a.type]||COL.autre})):(h.points||[]).map(t=>({t,s:"",c:COL.autre}))).slice(0,9));
+  return drawSteps((A.length?A.map(a=>({t:a.summary,s:[a.def?"":dmy(a)+" · "+tmS(a),a.owner].filter(Boolean).join(" · "),c:COL[a.type]||COL.autre})):(h.points||[]).map(t=>({t,s:"",c:COL.autre}))).slice(0,40));
 }
 function drawSteps(S){
   if(!S.length)return null;
-  const W=1000,PAD=40,BW=W-2*PAD,TX=96,GAP=56,[tmp,t]=mkC(10,10);t.font="700 30px "+FONT;
+  const W=DRW||1000,PAD=40,NC=Math.min(DRC,S.length),BW=(W-2*PAD-(NC-1)*40)/NC,TX=96,GAP=NC>1||DRW?40:56,[tmp,t]=mkC(10,10);t.font="700 30px "+FONT;
   const bx=S.map(s=>{const L=wrapL(t,s.t,BW-TX-24,60);return{s,L,h:Math.max(100,26+L.length*40+(s.s?40:0)+18)}});
-  let H=PAD*2+bx.reduce((a,b)=>a+b.h,0)+GAP*(bx.length-1);const[c,x]=mkC(W,H);let y=PAD;
-  bx.forEach((b,i)=>{const s=b.s,px=PAD;
+  /* colonnes lues de haut en bas, puis de gauche à droite */
+  const tot=bx.reduce((a,b)=>a+b.h+GAP,0);let cible=tot/NC,cols;for(;;cible*=1.05){cols=[[]];let hc=0;for(const b of bx){if(hc&&hc+b.h>cible){cols.push([]);hc=0}cols[cols.length-1].push(b);hc+=b.h+GAP}if(cols.length<=NC)break}
+  const H=PAD*2+Math.max(...cols.map(c=>c.reduce((a,b)=>a+b.h+GAP,-GAP))),[c,x]=mkC(W,H);let i=0;
+  cols.forEach((col,ci)=>{let y=PAD;const px=PAD+ci*(BW+40);col.forEach((b,k)=>{const s=b.s;
     x.fillStyle="#fff";rrect(x,px,y,BW,b.h,18);x.fill();x.fillStyle=s.c+"18";x.fill();x.strokeStyle=s.c;x.lineWidth=4;rrect(x,px,y,BW,b.h,18);x.stroke();
-    x.fillStyle=s.c;x.beginPath();x.arc(px+48,y+50,26,0,7);x.fill();x.fillStyle=s.c===COL.tache?"#2b2200":"#fff";x.font="700 28px "+FONT;x.textAlign="center";x.textBaseline="middle";x.fillText(String(i+1),px+48,y+51);
-    x.textAlign="left";x.textBaseline="top";x.fillStyle="#1d1f23";x.font="700 30px "+FONT;b.L.forEach((l,k)=>x.fillText(l,px+TX,y+22+k*40));
+    x.fillStyle=s.c;x.beginPath();x.arc(px+48,y+50,26,0,7);x.fill();x.fillStyle=s.c===COL.tache?"#2b2200":"#fff";x.font="700 28px "+FONT;x.textAlign="center";x.textBaseline="middle";x.fillText(String(++i),px+48,y+51);
+    x.textAlign="left";x.textBaseline="top";x.fillStyle="#1d1f23";x.font="700 30px "+FONT;b.L.forEach((l,n)=>x.fillText(l,px+TX,y+22+n*40));
     if(s.s){x.fillStyle="#5d6270";x.font="500 24px "+FONT;x.fillText(s.s,px+TX,y+22+b.L.length*40+4,BW-TX-24)}
-    if(i<bx.length-1){const ax=px+48,a1=y+b.h+6,a2=y+b.h+GAP-6;x.strokeStyle="#5d6270";x.fillStyle="#5d6270";x.lineWidth=5;x.beginPath();x.moveTo(ax,a1);x.lineTo(ax,a2);x.stroke();x.beginPath();x.moveTo(ax,a2+4);x.lineTo(ax-14,a2-14);x.lineTo(ax+14,a2-14);x.closePath();x.fill()}
-    y+=b.h+GAP});
+    if(k<col.length-1){const ax=px+48,a1=y+b.h+5,a2=y+b.h+GAP-5;x.strokeStyle="#5d6270";x.fillStyle="#5d6270";x.lineWidth=5;x.beginPath();x.moveTo(ax,a1);x.lineTo(ax,a2-4);x.stroke();x.beginPath();x.moveTo(ax,a2+2);x.lineTo(ax-13,a2-13);x.lineTo(ax+13,a2-13);x.closePath();x.fill()}
+    y+=b.h+GAP})});
   return c;
 }
 /* dessin à main levée : traits [{c,w,p:[[x,y]…]}] sur 1200 x 800 */
@@ -1181,14 +1187,26 @@ function drawDessin(h){const st=h.dessin&&h.dessin.strokes;if(!st||!st.length)re
 const dcache={},IMGS={};
 const vkey=(h,id)=>h.t+":"+id;
 const b64u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+function dessine(kind,h,sp){const F={carte:drawMap,plan:drawPlan,processus:drawProc,dessin:drawDessin,infographie:drawInfo,couverture:drawCover}[kind];
+  DRW=sp?sp[0]:0;DRC=sp?sp[1]:1;try{return F(h)}finally{DRW=0;DRC=1}}
+/* meilleur dessin pour une place donnée (en points) : le texte le plus grand possible. eff : taille du texte une fois imprimé */
+const SPECS={infographie:[[1080,1],[1200,1],[1350,1],[1500,1],[1650,1],[1800,1],[1900,2],[2100,2],[2300,2],[2850,3],[3150,3]],carte:[[1080,1],[1200,1],[1350,1],[1500,1],[1650,1],[1800,1],[1400,2],[1600,2],[1850,2],[2100,2],[2100,3],[2500,3],[2900,3]]};SPECS.processus=[[1000,1],...SPECS.carte.slice(1)];
+function mesure(kind,h,sp){const k=kind+"|"+sp;if(!(k in MEMO))MEMO[k]=dessine(kind,h,sp);return MEMO[k]}
+function fitImg(kind,h,wp,hp){let best=null;
+  if(!SPECS[kind]){DSP[kind]=null;const d=diag(kind,h);if(!d)return null;const sc=Math.min(wp/d.w,hp/d.h);return{sp:null,w:d.w*sc,h:d.h*sc,eff:sc>=Math.min(wp/d.w,.6)*.6?9:sc*20}}
+  for(const sp of SPECS[kind]){const c=mesure(kind,h,sp);if(!c)return null;const sc=Math.min(wp/c.width,hp/c.height),eff=30*sc;if(!best||eff>best.eff+.3)best={sp,w:c.width*sc,h:c.height*sc,eff};if(sp[1]===1&&hp/c.height>=wp/c.width)break}
+  return best}
+/* image encore trop haute pour une page : tranches coupées entre deux blocs, la première dans la place restante */
+function tranches(kind,h,wp,h1,hp){const sp=SPECS[kind]?SPECS[kind].find(q=>q[1]===1&&q[0]>=1500):null;DSP[kind]=sp;const d=diag(kind,h);if(!d||!d.cv)return[{k:kind}];
+  const K=cuts64(d,hp/wp,h1/wp),n=K.length-1;(d.cuts64=d.cuts64||{})[n]=K;return Array.from({length:n},(_,i)=>({k:kind+"#"+(i+1)+"/"+n,w:wp,h:(K[i+1]-K[i])/d.w*wp}))}
 function diag(kind,h){
   if(kind.startsWith("visuel")){const v=(h.visuels||[])[+kind.slice(6)-1],url=v&&IMGS[vkey(h,v.id)];if(!url)return null;
     const key="v|"+vkey(h,v.id)+"|"+url.length;if(key in dcache)return dcache[key];
     const jpg=b64u8(url.split(",")[1]);return dcache[key]={w:v.w,h:v.h,bytes:jpg,ext:"jpeg",jpg,url}}
-  const key=kind+"|"+h.t+"|"+JSON.stringify([h.man,store.get("consigne-gloss"),h.obj,h.titre,h.resume,h.points,h.decisions,h.risques,h.questions,(h.actions||[]).map(a=>[a.summary,a.date,a.time,a.owner,a.type,a.done]),h.dessin&&h.dessin.strokes&&h.dessin.strokes.length,h.dessin&&h.dessin.strokes&&h.dessin.strokes.reduce((s,k)=>s+k.p.length,0)]);
+  const sp=DSP[kind],key=kind+"|"+(sp||"")+"|"+h.t+"|"+JSON.stringify([h.aiinfo&&h.aiinfo.at,h.who,h.dur,h.man,store.get("consigne-gloss"),h.obj,h.titre,h.resume,h.points,h.decisions,h.risques,h.questions,(h.actions||[]).map(a=>[a.summary,a.date,a.time,a.owner,a.type,a.done]),h.dessin&&h.dessin.strokes&&h.dessin.strokes.length,h.dessin&&h.dessin.strokes&&h.dessin.strokes.reduce((s,k)=>s+k.p.length,0)]);
   if(key in dcache)return dcache[key];
-  if(Object.keys(dcache).length>8)for(const k in dcache)delete dcache[k];
-  const c=({carte:drawMap,plan:drawPlan,processus:drawProc,dessin:drawDessin,infographie:drawInfo,couverture:drawCover})[kind](h);
+  if(Object.keys(dcache).length>16)for(const k in dcache)delete dcache[k];
+  const c=dessine(kind,h,sp);
   if(!c)return dcache[key]=null;
   const png=b64u8(c.toDataURL("image/png").split(",")[1]);
   return dcache[key]={cv:c,w:c.width,h:c.height,bytes:png,ext:"png",jpg:b64u8(c.toDataURL("image/jpeg",.93).split(",")[1]),url:c.toDataURL("image/png")};
@@ -1231,35 +1249,35 @@ const colW=(head,rows,tot)=>{const wd=x=>Math.max(0,...String(x??"").split(/\s+/
   const w=min.map((m,i)=>m+(sw?want[i]/sw:1/min.length)*fr),t=w.reduce((a,c)=>a+c,0);return w.map(x=>Math.floor(tot*x/t))};
 /* ----- Word (.docx) ----- */
 function makeDocx(h,p){
-  const B=parseMd(docMd(h,p)),imgs=[],title=docTitle(h);
-  const dg=B.filter(b=>b.t==="img"&&!/#/.test(b.k)).map(b=>diag(b.k,h));const wide=dg.some(d=>d&&d.w/d.h>1.25);
-  const PW=wide?16838:11906,PH=wide?11906:16838,M=1134,TW=PW-2*M;
+  /* même taille de texte et mêmes images que le PDF */
+  const Q=pdfPlan(h,p),imgs=[],title=docTitle(h),k0=Q.k,z=n=>Math.max(16,Math.round(n*k0)),pim=Q.im.slice(),B=Q.B.flatMap(b=>{if(b.t!=="img")return[b];const o=[];while(pim.length&&pim[0].k.split("#")[0]===b.k){const q=pim.shift(),nx=pim[0];o.push({t:"img",...q});if(!/#/.test(q.k)||/#(\d+)\/\1$/.test(q.k))break}return o.length?o:[b]});
+  const wide=B.some(b=>{if(b.t!=="img"||SPECS[b.k.split("#")[0]])return false;const d=diag(b.k,h);return d&&d.w>1900&&d.w/d.h>1.25});
+  const PW=wide?16838:11906,PH=wide?11906:16838,M=680,TW=PW-2*M;
   const run=(t,o={})=>`<w:r><w:rPr>${o.b?"<w:b/>":""}${o.c?`<w:color w:val="${o.c}"/>`:""}${o.sz?`<w:sz w:val="${o.sz}"/>`:""}</w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;
   const runs=(t,o={})=>segs(t).map(s=>run(s.t,{...o,b:o.b||s.b})).join("");
   const para=(inner,st,ppr="")=>`<w:p><w:pPr>${st?`<w:pStyle w:val="${st}"/>`:""}${ppr}</w:pPr>${inner}</w:p>`;
   let o="",afterTitle=false;
   for(const b of B){
     if(b.t==="h1"){o+=para(run(b.x),"Title");afterTitle=true;continue}
-    if(b.t==="p"){o+=para(runs(b.x),afterTitle?"Subtitle":"");afterTitle=false;continue}
+    if(b.t==="p"){o+=para(runs(b.x,b.petit?{sz:z(18)}:{}),afterTitle?"Subtitle":"");afterTitle=false;continue}
     afterTitle=false;
     if(b.t==="h2"||b.t==="h3")o+=para(run(b.x),b.t==="h2"?"Heading1":"Heading2");
-    else if(b.t==="ul")for(const i of b.items)o+=para(`<w:r><w:t>${i.c==null?(i.o?i.o+".":"•"):i.c?"☑":"☐"}</w:t></w:r><w:r><w:tab/></w:r>${runs(i.x)}`,"",`<w:spacing w:after="50"/><w:ind w:left="${400+(i.l||0)*360}" w:hanging="400"/>`);
+    else if(b.t==="ul")for(const i of b.items)o+=para(`<w:r><w:t>${i.c==null?(i.o?i.o+".":"•"):i.c?"☑":"☐"}</w:t></w:r><w:r><w:tab/></w:r>${runs(i.x)}`,"",`<w:keepLines/><w:spacing w:after="20"/><w:ind w:left="${300+(i.l||0)*300}" w:hanging="300"/>`);
     else if(b.t==="table"){const cw=colW(b.head,b.rows,TW);
-      const cell=(t,i,hd)=>`<w:tc><w:tcPr><w:tcW w:w="${cw[i]}" w:type="dxa"/>${hd?'<w:shd w:val="clear" w:color="auto" w:fill="E3EBFF"/>':""}</w:tcPr><w:p><w:pPr><w:spacing w:after="0"/></w:pPr>${runs(t,{b:hd,sz:20})}</w:p></w:tc>`;
-      o+=`<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/><w:tblBorders>${["top","left","bottom","right","insideH","insideV"].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="C9CED8"/>`).join("")}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cw.map(w=>`<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>`
-        +`<w:tr><w:trPr><w:tblHeader/></w:trPr>${b.head.map((t,i)=>cell(t,i,1)).join("")}</w:tr>`+b.rows.map(r=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${b.head.map((_,i)=>cell(r[i]??"",i,0)).join("")}</w:tr>`).join("")+"</w:tbl>"+para("","",'<w:spacing w:after="80"/>')}
+      const cell=(t,i,hd)=>`<w:tc><w:tcPr><w:tcW w:w="${cw[i]}" w:type="dxa"/>${hd?'<w:shd w:val="clear" w:color="auto" w:fill="E3EBFF"/>':""}</w:tcPr><w:p><w:pPr><w:spacing w:after="0"/></w:pPr>${runs(t,{b:hd,sz:z(19)})}</w:p></w:tc>`;
+      o+=`<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/><w:tblBorders>${["top","left","bottom","right","insideH","insideV"].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="C9CED8"/>`).join("")}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="20" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="20" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cw.map(w=>`<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>`
+        +`<w:tr><w:trPr><w:tblHeader/></w:trPr>${b.head.map((t,i)=>cell(t,i,1)).join("")}</w:tr>`+b.rows.map(r=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${b.head.map((_,i)=>cell(r[i]??"",i,0)).join("")}</w:tr>`).join("")+"</w:tbl>"+para("","",'<w:spacing w:after="0" w:line="80" w:lineRule="exact"/>')}
     else if(b.t==="img"){const d=diag(b.k,h);if(!d){o+=para(run(b.k==="dessin"?"(Aucun dessin)":"(Schéma vide)",{c:"5D6270"}));continue}
-      const idx=imgs.push(d);let wE=Math.round(TW*635),hE=Math.round(wE*d.h/d.w);const maxH=Math.round((PH-2*M)*635*.9);if(hE>maxH){wE=Math.round(wE*maxH/hE);hE=maxH}
-      o+=para(`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${wE}" cy="${hE}"/><wp:docPr id="${idx}" name="Schéma ${idx}" descr="${X(imgName(b.k,h))}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${idx}" name="schema${idx}.${d.ext}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg${idx}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${wE}" cy="${hE}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`,"",'<w:spacing w:after="120"/>')}
+      const idx=imgs.push(d);const wE=Math.round((b.w||TW/20)*.97*12700),hE=Math.round(wE*d.h/d.w);
+      o+=para(`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${wE}" cy="${hE}"/><wp:docPr id="${idx}" name="Schéma ${idx}" descr="${X(imgName(b.k,h))}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${idx}" name="schema${idx}.${d.ext}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg${idx}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${wE}" cy="${hE}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`,"",'<w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/>')}
   }
-  o+=para(run("Généré avec Consigne",{c:"8A90A0",sz:18}),"",'<w:spacing w:before="240"/>');
-  const doc=XH+`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="${NS_R}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${o}<w:sectPr><w:pgSz w:w="${PW}" w:h="${PH}"${wide?' w:orient="landscape"':""}/><w:pgMar w:top="${M}" w:right="${M}" w:bottom="${M}" w:left="${M}" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const doc=XH+`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="${NS_R}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${o}<w:sectPr><w:pgSz w:w="${PW}" w:h="${PH}"${wide?' w:orient="landscape"':""}/><w:pgMar w:top="${M}" w:right="${M}" w:bottom="${M}" w:left="${M}" w:header="340" w:footer="340" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   const st=(id,name,ppr,rpr,extra="")=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/>${extra}<w:qFormat/><w:pPr>${ppr}</w:pPr><w:rPr>${rpr}</w:rPr></w:style>`;
-  const styles=XH+`<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="fr-FR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>`
-   +st("Title","Title",'<w:keepNext/><w:spacing w:after="60"/>','<w:b/><w:color w:val="1D1F23"/><w:sz w:val="40"/><w:szCs w:val="40"/>')
-   +st("Subtitle","Subtitle",'<w:spacing w:after="200"/>','<w:color w:val="5D6270"/><w:sz w:val="22"/>')
-   +st("Heading1","heading 1",'<w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="2" w:color="2F5BD3"/></w:pBdr><w:spacing w:before="320" w:after="100"/><w:outlineLvl w:val="0"/>','<w:b/><w:color w:val="2F5BD3"/><w:sz w:val="28"/><w:szCs w:val="28"/>')
-   +st("Heading2","heading 2",'<w:keepNext/><w:spacing w:before="200" w:after="60"/><w:outlineLvl w:val="1"/>','<w:b/><w:color w:val="1D1F23"/><w:sz w:val="24"/><w:szCs w:val="24"/>')+"</w:styles>";
+  const styles=XH+`<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="${z(21)}"/><w:szCs w:val="${z(21)}"/><w:lang w:val="fr-FR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="50" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>`
+   +st("Title","Title",'<w:keepNext/><w:spacing w:after="20"/>','<w:b/><w:color w:val="1D1F23"/><w:sz w:val="32"/><w:szCs w:val="32"/>')
+   +st("Subtitle","Subtitle",'<w:spacing w:after="60"/>','<w:color w:val="5D6270"/><w:sz w:val="19"/>')
+   +st("Heading1","heading 1",'<w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="2" w:color="2F5BD3"/></w:pBdr><w:spacing w:before="120" w:after="40"/><w:outlineLvl w:val="0"/>','<w:b/><w:color w:val="2F5BD3"/><w:sz w:val="24"/><w:szCs w:val="24"/>')
+   +st("Heading2","heading 2",'<w:keepNext/><w:spacing w:before="100" w:after="30"/><w:outlineLvl w:val="1"/>','<w:b/><w:color w:val="1D1F23"/><w:sz w:val="22"/><w:szCs w:val="22"/>')+"</w:styles>";
   const ct=XH+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`;
   const files=[{name:"[Content_Types].xml",data:ct},{name:"_rels/.rels",data:XH+`<Relationships xmlns="${NS_PR}">${rel("rId1","officeDocument","word/document.xml")}</Relationships>`},
     {name:"word/document.xml",data:doc},{name:"word/styles.xml",data:styles},
@@ -1281,31 +1299,42 @@ function makePptx(h,p){
   const xf=(x,y,w,hh)=>`<a:xfrm><a:off x="${Math.round(x)}" y="${Math.round(y)}"/><a:ext cx="${Math.round(w)}" cy="${Math.round(hh)}"/></a:xfrm>`;
   const tbx=(id,x,y,w,hh,paras,anchor)=>`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Texte ${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr>${xf(x,y,w,hh)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="91440" tIns="45720" rIns="91440" bIns="45720" rtlCol="0" anchor="${anchor||"t"}"><a:normAutofit/></a:bodyPr><a:lstStyle/>${paras}</p:txBody></p:sp>`;
   const rct=(id,x,y,w,hh,fill)=>`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Forme ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>${xf(x,y,w,hh)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${fill}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/><a:p><a:endParaRPr lang="fr-FR"/></a:p></p:txBody></p:sp>`;
-  const head=(t,n,N)=>rct(2,E(.6),E(1.32),E(1.2),E(.06),"2F5BD3")+tbx(3,E(.5),E(.35),E(12.3),E(.95),tp(t,{sz:30,b:1}),"ctr")+tbx(4,E(.5),E(7.05),E(9),E(.35),tp("Consigne · "+deck,{sz:10,c:"8A90A0"}),"ctr")+tbx(5,E(11.3),E(7.05),E(1.55),E(.35),tp(n+" / "+N,{sz:10,c:"8A90A0",al:"r"}),"ctr");
-  const lines=s=>Math.max(1,Math.ceil(String(s).length/78));
-  {const cov=(()=>{try{return diag("couverture",h)}catch(e){return null}})();
+  const head=(t,n,N)=>rct(2,E(.6),E(.84),E(1.2),E(.05),"2F5BD3")+tbx(3,E(.5),E(.18),E(12.3),E(.62),tp(t,{sz:26,b:1}),"ctr")+tbx(4,E(.5),E(7.05),E(9),E(.35),tp("Consigne · "+deck,{sz:10,c:"8A90A0"}),"ctr")+tbx(5,E(11.3),E(7.05),E(1.55),E(.35),tp(n+" / "+N,{sz:10,c:"8A90A0",al:"r"}),"ctr");
+    if(p==="presentation"){/* couverture illustrée : seulement pour le modèle Présentation */const cov=(()=>{try{return diag("couverture",h)}catch(e){return null}})();
   slides.push((n,N)=>{const tw=cov?E(5.6):E(11.4),pw=cov?SH*cov.w/cov.h:0;
     return{sp:rct(2,0,0,SW,SH,"1D1F23")+rct(3,0,0,E(.3),SH,"2F5BD3")+tbx(4,E(.9),E(1.8),tw,E(2.8),tp(deck,{sz:cov?34:40,b:1,c:"FFFFFF"}),"b")+tbx(5,E(.9),E(4.8),tw,E(1.2),tp(meta,{sz:cov?16:18,c:"C9D6FF"}),"t")+tbx(6,E(.9),E(6.6),E(6),E(.4),tp("Consigne",{sz:12,c:"8FB0FF"}),"ctr")
      +(cov?`<p:pic><p:nvPicPr><p:cNvPr id="7" name="Illustration" descr="Illustration de couverture"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${xf(SW-pw,0,pw,SH)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`:""),imgs:cov?[cov]:[]}})}
-  for(const s of secs){
-    let acc=[],cnt=0,part=0;
-    const flush=()=>{if(!acc.length)return;const items=acc,sz=items.reduce((a,i)=>a+lines(i.x),0)>9?18:20,t=s.title+(part++?" (suite)":"");acc=[];cnt=0;
-      slides.push((n,N)=>({sp:head(t,n,N)+tbx(10,E(.6),E(1.6),E(12.1),E(5.3),items.map(i=>tp((i.c==null?(i.o?i.o+". ":""):i.c?"☑ ":"☐ ")+i.x,{sz,bul:i.bul===false||i.c!=null||i.o?null:"•",sp:8})).join(""),"t"),imgs:[]}))};
+  /* v77 : les rubriques se suivent sur la même diapositive tant qu'il reste de la place */
+  const Y0=1.02,Y1=6.98,LW=12.1,HL=(t,z,w)=>Math.max(1,Math.ceil(String(t).replace(/\*\*/g,"").length*z*.5/72/(w-.25)));let cur2=null;
+  const neuve=t=>{const S={t,y:Y0,els:[],imgs:[]};cur2=S;slides.push((n,N)=>{let id=10;return{sp:head(S.t,n,N)+S.els.map(f=>f(id++)).join(""),imgs:S.imgs}});return S};
+  const pic=(id,k,x,y,w,hh)=>`<p:pic><p:nvPicPr><p:cNvPr id="${id}" name="Schéma ${id}" descr="${X(imgName(k,h))}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${xf(x,y,w,hh)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
+  const place=(hh,t)=>{if(!cur2||cur2.y+hh>Y1)neuve(t);return cur2};
+  const bloc=(paras,hh,t)=>{const S=place(hh,t),y=S.y,prev=S.txt;if(prev&&prev.fin===y){prev.p+=paras;prev.h+=hh;prev.fin=S.y+=hh;return}const o={p:paras,h:hh,fin:y+hh};S.txt=o;S.y+=hh;S.els.push(id=>tbx(id,E(.6),E(y),E(LW),E(o.h+.08),o.p,"t"))};
+  if(p!=="presentation"&&meta&&secs.length)bloc(tp(meta,{sz:13,c:"5D6270"}),HL(meta,13,LW)*.22+.06,deck);
+  for(const s of secs){let first=true;const suite=()=>s.title+(first?"":" (suite)");
+    const ouvre=hh=>{if(!first)return;/* titre de rubrique : en tête de diapositive, ou en sous-titre à la suite */
+      if(cur2&&cur2.y+.46+hh<=Y1&&(cur2.t!==s.title)){if(cur2.y>Y0||cur2.t===deck){cur2.txt=null;bloc(tp(s.title,{sz:18,b:1,c:"2F5BD3",sp:4}),.42,s.title)}}else if(!cur2||cur2.t!==s.title||cur2.y>Y0)neuve(s.title);first=false};
     for(const b of s.blocks){
-      if(b.t==="p"){const l=lines(b.x);if(cnt+l>9)flush();acc.push({x:b.x,bul:false});cnt+=l}
-      else if(b.t==="ul")for(const i of b.items){const l=lines(i.x);if(cnt+l>9)flush();acc.push(i);cnt+=l}
-      else if(b.t==="table"){flush();
-        for(let r=0;r<Math.max(1,b.rows.length);r+=7){const rows=b.rows.slice(r,r+7),t=s.title+(r?" (suite)":"");
-          slides.push((n,N)=>{const tw=E(12.1),cw=colW(b.head,b.rows,tw),rh=E(.55),ln=(c,x2)=>`<a:${c} w="9525"><a:solidFill><a:srgbClr val="C9CED8"/></a:solidFill></a:${c}>`;
-            const tc=(t2,i,hd)=>`<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p>${tr(t2,{sz:hd?15:14,b:hd})}</a:p></a:txBody><a:tcPr marL="91440" marR="91440" marT="45720" marB="45720" anchor="ctr">${["lnL","lnR","lnT","lnB"].map(c=>ln(c)).join("")}<a:solidFill><a:srgbClr val="${hd?"E3EBFF":"FFFFFF"}"/></a:solidFill></a:tcPr></a:tc>`;
-            const tbl=`<a:tbl><a:tblPr firstRow="1"/><a:tblGrid>${cw.map(w=>`<a:gridCol w="${w}"/>`).join("")}</a:tblGrid><a:tr h="${rh}">${b.head.map((t2,i)=>tc(t2,i,1)).join("")}</a:tr>${rows.map(rw=>`<a:tr h="${rh}">${b.head.map((_,i)=>tc(rw[i]??"",i,0)).join("")}</a:tr>`).join("")}</a:tbl>`;
-            return{sp:head(t,n,N)+`<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="10" name="Tableau"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${E(.6)}" y="${E(1.65)}"/><a:ext cx="${tw}" cy="${rh*(rows.length+1)}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table">${tbl}</a:graphicData></a:graphic></p:graphicFrame>`,imgs:[]}})}}
-      else if(b.t==="img"){flush();const d=diag(b.k,h);if(!d)continue;
-        slides.push((n,N)=>{const bw=E(12.1),bh=E(5.2),sc=Math.min(bw/d.w,bh/d.h),w=d.w*sc,hh=d.h*sc,x=E(.6)+(bw-w)/2,y=E(1.6)+(bh-hh)/2;
-          return{sp:head(s.title===deck?imgName(b.k,h):s.title,n,N)+`<p:pic><p:nvPicPr><p:cNvPr id="10" name="Schéma" descr="${X(imgName(b.k,h))}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${xf(x,y,w,hh)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`,imgs:[d]}})}
+      if(b.t==="p"||b.t==="ul"){const it=b.t==="p"?(b.petit?b.x.split(/(?<=[.!?…])\s+/).reduce((a,x)=>{if(a.length&&a[a.length-1].length+x.length<700)a[a.length-1]+=" "+x;else a.push(x);return a},[]):[b.x]).map(x=>({x,bul:false,petit:b.petit})):b.items;
+        for(const i of it){const z=i.petit?12:16,hh=HL(i.x,z,LW-(i.bul===false?0:.4))*z*1.21/72+.07;ouvre(hh);bloc(tp((i.c==null?(i.o?i.o+". ":""):i.c?"☑ ":"☐ ")+i.x,{sz:z,bul:i.bul===false||i.c!=null||i.o?null:"•",sp:4}),hh,suite())}}
+      else if(b.t==="table"){const cw=colW(b.head,b.rows,E(LW)),RH=(r,hd)=>Math.max(...b.head.map((_,i)=>HL((hd?b.head:r)[i]??"",12.6,cw[i]/914400+.02)))*.205+.1,h0=RH(b.head,1);
+        let r=0;ouvre(h0+RH(b.rows[0]||[]));
+        while(r<b.rows.length){let S=place(h0+RH(b.rows[r]),suite()),y=S.y,rows=[],hs=[];while(r<b.rows.length&&S.y+h0+hs.reduce((a,c)=>a+c,0)+RH(b.rows[r])<=Y1){hs.push(RH(b.rows[r]));rows.push(b.rows[r++])}
+          if(!rows.length){hs.push(RH(b.rows[r]));rows.push(b.rows[r++])}
+          const tot=h0+hs.reduce((a,c)=>a+c,0),ln=c=>`<a:${c} w="9525"><a:solidFill><a:srgbClr val="C9CED8"/></a:solidFill></a:${c}>`;S.y+=tot+.14;S.txt=null;
+          const tc=(t2,i,hd)=>`<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p>${String(t2).trim()?tr(t2,{sz:12,b:hd}):'<a:endParaRPr lang="fr-FR" sz="1200"/>'}</a:p></a:txBody><a:tcPr marL="73152" marR="73152" marT="36576" marB="36576" anchor="ctr">${["lnL","lnR","lnT","lnB"].map(c=>ln(c)).join("")}<a:solidFill><a:srgbClr val="${hd?"E3EBFF":"FFFFFF"}"/></a:solidFill></a:tcPr></a:tc>`;
+          const tbl=`<a:tbl><a:tblPr firstRow="1"/><a:tblGrid>${cw.map(w=>`<a:gridCol w="${w}"/>`).join("")}</a:tblGrid><a:tr h="${E(h0)}">${b.head.map((t2,i)=>tc(t2,i,1)).join("")}</a:tr>${rows.map((rw,q)=>`<a:tr h="${E(hs[q])}">${b.head.map((_,i)=>tc(rw[i]??"",i,0)).join("")}</a:tr>`).join("")}</a:tbl>`;
+          S.els.push(id=>`<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="Tableau ${id}"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${E(.6)}" y="${E(y)}"/><a:ext cx="${E(LW)}" cy="${E(tot)}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table">${tbl}</a:graphicData></a:graphic></p:graphicFrame>`)}}
+      else if(b.t==="img"){const auto=/^(?:infographie|carte)$/.test(b.k),ya=auto?.15:Y0,wp=12.3*72,hp=((auto?7:Y1)-ya)*72;
+        /* assez de place sous le texte de la diapositive en cours : l'image s'y met */
+        if(cur2&&!cur2.imgs.length&&Y1-cur2.y>2.5){const S=cur2,y=S.y+.08,g=fitImg(b.k,h,LW*72,(Y1-y)*72);if(g&&g.eff>=9.5){DSP[b.k]=g.sp;const d=diag(b.k,h);S.imgs.push(d);S.els.push(id=>pic(id,b.k,(SW-g.w*12700)/2,E(y),g.w*12700,g.h*12700));S.y=y+g.h/72+.1;S.txt=null;first=false;continue}}
+        const f=fitImg(b.k,h,wp,hp);if(!f)continue;
+        const met=(k,w,hh)=>{const d=diag(k,h);slides.push((n,N)=>({sp:(auto?"":head(s.title===deck?imgName(k,h):s.title,n,N))+pic(10,k,(SW-w*12700)/2,E(ya)+(hp-hh)*6350,w*12700,hh*12700),imgs:[d]}));if(!auto)cur2=null;/* après l'infographie, le texte continue sur la diapositive déjà commencée */};
+        /* rubrique qui ne contient que l'image : pas de diapositive vide */
+        if(f.eff>=8.5){DSP[b.k]=f.sp;met(b.k,f.w,f.h)}else for(const t of tranches(b.k,h,wp,hp,hp)){met(t.k,t.w,t.h)}first=false}
     }
-    flush();
   }
+  if(!slides.length)neuve(deck);
   const N=slides.length,SP='xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="'+NS_R+'" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
   const files=[],ctSl=[];
   slides.forEach((fn,i)=>{const s=fn(i+1,N);
@@ -1333,9 +1362,13 @@ function toWin(s){const o=[],put=ch=>{const c=ch.codePointAt(0);if(c>=32&&c<127|
   for(const ch of String(s).normalize("NFC").replace(/[\s\u00a0]/g," ")){if(put(ch))continue;const r=WSUB[ch];if(r){for(const x of r)put(x);continue}
     const b=ch.normalize("NFKD").replace(/[\u0300-\u036f]/g,"");if(b!==ch)for(const x of b)put(x)}
   return o}
-function makePdf(h,p){
-  const B=parseMd(docMd(h,p)),title=docTitle(h),dg=B.filter(b=>b.t==="img"&&!/#/.test(b.k)).map(b=>diag(b.k,h));
-  const wide=dg.some(d=>d&&d.w/d.h>1.25),PWd=wide?842:595,PHt=wide?595:842,M=46,CW=PWd-2*M,pages=[],used=[];let ops,y;
+/* v77 : le nombre de pages le plus bas, puis le texte le plus grand qui tient dans ce nombre de pages (jamais sous 9 points, 8 pour les propos relevés) */
+const NIV=[1,.95,.9,.86];
+function pdfPlan(h,p){const B=parseMd(docMd(h,p));let best=null;for(const k of NIV){const r=pdfPage(h,B,k,true);if(!best||r.n<best.n)best={n:r.n,k,B,im:r.im};if(r.n===1)break}return best}
+function makePdf(h,p){const q=pdfPlan(h,p);return pdfPage(h,q.B,q.k,false)}
+function pdfPage(h,B,K0,essai){
+  const title=docTitle(h),large=B.some(b=>{if(b.t!=="img"||SPECS[b.k])return false;const d=diag(b.k,h);return d&&d.w>1900&&d.w/d.h>1.25});
+  const PWd=large?842:595,PHt=large?595:842,M=34,CW=PWd-2*M,pages=[],used=[],im=[],BZ=10.5*K0,BL=BZ*1.24;let ops,y;
   const newPage=()=>{ops=[];pages.push(ops);y=PHt-M};newPage();
   const col=hx=>{const n=parseInt(hx,16);return[n>>16&255,n>>8&255,n&255].map(v=>(v/255).toFixed(3)).join(" ")};
   const hexs=s=>"<"+toWin(s).map(c=>c.toString(16).padStart(2,"0")).join("")+">";
@@ -1355,26 +1388,34 @@ function makePdf(h,p){
       const ww=tw(k.w,z,k.b),add=(cur.length&&!k.g?sp*z:0)+ww;if(!cur.length||cw+add<=mw){cur.push(k);cw+=add}else{lines.push(cur);cur=[k];cw=ww}}
     if(cur.length)lines.push(cur);return lines.length?lines:[[]]};
   const DL=(x,yy,line,z,bb,c)=>{let xx=x;line.forEach((k,i)=>{if(i&&!k.g)xx+=sp*z;T(xx,yy,k.w,z,k.b||bb,c);xx+=tw(k.w,z,k.b||bb)})};
-  const ensure=hh=>{if(y-hh<M+14)newPage()};
+  const ensure=hh=>{if(y-hh<M+12)newPage()};
+  const texte=(x,z,lh,ind)=>{const L=wrapS(x,z,0,CW-ind);if(L.length<=10)ensure(L.length*lh+2);/* une phrase n'est pas partagée entre deux pages */return L};
+  const pose=(k,w,hh)=>{if(!essai){const d=diag(k,h);let ix=used.indexOf(d);if(ix<0)ix=used.push(d)-1;ops.push(`q ${f2(w)} 0 0 ${f2(hh)} ${f2(M+(CW-w)/2)} ${f2(y-hh)} cm /Im${ix+1} Do Q`)}im.push({k,w,h:hh});y-=hh+8};
   let afterTitle=false;
-  for(const b of B){
-    if(b.t==="h1"){const L=wrap(b.x,21,1,CW);ensure(L.length*26+10);for(const l of L){y-=24;T(M,y,l,21,1);y-=3}afterTitle=true;continue}
-    if(b.t==="p"&&afterTitle){afterTitle=false;for(const l of wrapS(b.x,10,0,CW)){y-=13;DL(M,y,l,10,0,"5D6270")}y-=8;Ln(M,y,M+CW,y,"2F5BD3");y-=6;continue}
+  for(let bi=0;bi<B.length;bi++){const b=B[bi];
+    if(b.t==="h1"){const L=wrap(b.x,17,1,CW);for(const l of L){y-=18;T(M,y,l,17,1);y-=2}afterTitle=true;continue}
+    if(b.t==="p"&&afterTitle){afterTitle=false;for(const l of wrapS(b.x,9.5,0,CW)){y-=12;DL(M,y,l,9.5,0,"5D6270")}y-=5;Ln(M,y,M+CW,y,"2F5BD3");y-=3;continue}
     afterTitle=false;
-    if(b.t==="h2"||b.t==="h3"){ensure(46);y-=12;R(M,y-15,3.5,18,"2F5BD3");T(M+10,y-11,b.x,b.t==="h2"?13.5:12,1);y-=24}
-    else if(b.t==="p"){const PL=wrapS(b.x,10.5,0,CW);if(PL.length<=10)ensure(PL.length*14.5+2);for(const l of PL){ensure(16);y-=14.5;DL(M,y,l,10.5,0)}y-=4}
-    else if(b.t==="ul"){for(const i of b.items){const ind=(i.l||0)*14,L=wrapS(i.x,10.5,0,CW-22-ind);ensure(L.length<=10?L.length*14.5+2:16);/* une phrase n'est pas partagée entre deux pages */
-      L.forEach((l,k)=>{if(k)ensure(16);y-=14.5;if(!k)T(M+4+ind,y,i.c==null?(i.o?i.o+".":"•"):i.c?"[x]":"[ ]",10.5,0,"2F5BD3");DL(M+22+ind,y,l,10.5,0)});y-=3}y-=3}
-    else if(b.t==="table"){const cw=colW(b.head,b.rows,CW),Z=9.5,LH=12.5;
-      const row=(cells,hd)=>{const cl=cells.map((t,i)=>wrapS(t,Z,hd,cw[i]-10)),n=Math.max(...cl.map(a=>a.length)),rh=n*LH+8;
-        if(y-rh<M+14){newPage();if(!hd)row(b.head,1)}
-        R(M,y-rh,CW,rh,hd?"E3EBFF":"FFFFFF");if(hd)R(M,y-rh,CW,rh,"E3EBFF");
-        let xx=M;cl.forEach((a,i)=>{a.forEach((l,k)=>DL(xx+5,y-4-LH*(k+1)+3.2,l,Z,hd));Ln(xx,y,xx,y-rh,"C9CED8");xx+=cw[i]});Ln(M+CW,y,M+CW,y-rh,"C9CED8");Ln(M,y,M+CW,y,"C9CED8");Ln(M,y-rh,M+CW,y-rh,"C9CED8");y-=rh};
-      ensure(60);row(b.head,1);for(const r of b.rows)row(b.head.map((_,i)=>String(r[i]??"")),0);y-=10}
-    else if(b.t==="img"){const d=diag(b.k,h);if(!d){ensure(20);y-=14;T(M,y,b.k==="dessin"?"(Aucun dessin)":"(Schéma vide)",10,0,"5D6270");continue}
-      const sc=Math.min(CW/d.w,(PHt-2*M-24)/d.h),w=d.w*sc,hh=d.h*sc;ensure(hh+8);let ix=used.indexOf(d);if(ix<0)ix=used.push(d)-1;y-=hh;ops.push(`q ${f2(w)} 0 0 ${f2(hh)} ${f2(M+(CW-w)/2)} ${f2(y)} cm /Im${ix+1} Do Q`);y-=10}
+    if(b.t==="h2"||b.t==="h3"){ensure(20+BL*3);y-=7;R(M,y-13,3.5,14,"2F5BD3");T(M+9,y-10.5,b.x,b.t==="h2"?12.5:11.5,1);y-=18}
+    else if(b.t==="p"){const z=b.petit?Math.max(8,BZ*.86):BZ,lh=z*1.22;for(const l of texte(b.x,z,lh,0)){ensure(lh);y-=lh;DL(M,y,l,z,0)}y-=3}
+    else if(b.t==="ul"){for(const i of b.items){const ind=(i.l||0)*12;
+      texte(i.x,BZ,BL,16+ind).forEach((l,k)=>{if(k)ensure(BL);y-=BL;if(!k)T(M+3+ind,y,i.c==null?(i.o?i.o+".":"•"):i.c?"[x]":"[ ]",BZ,0,"2F5BD3");DL(M+(i.c==null?16:20)+ind,y,l,BZ,0)});y-=1.5}y-=2}
+    else if(b.t==="table"){const cw=colW(b.head,b.rows,CW),Z=Math.max(8.5,9.5*K0),LH=Z*1.2;
+      const row=(cells,hd)=>{const cl=cells.map((t,i)=>wrapS(t,Z,hd,cw[i]-8)),n=Math.max(...cl.map(a=>a.length)),rh=n*LH+5;
+        if(y-rh<M+12){newPage();if(!hd)row(b.head,1)}
+        if(hd)R(M,y-rh,CW,rh,"E3EBFF");
+        let xx=M;cl.forEach((a,i)=>{a.forEach((l,k)=>DL(xx+4,y-LH*(k+1)+.6,l,Z,hd));Ln(xx,y,xx,y-rh,"C9CED8");xx+=cw[i]});Ln(M+CW,y,M+CW,y-rh,"C9CED8");Ln(M,y,M+CW,y,"C9CED8");Ln(M,y-rh,M+CW,y-rh,"C9CED8");y-=rh};
+      ensure(44);row(b.head,1);for(const r of b.rows)row(b.head.map((_,i)=>String(r[i]??"")),0);y-=5}
+    else if(b.t==="img"){const full=PHt-2*M-14,rem=y-M-14,vide=y>=PHt-M-1;let f=fitImg(b.k,h,CW,full);
+      if(!f){ensure(20);y-=14;T(M,y,b.k==="dessin"?"(Aucun dessin)":"(Schéma vide)",10,0,"5D6270");continue}
+      /* dans la place restante si le texte y reste lisible, sinon page suivante, sinon en tranches */
+      const g=rem>90?fitImg(b.k,h,CW,rem):null;
+      if(g&&g.eff>=8){DSP[b.k]=g.sp;pose(b.k,g.w,g.h)}
+      else if(f.eff>=7.8){if(!vide)newPage();DSP[b.k]=f.sp;pose(b.k,f.w,f.h)}
+      else for(const t of tranches(b.k,h,CW,rem>260?rem:full,full)){if(y-t.h<M+10)newPage();pose(t.k,t.w,t.h)}}
   }
-  pages.forEach((o,i)=>{ops=o;const ft="Consigne · "+tc(title,70),pn=(i+1)+" / "+pages.length;T(M,22,ft,8,0,"8A90A0");T(PWd-M-tw(pn,8,0),22,pn,8,0,"8A90A0")});
+  if(essai)return{n:pages.length,im};
+  pages.forEach((o,i)=>{ops=o;const ft="Consigne · "+tc(title,70),pn=(i+1)+" / "+pages.length;T(M,18,ft,8,0,"8A90A0");T(PWd-M-tw(pn,8,0),18,pn,8,0,"8A90A0")});
   const chunks=[],offs=[];let pos=0;const put=x=>{const u=typeof x==="string"?u8(x):x;chunks.push(u);pos+=u.length};
   const obj=(n,body,stream)=>{offs[n]=pos;put(`${n} 0 obj\n${body}`);if(stream){put("\nstream\n");put(stream);put("\nendstream")}put("\nendobj\n")};
   put(new Uint8Array([37,80,68,70,45,49,46,52,10,37,226,227,207,211,10]));
@@ -3552,7 +3593,7 @@ genMd=function(h,p){
 function drawInfo(h){
   const D=infoData(h),ai=D.ai||null,X=ai||D.x||null;
   if(!D.acts.length&&!D.dec.length&&!D.risk.length&&!D.qs.length&&!D.resume&&!(X&&X.deroule.length))return null;
-  const W=1080,P=44,IW=W-2*P,t=mkC(10,10)[1],B=[];
+  const W=DRW||1080,P=44,FW=W-2*P;let IW=FW;const t=mkC(10,10)[1],B=[];
   const d0=new Date(h.t),dd=String(d0.getDate()).padStart(2,"0")+"/"+String(d0.getMonth()+1).padStart(2,"0")+"/"+d0.getFullYear();
   let title=(ai&&ai.titre)||docTitle(h);if(/^(?:Note vocale|Compte rendu de réunion)$/.test(title))title=(h.mode==="reunion"?"Réunion":"Note")+" du "+d0.getDate()+" "+MOIS[d0.getMonth()];
   const meta=[dd,h.dur?h.dur+" min":"",h.who?h.who:""].filter(Boolean).join(" · ");
@@ -3569,6 +3610,8 @@ function drawInfo(h){
     B.push({h:140,d:(x,y)=>{X.chiffres.forEach((k,i)=>{const kx=P+i*(w+g);x.fillStyle="#fff";rrect(x,kx,y,w,140,20);x.fill();x.fillStyle="#12232e";rrect(x,kx,y+130,w,10,5);x.fill();x.textAlign="center";
       let fs=56;x.font="700 "+fs+"px "+FONT;while(x.measureText(k.v).width>w-24&&fs>24){fs-=4;x.font="700 "+fs+"px "+FONT}x.fillStyle="#12232e";x.fillText(k.v,kx+w/2,y+14);
       x.fillStyle="#4d5a63";const F2=fitL(x,k.l,w-20,54,22);F2.L.forEach((s,j)=>x.fillText(s,kx+w/2,y+76+j*F2.lh));x.textAlign="left"})}})}
+  /* le haut occupe toute la largeur, les rubriques suivantes se rangent en colonnes */
+  const nTop=B.length,GC=28,CWc=(FW-(DRC-1)*GC)/DRC;IW=CWc;
   /* anneau de répartition + thèmes */
   if(KP.length>=2||(X&&X.themes.length)){
     const th=X?X.themes:[],ch=250;
@@ -3610,8 +3653,8 @@ function drawInfo(h){
         if(it.m){x.fillStyle=col;x.font="600 24px "+FONT;x.fillText(it.m,P+34,yy+16+it.L.length*40+2)}
         if(it.lv){x.fillStyle=lv[it.lv]||col;rrect(x,P+IW-130,yy+14,110,34,17);x.fill();x.fillStyle="#fff";x.font="700 20px "+FONT;x.textAlign="center";x.fillText(it.lv,P+IW-75,yy+21);x.textAlign="left"}
         yy+=it.h+14})}})});
-  const H=P+B.reduce((a,b)=>a+b.h+24,0)+60,[c,x]=mkC(W,H);x.fillStyle="#eef3f4";x.fillRect(0,0,W,H);x.textBaseline="top";x.textAlign="left";
-  let y=P;B.forEach(b=>{b.d(x,y);x.textAlign="left";x.textBaseline="top";y+=b.h+24});
+  const hT=B.slice(0,nTop).reduce((a,b)=>a+b.h+24,0),{pos,h:hC}=colPose(B.slice(nTop).map(b=>b.h+24),DRC),H=P+hT+hC+60,[c,x]=mkC(W,H);x.fillStyle="#eef3f4";x.fillRect(0,0,W,H);x.textBaseline="top";x.textAlign="left";
+  let y=P;IW=FW;B.forEach((b,i)=>{x.textAlign="left";x.textBaseline="top";if(i<nTop){b.d(x,y);y+=b.h+24;return}IW=CWc;const q=pos[i-nTop];x.save();x.translate(q.c*(CWc+GC),0);b.d(x,y+q.y);x.restore()});
   x.fillStyle="#5d6b74";x.font="500 20px "+FONT;x.textAlign="center";x.fillText("Fait avec Consigne d'après la transcription du "+dd+". À vérifier avant diffusion.",W/2,H-P-10);
   return c}
 window.__dbg&&(window.__dbg.v60={infoClean,aiInfoRun,drawInfo});
@@ -3850,31 +3893,33 @@ for(const id of["sh-wa","sh-mail"]){const a=$(id);if(a&&!a.dataset.k64){a.datase
 /* ---- exports : image haute découpée en tranches pleine largeur (Word, PDF : 1 page par tranche ; PowerPoint : 1 diapo) ---- */
 let EXP64=0;
 /* v74 : on coupe dans un espace vide (ligne de couleur unie), jamais au milieu d'un texte */
-function cuts64(d,lim){const max=Math.floor(d.w*lim),o=[0],vide=(()=>{let px=null;try{px=d.cv.getContext("2d").getImageData(0,0,d.w,d.h).data}catch(e){}
+function cuts64(d,lim,lim1){let max=Math.floor(d.w*(lim1||lim));const o=[0],vide=(()=>{let px=null;try{px=d.cv.getContext("2d").getImageData(0,0,d.w,d.h).data}catch(e){}
     return y=>{if(!px)return false;const r=y*d.w*4;for(let x=8;x<d.w*4;x+=8)for(let k=0;k<3;k++)if(Math.abs(px[r+x+k]-px[r+k])>6)return false;return true}})();
   let y=0;while(d.h-y>max){const min=y+Math.floor(max*.4),G=[];/* espaces vides [bas, hauteur] ; le plus grand sépare deux rubriques : un titre reste avec sa liste */
     for(let c=y+max;c>min;c--)if(vide(c)){let t=c;while(t>min&&vide(t-1))t--;G.push([c,c-t+1]);c=t}
-    const big=Math.max(0,...G.map(g=>g[1])),g=G.find(g=>g[1]>=big*.95),c=g?Math.round(g[0]-g[1]/2):y+max;o.push(c);y=c}
+    const big=Math.max(0,...G.map(g=>g[1])),g=G.find(g=>g[1]>=big*.95),c=g?Math.round(g[0]-g[1]/2):y+max;o.push(c);y=c;max=Math.floor(d.w*lim)}
   o.push(d.h);return o}
 const _diag64=diag;
 diag=function(kind,h){const m=/^(.+)#(\d+)\/(\d+)$/.exec(kind);
   if(!m)return _diag64.apply(this,arguments);
   const d=_diag64(m[1],h);if(!d||!d.cv)return d;
-  const i=+m[2]-1,n=+m[3],K=d.cuts64&&d.cuts64[n];if(!K)return d;const key="s64|"+m[1]+"|"+h.t+"|"+d.w+"x"+d.h+"|"+i+"/"+n+"|"+d.bytes.length;
+  const i=+m[2]-1,n=+m[3],K=d.cuts64&&d.cuts64[n];if(!K)return d;const key="s64|"+m[1]+"|"+h.t+"|"+d.w+"x"+d.h+"|"+K[i]+"-"+K[i+1]+"|"+d.bytes.length,y=K[i],hh=K[i+1]-y;
   if(dcache[key])return dcache[key];
-  const y=K[i],hh=K[i+1]-y,c=document.createElement("canvas");c.width=d.w;c.height=hh;
+  const c=document.createElement("canvas");c.width=d.w;c.height=hh;
   const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,hh);x.drawImage(d.cv,0,y,d.w,hh,0,0,d.w,hh);
   return dcache[key]={w:c.width,h:hh,bytes:b64u8(c.toDataURL("image/png").split(",")[1]),ext:"png",jpg:b64u8(c.toDataURL("image/jpeg",.93).split(",")[1]),url:null}};
 const _pm64=parseMd;
 parseMd=function(md){const B=_pm64.apply(this,arguments);if(!EXP64||!curH)return B;
-  const lim=EXP64===2?.5:1.3,out=[];
-  for(const b of B){if(b.t!=="img"||/#/.test(b.k)){out.push(b);continue}
-    let d=null;try{d=diag(b.k,curH)}catch(e){}
-    if(!d||!d.cv||d.h/d.w<=lim){out.push(b);continue}
-    const K=cuts64(d,lim),n=K.length-1;(d.cuts64=d.cuts64||{})[n]=K;for(let i=1;i<=n;i++)out.push({...b,k:b.k+"#"+i+"/"+n,part:i,of:n})}
+  /* v77 : même contenu, moins de place : fiche d'informations sur une ligne, propos relevés à la suite, titre non répété au-dessus d'une image qui le porte déjà */
+  const out=[];
+  for(let i=0;i<B.length;i++){const b=B[i],n=B[i+1];
+    if(b.t==="h2"&&b.x==="Informations"&&n&&n.t==="table"&&n.head[0]==="Rubrique"){const x=n.rows.map(r=>"**"+r[0]+" :** "+r[1]).join(" · "),k=out.findIndex(q=>q.t==="h1");if(k>=0&&out[k+1]&&out[k+1].t==="p")out[k+1]={t:"p",x};else out.push({t:"p",x});i++;continue}
+    if(b.t==="h2"&&/^Propos relevés/.test(b.x)&&n&&n.t==="ul"){out.push(b,{t:"p",x:n.items.map(q=>q.x).join(" "),petit:1});i++;continue}
+    out.push(b)}
+  const im=out.findIndex(b=>b.t==="img");if(im>0&&im<=2&&out.length===im+1&&/^(?:infographie|carte)$/.test(out[im].k)&&diag(out[im].k,curH))return out.slice(im);
   return out};
 const _mk64={pdf:makePdf,docx:makeDocx,pptx:makePptx};
-const w64=(f,fl)=>function(){EXP64=fl;try{return f.apply(this,arguments)}finally{EXP64=0}};
+const w64=(f,fl)=>function(){EXP64=fl;for(const k in MEMO)delete MEMO[k];DSP={};try{return f.apply(this,arguments)}finally{EXP64=0;DSP={};for(const k in MEMO)delete MEMO[k]}};
 makePdf=w64(_mk64.pdf,1);makeDocx=w64(_mk64.docx,1);makePptx=w64(_mk64.pptx,2);
 /* ---- v66 : ne rien inventer : niveaux de risque non dits retirés, responsables et dates absents de la transcription effacés ---- */
 const _ic66=infoClean;
