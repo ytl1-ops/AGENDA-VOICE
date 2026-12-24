@@ -1,17 +1,17 @@
 /* Passerelle Consigne : garde vos clés IA côté serveur (Cloudflare Workers).
    Secrets (jamais dans le code) : GEMINI_KEY, GROQ_KEY, ANTHROPIC_KEY, OPENAI_KEY (au moins une).
    Variable ACCESS_CODES : JSON {"code-secret":{"name":"Awa","daily":40}} ; optionnel : KV nommé QUOTA, ALLOWED_ORIGINS, PROVIDER_ORDER. */
-const M={gemini:{deep:"gemini-2.5-flash",quick:"gemini-2.5-flash-lite"},groq:{deep:"openai/gpt-oss-120b",quick:"openai/gpt-oss-20b"},
-  anthropic:{deep:"claude-sonnet-5-5",quick:"claude-haiku-5-5"},openai:{deep:"gpt-4.1",quick:"gpt-4o-mini"}};
+const M={gemini:{deep:"gemini-3.8-flash",quick:"gemini-3.5-flash-lite"},groq:{deep:"openai/gpt-oss-120b",quick:"openai/gpt-oss-20b"},
+  anthropic:{deep:"claude-sonnet-5-5",quick:"claude-haiku-5-5"},openai:{deep:"gpt-6-luna",quick:"gpt-6-luna"}};
 const KEYS={gemini:"GEMINI_KEY",groq:"GROQ_KEY",anthropic:"ANTHROPIC_KEY",openai:"OPENAI_KEY"};
 const SYS="Tu réponds uniquement par un objet JSON valide.";
 async function call(p,key,model,prompt){
-  if(p==="gemini"){const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:.2,maxOutputTokens:16384,responseMimeType:"application/json"}})});
+  if(p==="gemini"){const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:32768,responseMimeType:"application/json"}})});
     if(!r.ok)throw new Error("gemini "+r.status);const j=await r.json();return(j.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join("")}
-  if(p==="anthropic"){const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01"},body:JSON.stringify({model,max_tokens:8192,temperature:.2,system:SYS,messages:[{role:"user",content:prompt},{role:"assistant",content:"{"}]})});
-    if(!r.ok)throw new Error("anthropic "+r.status);const j=await r.json();return"{"+(j.content?.[0]?.text||"")}
+  if(p==="anthropic"){const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01"},body:JSON.stringify({model,max_tokens:16000,system:SYS,messages:[{role:"user",content:prompt}]})});
+    if(!r.ok)throw new Error("anthropic "+r.status);const j=await r.json();return(j.content||[]).filter(x=>x.type==="text").map(x=>x.text||"").join("")}
   const url=p==="groq"?"https://api.groq.com/openai/v1/chat/completions":"https://api.openai.com/v1/chat/completions";
-  const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+key},body:JSON.stringify({model,temperature:.2,response_format:{type:"json_object"},messages:[{role:"system",content:SYS},{role:"user",content:prompt}]})});
+  const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+key},body:JSON.stringify({model,...(p==="groq"?{temperature:.2}:{}),response_format:{type:"json_object"},messages:[{role:"system",content:SYS},{role:"user",content:prompt}]})});
   if(!r.ok)throw new Error(p+" "+r.status);const j=await r.json();return j.choices?.[0]?.message?.content||""}
 export default{async fetch(req,env){
   const allow=(env.ALLOWED_ORIGINS||"https://ytl1-ops.github.io").split(","),o=req.headers.get("origin")||"";
