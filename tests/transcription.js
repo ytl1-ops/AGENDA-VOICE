@@ -6,6 +6,8 @@ const gen=t=>({json:{candidates:[{finishReason:"STOP",content:{parts:[{text:t}]}
 (async()=>{const s=await serve(),b=await lancer(),B=bilan("transcription");
   const cas=async(prov,ia,taille=5000,extra={})=>{const x=await page(b,s,{ia,store:{"consigne-llm":JSON.stringify({prov,key:"cle-de-test-123",model:extra.model||""}),"consigne-gloss":"si trois = CI3",...extra.store}});
     const r=await x.ev(`(async([n,mime])=>{const f=new File([new Uint8Array(n)],"reunion."+(mime.includes("mp4")?"m4a":"webm"),{type:mime});await idb("set","aud:zz",f);try{return await audTxt("zz")}catch(e){return{err:e.msg||String(e),perm:e.perm,stop:e.stop,net:e.net}}})(window.__a)`,[taille,extra.mime||"audio/webm;codecs=opus"]);
+    /* un fichier déposé est effacé juste après la réponse : on attend cet appel, 5 s au plus */
+    for(let i=0;i<50&&x.appels.some(a=>/upload/.test(a.u))&&!x.appels.some(a=>a.m==="DELETE");i++)await x.p.waitForTimeout(100);
     await x.c.close();return{r,ap:x.appels,er:x.erreurs}};
   let k;
   k=await cas("gemini",u=>/interactions$/.test(u)?inter(PH):null);

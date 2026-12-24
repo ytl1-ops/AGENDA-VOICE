@@ -580,7 +580,7 @@ if(skip){s.remove();return}var rm=window.matchMedia&&matchMedia("(prefers-reduce
   <p class="mute" style="margin:6px 2px"><b>Sonnerie :</b> les alarmes vocales s'inscrivent dans Google Agenda, qui sonne et notifie même téléphone verrouillé (rappel à l'heure et 10 min avant). Touchez « Inscrire dans Agenda » pour une alarme déjà créée. Le son de l'appli ne sert que de secours quand Consigne est ouverte.</p><button class="btn g" id="al-test" type="button">Tester le son et la vibration</button>
   <div class="acts stick"><button class="btn g" id="al-close">Fermer</button></div>
 </section>
-<section class="sheet" id="mdiag" hidden role="dialog" aria-modal="true" aria-labelledby="mdt" style="z-index:34"><h2 id="mdt">Test du micro</h2><p class="mute" style="margin:0">Ce test vérifie le navigateur, l'accès au micro et la dictée, puis dit quoi faire.</p><pre id="md-out" style="white-space:pre-wrap;font:inherit;font-size:14px;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:6px;min-height:90px">Touchez « Lancer le test ».</pre><div style="display:grid;gap:8px"><button class="btn p" id="md-run" type="button">Lancer le test</button><button class="btn g" id="md-chrome" type="button" hidden>Ouvrir dans Chrome</button><button class="btn g" id="md-close" type="button">Fermer</button></div></section><section class="sheet" id="src" hidden role="dialog" aria-modal="true" aria-labelledby="srt" style="z-index:34"><h2 id="srt">Ajouter une source</h2><p class="mute" style="margin:0">Le texte lu est ajouté à la transcription : il nourrit le résumé, les actions et tous les rendus. Les sources sont citées dans le document.</p><div id="sg-lien"><label for="src-url" style="display:block;margin-top:10px">Lien web ou YouTube</label><div style="display:flex;gap:6px"><input class="f" id="src-url" type="url" inputmode="url" placeholder="https://…" style="flex:1"><button type="button" class="btn p" id="src-link">Lire</button></div><label class="mute" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="src-jina"> Sans clé IA : lire la page avec le service r.jina.ai (l'adresse du lien lui est envoyée)</label></div><div id="sg-fic"><label style="display:block;margin-top:10px">Fichier</label><button type="button" class="btn g" id="src-pick" style="width:100%">Choisir un fichier</button><button type="button" class="btn g" id="src-photo" style="width:100%">Prendre une photo</button><p class="mute" style="margin:2px 0">PDF, Word (.docx), PowerPoint (.pptx), texte, image, audio, vidéo (jusqu'à 14 Mo pour la lecture par IA).</p><input type="file" id="src-file" multiple hidden accept=".pdf,.docx,.pptx,.xlsx,.xlsm,.odt,.ods,.odp,.rtf,.txt,.md,.csv,.json,.html,.htm,.xml,.log,.srt,.vtt,image/*,audio/*,video/*"><input type="file" id="src-cam" hidden accept="image/*" capture="environment"></div><div id="sg-txt"><label for="src-txt" style="display:block;margin-top:10px">Ou coller du texte</label><textarea class="f" id="src-txt" style="min-height:80px" placeholder="Texte d'une page, transcription YouTube, extrait de document…"></textarea><button type="button" class="btn g" id="src-paste" style="margin-top:6px">Ajouter ce texte</button></div><div id="sg-drv"><label for="src-drv" style="display:block;margin-top:10px">Ranger les fichiers joints sur Google Drive</label><select id="src-drv" style="width:100%"><option value="ask">Me demander à chaque fois</option><option value="always">Toujours (si Drive est connecté)</option><option value="never">Jamais</option></select></div><div id="sg-com"><div id="src-dq" hidden style="padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:8px"></div><p id="src-st" class="mute" role="status" style="margin:8px 0"></p><div id="src-list"></div></div><div class="acts stick"><button class="btn p" id="src-close">Terminé</button></div></section><section class="sheet" id="reg" hidden role="dialog" aria-modal="true" aria-labelledby="rgt" style="z-index:33"><h2 id="rgt">Registre sûreté</h2><p class="mute" style="margin:0">Les incidents repérés dans vos notes (15 dernières). Catégorie et niveau sont des estimations à corriger.</p><div id="reg-b"></div><div class="acts stick"><button class="btn p" id="reg-csv">Exporter CSV</button><button class="btn g" id="reg-print">Imprimer</button><button class="btn g" id="reg-close">Fermer</button></div></section><section class="sheet" id="suivi" hidden role="dialog" aria-modal="true" aria-labelledby="svt" style="z-index:33"><h2 id="svt">Suivi des actions</h2><p class="mute" style="margin:0">Seulement les actions que vous avez désignées : touchées « Suivre » dans une note, inscrites dans l'agenda, ou dictées en commençant par « Action : ». Les 15 dernières notes sont suivies.</p><div id="suivi-l"></div><div class="acts stick"><button class="btn g" id="suivi-close">Fermer</button></div></section><div class="alarm" id="alarm" hidden role="alertdialog" aria-labelledby="alt">
+<section class="sheet" id="mdiag" hidden role="dialog" aria-modal="true" aria-labelledby="mdt" style="z-index:34"><h2 id="mdt">Test du micro</h2><p class="mute" style="margin:0">Ce test vérifie le navigateur, l'accès au micro et la dictée, puis dit quoi faire.</p><pre id="md-out" style="white-space:pre-wrap;font:inherit;font-size:14px;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:6px;min-height:90px">Touchez « Lancer le test ».</pre><div style="display:grid;gap:8px"><button class="btn p" id="md-run" type="button">Lancer le test</button><button class="btn g" id="md-chrome" type="button" hidden>Ouvrir dans Chrome</button><button class="btn g" id="md-close" type="button">Fermer</button></div></section><section class="sheet" id="src" hidden role="dialog" aria-modal="true" aria-labelledby="srt" style="z-index:34"><h2 id="srt">Ajouter une source</h2><p class="mute" style="margin:0">Le texte lu est ajouté à la transcription : il nourrit le résumé, les actions et tous les rendus. Les sources sont citées dans le document.</p><div id="sg-lien"><label for="src-url" style="display:block;margin-top:10px">Lien web ou YouTube</label><div style="display:flex;gap:6px"><input class="f" id="src-url" type="url" inputmode="url" placeholder="https://…" style="flex:1"><button type="button" class="btn p" id="src-link">Lire</button></div><label class="mute" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="src-jina"> Sans clé IA : lire la page avec le service r.jina.ai (l'adresse du lien lui est envoyée)</label><div id="yt83" hidden></div></div><div id="sg-fic"><label style="display:block;margin-top:10px">Fichier</label><button type="button" class="btn g" id="src-pick" style="width:100%">Choisir un fichier</button><button type="button" class="btn g" id="src-photo" style="width:100%">Prendre une photo</button><p class="mute" style="margin:2px 0">PDF, Word (.docx), PowerPoint (.pptx), texte, image, audio, vidéo (jusqu'à 14 Mo pour la lecture par IA).</p><input type="file" id="src-file" multiple hidden accept=".pdf,.docx,.pptx,.xlsx,.xlsm,.odt,.ods,.odp,.rtf,.txt,.md,.csv,.json,.html,.htm,.xml,.log,.srt,.vtt,image/*,audio/*,video/*"><input type="file" id="src-cam" hidden accept="image/*" capture="environment"></div><div id="sg-txt"><label for="src-txt" style="display:block;margin-top:10px">Ou coller du texte</label><textarea class="f" id="src-txt" style="min-height:80px" placeholder="Texte d'une page, transcription YouTube, extrait de document…"></textarea><button type="button" class="btn g" id="src-paste" style="margin-top:6px">Ajouter ce texte</button></div><div id="sg-drv"><label for="src-drv" style="display:block;margin-top:10px">Ranger les fichiers joints sur Google Drive</label><select id="src-drv" style="width:100%"><option value="ask">Me demander à chaque fois</option><option value="always">Toujours (si Drive est connecté)</option><option value="never">Jamais</option></select></div><div id="sg-com"><div id="src-dq" hidden style="padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:8px"></div><p id="src-st" class="mute" role="status" style="margin:8px 0"></p><div id="src-list"></div></div><div class="acts stick"><button class="btn p" id="src-close">Terminé</button></div></section><section class="sheet" id="reg" hidden role="dialog" aria-modal="true" aria-labelledby="rgt" style="z-index:33"><h2 id="rgt">Registre sûreté</h2><p class="mute" style="margin:0">Les incidents repérés dans vos notes (15 dernières). Catégorie et niveau sont des estimations à corriger.</p><div id="reg-b"></div><div class="acts stick"><button class="btn p" id="reg-csv">Exporter CSV</button><button class="btn g" id="reg-print">Imprimer</button><button class="btn g" id="reg-close">Fermer</button></div></section><section class="sheet" id="suivi" hidden role="dialog" aria-modal="true" aria-labelledby="svt" style="z-index:33"><h2 id="svt">Suivi des actions</h2><p class="mute" style="margin:0">Seulement les actions que vous avez désignées : touchées « Suivre » dans une note, inscrites dans l'agenda, ou dictées en commençant par « Action : ». Les 15 dernières notes sont suivies.</p><div id="suivi-l"></div><div class="acts stick"><button class="btn g" id="suivi-close">Fermer</button></div></section><div class="alarm" id="alarm" hidden role="alertdialog" aria-labelledby="alt">
   <span class="k" id="alk"></span><h3 id="alt"></h3><p class="mute" id="alw" style="margin:0"></p>
   <div class="acts"><button class="btn g" id="snz">Dans 5 min</button><button class="btn p" id="aok">J'ai vu</button></div>
 </div>
@@ -2055,7 +2055,7 @@ function llmApply(){if(window.claude)return;let c=LLM.get();
 /* v70 : dire clairement quelle IA travaille, et pourquoi elle échoue */
 const PRN={gemini:"Gemini",anthropic:"Claude",openai:"OpenAI",groq:"Groq"};
 function aiWho(){const l=window.lastLLM;if(!l)return"";const p=String(l.prov||"").replace(/^gw\//,"");return(PRN[p]||p||"IA")+(l.fallback?", clé de secours":"")+(l.cut?", texte trop long : fin non lue":"")}
-function aiWhy(e){const m=String((e&&e.message)||"");return /clé refusée|not_granted|401|403/.test(m)||(e&&e.code==="not_granted")?"clé refusée ou expirée : vérifiez-la dans Paramètres":/quota/.test(m)?"quota de la clé atteint pour aujourd'hui":/réseau|délai|injoignable/.test(m)?"pas de réseau ou réponse trop lente":"l'IA n'a pas répondu ("+m.slice(0,80)+")"}
+function aiWhy(e){const m=String((e&&e.message)||"");return /clé refusée|not_granted|401|403/.test(m)||(e&&e.code==="not_granted")?"clé refusée ou expirée : vérifiez-la dans Paramètres":/413|trop long/.test(m)?"texte trop long pour l'offre de votre clé. Une clé Gemini lit les textes longs":/quota/.test(m)?"quota de la clé atteint pour aujourd'hui":/réseau|délai|injoignable/.test(m)?"pas de réseau ou réponse trop lente":"l'IA n'a pas répondu ("+m.slice(0,80)+")"}
 async function llmModels(key){try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",{headers:{"x-goog-api-key":key}});if(!r.ok)return[];const j=await r.json();const ms=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")&&/flash/i.test(m.name)&&!/image|tts|live|audio|thinking|exp|embed|robotics|computer|preview/i.test(m.name)).map(m=>m.name.replace(/^models\//,""));
   const rank=n=>(/lite/i.test(n)?1:0)+(OLDM.gemini.test(n)?2:0);return ms.sort((a,b)=>rank(a)-rank(b)||b.localeCompare(a))}catch(e){return[]}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -2946,7 +2946,8 @@ function srcAdd(o){
   rSources.push({type:o.type,title:String(o.title||SRCT[o.type]).slice(0,80),url:o.url||"",ia:!!o.ia,n:t.length,cut});
   const ta=$("rtxt");ta.value=(ta.value.trim()?ta.value.trim()+"\n\n":"")+t;
   if(typeof curH!=="undefined"&&curH){curH.text=ta.value;curH.sources=rSources.slice();try{saveHist(curH)}catch(e){}}
-  srcList();srcSt("Source ajoutée à la transcription ("+Math.round(t.length/100)/10+" k caractères"+(cut?", coupée à "+SRC_MAX/1000+" k":"")+"). Touchez « "+ACT80[act80].b+" ».");return true}
+  if(o.url)$("src-url").value="";
+  srcList();srcSt("Source ajoutée : « "+rSources[rSources.length-1].title+" » ("+Math.round(t.length/100)/10+" k caractères"+(cut?", coupée à "+SRC_MAX/1000+" k":"")+"). Touchez « "+ACT80[act80].b+" ».");return true}
 /* --- lecture locale : ZIP (Word, PowerPoint), PDF --- */
 async function inflateRaw(u8){const ds=new DecompressionStream("deflate-raw"),w=ds.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(ds.readable).arrayBuffer())}
 async function zipRead(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error("fichier illisible");
@@ -3087,7 +3088,7 @@ $("src-close").onclick=()=>{$("src").hidden=true};
 $("qk-src").onclick=()=>{closeAll();resetRec();setMode("note");page80("lien");open("rec");setTimeout(()=>$("src-url").focus(),200)};
 $("qk-fic").onclick=()=>{closeAll();resetRec();setMode("note");page80("fichier");open("rec")};
 $("src-photo").onclick=()=>$("src-cam").click();$("src-cam").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(f)await srcFile(f)};
-const _rr2=resetRec;resetRec=function(){rSources=[];const r=_rr2.apply(this,arguments);srcList();return r};
+const _rr2=resetRec;resetRec=function(){rSources=[];$("src-url").value="";try{yt83()}catch(e){}const r=_rr2.apply(this,arguments);srcList();return r};
 const _on=openNote;openNote=function(h){const r=_on.apply(this,arguments);rSources=((h&&h.sources)||[]).slice();srcList();return r};
 srcList();
 window.__dbg&&(window.__dbg.src={srcAdd,docxText,pptxText,pdfText,zipRead,reflow,ytId});
@@ -3289,9 +3290,9 @@ async function jinaRead(u,label){
   try{r=await fetch("https://r.jina.ai/"+u,{headers:{accept:"text/plain"},signal:ac.signal})}catch(e){throw new Error(e&&e.name==="AbortError"?"le service de lecture ne répond pas":"service de lecture injoignable")}finally{clearTimeout(to)}
   if(!r.ok)throw new Error("le service de lecture a répondu "+r.status);
   let t=await r.text();const ti=(t.match(/^Title:\s*(.+)$/m)||[])[1]||"";
-  t=t.replace(/^(?:Title|URL Source|Published Time|Markdown Content|Warning):.*\n?/gm,"").trim();
+  t=t.replace(/^(?:Title|URL Source|Published Time|Markdown Content|Warning):.*\n?/gm,"").trim();t=page83(t);
   if(t.length<80)throw new Error("la page est vide ou protégée");return{t,ti}}
-const cleanT=t=>String(t||"").split("\n")[0].replace(/^[#*\s]+|[*\s]+$/g,"");
+const cleanT=t=>String(t||"").trim().split("\n")[0].replace(/^[#*\s]+|[*\s]+$/g,"").replace(/^titre\s*:?\**\s*:?\s*/i,"").replace(/^[«"]\s*|\s*[»"]$/g,"");
 async function srcLink2(){
   const raw=$("src-url").value.trim();if(!raw)return;
   const m=raw.match(URLRE);let u=m?m[0].replace(/[.,;:!?]+$/,""):raw;if(!/^https?:\/\//i.test(u))u="https://"+u;
@@ -3310,9 +3311,9 @@ async function srcLink2(){
         const r=await gemCall2([{text:P_YT},{file_data:{file_uri:canon}}]);
         if(!r.text||r.text.length<80){srcSt("La vidéo n'a rien donné de lisible (sans parole ou inaccessible). Collez sa transcription.",1);return}
         srcAdd({type:"yt",title:cleanT(r.text).slice(0,70)||"Vidéo YouTube",url:canon,text:r.text,ia:true});return}
-      if($("src-jina").checked){const r=await jinaRead(canon);
-        srcAdd({type:"yt",title:(r.ti||"Vidéo YouTube").slice(0,70),url:canon,text:"[Titre et description de la vidéo seulement, la parole n'est pas lue]\n"+r.t,ia:false});return}
-      srcSt("La parole d'une vidéo YouTube se lit avec une clé Gemini (Menu, Rédaction IA). Sans clé : cochez le service r.jina.ai pour récupérer seulement le titre et la description, ou collez la transcription (YouTube : « … plus », « Afficher la transcription »).",1);return}
+      let ti="";if($("src-jina").checked)try{ti=(await jinaRead(canon)).ti.replace(/\s*-\s*YouTube\s*$/i,"").trim()}catch(e){}
+      yt83(canon,ti);
+      srcSt("La parole de cette vidéo n'a pas été lue : il faut une clé Gemini, ou sa transcription collée ci-dessous.",1);return}
     if(k&&k.prov==="gemini"){
       let r=null,err=null;
       try{r=await gemCall2([{text:P_WEB+"\nAdresse : "+u}],[{url_context:{}}])}catch(e){err=e}
@@ -3464,8 +3465,28 @@ async function vidDiag(){
 /* ---- liens vidéo d'autres plateformes et fichiers distants ---- */
 const VIDHOST=/(^|\.)(vimeo\.com|dailymotion\.com|dai\.ly|tiktok\.com|fb\.watch|instagram\.com|twitch\.tv|loom\.com|zoom\.us|streamable\.com|bilibili\.com|rumble\.com)$|^(www\.)?(facebook\.com|x\.com|twitter\.com|linkedin\.com)$/i;
 const MEDIAEXT=/\.(mp4|mov|webm|3gp|mkv|m4a|mp3|wav|ogg|opus|aac|flac|pdf|png|jpe?g|webp|gif)(?:$|[?#])/i;
+/* v83 : un ancien lien resté dans le champ faisait lire une autre vidéo */
+function liens83(raw){const L=[];for(const p of String(raw).split(/(?=https?:\/\/(?:(?:www|m|music)\.)?(?:youtube\.com|youtu\.be)\/)|\s+/)){const m=p.match(URLRE);if(!m)continue;const u=m[0].replace(/[.,;:!?]+$/,"");const k=isYT(/^https?:/i.test(u)?u:"https://"+u)&&ytId2(/^https?:/i.test(u)?u:"https://"+u)||u;if(!L.includes(k))L.push(k)}return L}
+/* v83 : sans clé Gemini, la parole d'une vidéo n'est pas lue. On le dit et on donne les deux solutions, au lieu de résumer la page YouTube (menus, commentaires). */
+let ytv83=null;
+function yt83(canon,titre){const z=$("yt83");if(!z)return;ytv83=canon?{url:canon,title:titre||""}:null;z.hidden=!canon;if(!canon){z.innerHTML="";return}
+  z.innerHTML='<b></b><p class="mute"></p><a class="btn g" target="_blank" rel="noopener">Ouvrir la vidéo pour vérifier</a>'+
+   '<h3>1. Lire la vidéo automatiquement</h3><p class="mute">Il faut une clé Gemini, gratuite sur <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Elle reste sur ce téléphone, à côté de votre clé actuelle.</p><label for="yt83-k">Clé Gemini</label><input class="f" id="yt83-k" type="password" autocomplete="off" spellcheck="false"><button type="button" class="btn p" id="yt83-ok">Enregistrer et lire la vidéo</button>'+
+   '<h3>2. Ou coller sa transcription</h3><p class="mute">Dans YouTube : « … plus » sous la vidéo, puis « Afficher la transcription ». Copiez le texte et collez-le ici.</p><label for="yt83-t">Transcription de la vidéo</label><textarea class="f" id="yt83-t" rows="4"></textarea><button type="button" class="btn p" id="yt83-add">Ajouter la transcription</button>';
+  z.querySelector("b").textContent=titre?"Vidéo : « "+titre+" »":"Vidéo : "+canon.replace("https://www.","");
+  z.querySelector("p").textContent="La parole de cette vidéo n'a pas été lue"+(aiKey()?" : votre clé "+(PRN[aiKey().prov]||aiKey().prov)+" ne lit pas YouTube.":".")+" Rien n'a été ajouté à la note.";
+  z.querySelector("a").href=canon;
+  $("yt83-ok").onclick=()=>{const v=$("yt83-k").value.trim().replace(/\s+/g,"");if(v.length<20){srcSt("Collez d'abord votre clé Gemini.",1);$("yt83-k").focus();return}
+    const k=k62();k.gemini=v;if(!store.set(K62,JSON.stringify(k))){srcSt("La clé n'a pas pu être gardée : mémoire du téléphone pleine.",1);return}try{llmApply()}catch(e){}$("src-url").value=canon;srcLink3()};
+  $("yt83-add").onclick=()=>{const t=horo83($("yt83-t").value);if(!t){srcSt("Collez d'abord la transcription.",1);$("yt83-t").focus();return}if(srcAdd({type:"yt",title:(titre||"Vidéo YouTube").slice(0,80),url:canon,text:t})){yt83();$("src-url").value=""}}}
+/* transcription copiée depuis YouTube : les horaires seuls sur une ligne sont retirés */
+const horo83=t=>String(t||"").split(/\n/).map(l=>l.replace(/^\s*(?:\d{1,2}:)?\d{1,2}:\d{2}(?:\s*(?:(?:\d+\s*(?:heures?|minutes?|secondes?|hours?|minutes?|seconds?)(?:\s*(?:et|,)\s*)?)+))?\s*/i,"").trim()).filter(Boolean).join("\n").trim();
+/* texte d'une page web : sans images, adresses ni menus */
+function page83(t){t=String(t||"").replace(/\[?!\[[^\]]*\]\([^)]*\)(?:\]\([^)]*\))?/g," ").replace(/\[([^\]]*)\]\((?:[^()\s]|\([^()]*\))*(?:\s+"[^"]*")?\)/g,"$1").replace(/<?https?:\/\/[^\s)>\]]+>?/g," ");
+  return t.split("\n").map(l=>l.replace(/^\s*(?:#{1,6}|[*+-]|>)\s+/,"").replace(/\*\*|__|`/g,"").replace(/[ \t]+/g," ").trim()).filter((l,i,L)=>l?!/^(?:[-=_*|\s:]+|skip (?:to|navigation).*|sign in|log in|back|menu|search|share|like|dislike|reply|show less|read more|se connecter|connexion|partager|rechercher|aller au contenu.*|accepter|refuser|tout accepter|tout refuser)$/i.test(l):L[i-1]!=="").join("\n").replace(/\n{3,}/g,"\n\n").trim()}
 async function srcLink3(){
   const raw=$("src-url").value.trim();if(!raw){srcSt("Collez d'abord un lien, puis touchez « Lire ».",1);$("src-url").focus();return}
+  yt83();const plus=liens83(raw);if(plus.length>1){srcSt("Le champ contient "+plus.length+" liens différents. Gardez seulement celui à lire, puis touchez « Lire ».",1);$("src-url").focus();$("src-url").select();return}
   const m=raw.match(URLRE);let u=m?m[0].replace(/[.,;:!?]+$/,""):raw;if(!/^https?:\/\//i.test(u))u="https://"+u;let url;try{url=new URL(u)}catch(e){return srcLink2()}
   if(window.claude||isYT(u))return srcLink2();
   if(VIDHOST.test(url.hostname)&&!/\.(mp4|mov|webm|m4a|mp3)(?:$|[?#])/i.test(url.pathname)){
@@ -3609,13 +3630,13 @@ async function aiInfoRun(force){
     const v=verify("# x\n\n"+infoText(o).split("\n").map(l=>"- "+l).join("\n"),{...h,aiinfo:o});
     if(v.total>=4&&v.bad.length/v.total>0.3)throw new Error("invention");
     o.bad=[...new Set(v.bad)].slice(0,6);o.at=Date.now();o.by=window.lastLLM?window.lastLLM.prov+" · "+window.lastLLM.model:"";
-    h.aiinfo=o;delete h.aiinfoKo;h.loc=true;if(h.docs&&h.ai){for(const k of Object.keys(h.ai))if(h.docs[k]!=null){delete h.docs[k];delete h.ai[k]}}h.aiko={};
+    if(window.lastLLM&&window.lastLLM.cut)o.by+=", texte trop long : fin non lue";h.aiinfo=o;delete h.aiinfoKo;h.loc=true;if(h.docs&&h.ai){for(const k of Object.keys(h.ai))if(h.docs[k]!=null){delete h.docs[k];delete h.ai[k]}}h.aiko={};
     const A=AG.of(h);h.resume=A.resume;h.decisions=A.decisions;h.points=A.points;h.risques=A.risques;h.questions=A.questions;h.chrono=A.chrono;
     {const old=h.actions||[];h.actions=A.actions.map(a=>{const q=old.find(x=>x.summary===a.summary);return q?{...a,done:q.done,on:q.on}:{...a,on:(!a.owner||a.owner==="Moi")&&!/^Ne (?:pas|plus|jamais)\b/.test(a.summary)}});garde81(old,h.actions)}
     saveHist(h);try{for(const k in dcache)delete dcache[k]}catch(e){}
     if(curH===h){recItems=h.actions;try{renderItems()}catch(e){}if(!editing)renderDoc()}
     setAi("Analysé par l'IA"+(o.by?" ("+o.by+")":"")+(o.qualite==="faible"?" : transcription de mauvaise qualité, vérifiez.":".")+(o.bad.length?" Contrôle : "+o.bad.length+" élément(s) à vérifier ("+o.bad.join(", ")+").":" Contrôle anti-invention : tout figure dans la transcription."))}
-  catch(e){h.aiinfoKo=1;setAi(e&&e.message==="invention"?"Analyse de l'IA refusée : trop d'éléments absents de la transcription. Agent local conservé.":"IA indisponible ("+((e&&e.message)||"erreur")+") : agent local conservé. Touchez « Rédiger avec l'IA » pour réessayer.")}
+  catch(e){h.aiinfoKo=1;setAi(e&&e.message==="invention"?"Analyse de l'IA refusée : trop d'éléments absents de la transcription. Agent local conservé.":"IA non utilisée : "+aiWhy(e)+". Agent local conservé. Touchez « Rédiger avec l'IA » pour réessayer.")}
   finally{infoBusy=false;uiExtra()}}
 const _ar=aiRewrite;
 aiRewrite=function(force){const h=curH,k=tpl;if(!h)return;if(!h.aiinfo||(force&&(k==="infographie"||k==="presentation")))return aiInfoRun(force);if(force&&AIT(k))return _ar.apply(this,arguments)};
@@ -3780,7 +3801,7 @@ infoData=function(h){const D=_inf2(h);if(!h||h.aiinfo||D.ai)return D;
   return D};
 /* indication claire quand le rendu vient de l'agent local */
 const _ux2=uiExtra;uiExtra=function(){_ux2.apply(this,arguments);
-  try{const h=curH;if(h&&!h.aiinfo&&$("aist")&&!/en cours|Analys|IA indisponible|refusée/.test($("aist").textContent)){const A=AG.of(h);
+  try{const h=curH;if(h&&!h.aiinfo&&$("aist")&&!/en cours|Analys|IA indisponible|IA non utilisée|refusée/.test($("aist").textContent)){const A=AG.of(h);
     $("aist").textContent=A._drop>0&&A._n>=6?"Agent local : "+A._drop+" phrase"+(A._drop>1?"s":"")+" sur "+A._n+" écartée"+(A._drop>1?"s":"")+" (hors sujet ou incomplète"+(A._drop>1?"s":"")+"). Une dictée bruyante se résume bien mieux avec l'IA (Menu, Paramètres, Clé IA).":"Agent local : extraits fidèles de votre enregistrement. L'IA (Menu, Paramètres) donne des synthèses plus riches."}}catch(e){}};
 window.__dbg&&(window.__dbg.v60b={relOK,structOK,locChiffres});
 
@@ -3825,9 +3846,13 @@ async function co62(prov,key,model,prompt,o){
       if(/temperature/i.test(bd)&&body.temperature!=null){delete body.temperature;ch=true}
       if(/max_completion_tokens/i.test(bd)&&body.max_completion_tokens){delete body.max_completion_tokens;ch=true}
       if(!ch)break;r=await call()}
+    if(prov==="groq"&&r.status===413){bd=await r.clone().text();const m=bd.match(/Limit\s+(\d+)[^]*?Requested\s+(\d+)/i);
+      if(m){const lim=+m[1],mx=body.max_completion_tokens,pt=+m[2]>mx?+m[2]-mx:Math.ceil(prompt.length/3),room=lim-pt-80;
+        if(room>=1800){body.max_completion_tokens=Math.min(mx,room);if(body.reasoning_effort)body.reasoning_effort="low";r=await call()}
+        else{const e=e62("texte trop long pour cette offre Groq","big",413,bd);e.keep=Math.floor((lim-2100)*prompt.length/pt*.95);clearTimeout(to);throw e}}}
     bd=r.ok?"":await r.clone().text()}
-  catch(e){clearTimeout(to);throw e62(e&&e.name==="AbortError"?"délai dépassé":"réseau","net")}
-  if(r.status===429){clearTimeout(to);const e=e62("quota atteint","quota",429,bd);e.wait=Math.min(20,+r.headers.get("retry-after")||0);throw e}
+  catch(e){clearTimeout(to);if(e&&e.code==="big")throw e;throw e62(e&&e.name==="AbortError"?"délai dépassé":"réseau","net")}
+  if(r.status===429){clearTimeout(to);const e=e62("quota atteint","quota",429,bd);e.wait=+r.headers.get("retry-after")||0;throw e}
   if(badKey(r.status,bd)){clearTimeout(to);throw e62("clé refusée","not_granted",r.status)}
   if(!r.ok){clearTimeout(to);throw e62("erreur "+r.status,/model|not found|unsupported|does not exist|invalid/i.test(bd)&&r.status<500?"model":"srv",r.status,bd)}
   let j;try{j=await r.json()}catch(e){throw e62(e&&e.name==="AbortError"?"délai dépassé":"réseau","net")}finally{clearTimeout(to)}
@@ -3846,12 +3871,13 @@ function llmShim2(c){
       /* un modèle choisi à la main passe en premier seulement pour les tâches « standard » */
       const list=ms;
       let refused=false;
-      for(const m of list){
+      for(const m of list){let keep=1e9;
         for(let k=0;k<2;k++){
-          try{const cut=P.prov==="groq"&&prompt.length>CP62.groq+4000,pr=cut?prompt.slice(0,CP62.groq+4000):prompt;const v=await co62(P.prov,P.key,m,pr,o);window.lastLLM={prov:P.prov,model:m,fallback:P!==CH[0],cut};return v}
+          try{const mxc=Math.min(keep,P.prov==="groq"?CP62.groq+4000:1e9),cut=prompt.length>mxc,pr=cut?prompt.slice(0,mxc):prompt;const v=await co62(P.prov,P.key,m,pr,o);window.lastLLM={prov:P.prov,model:m,fallback:P!==CH[0],cut};return v}
           catch(e){errs.push(P.prov+"/"+m+": "+e.message);
             if(e.code==="not_granted"){refused=true;break}
-            if(e.code==="quota"&&k===0&&e.wait&&e.wait<=20){await slp62(e.wait*1000);continue}
+            if(e.code==="big"&&k===0&&e.keep>3000){keep=e.keep;continue}
+            if(e.code==="quota"&&k===0&&e.wait&&(e.wait<=20||e.wait<=65&&P===CH[CH.length-1]&&m===list[list.length-1])){await slp62(e.wait*1000);continue}
             if(e.code==="json"&&k===0)continue;
             break}}
         if(refused)break}
@@ -4197,7 +4223,7 @@ async function analyse0(t){
     if(prev)for(const a of acts){const o=(prev.actions||[]).find(x=>x.done&&x.summary===a.summary&&x.date===a.date&&x.time===a.time);if(o){a.done=true;a.on=false}}
     if(prev)garde81(prev.actions,acts);
     curH={t:prev?prev.t:Date.now(),...(prev&&prev.drive?{drive:prev.drive}:{}),...(prev&&prev.pc?{pc:prev.pc}:{}),...(prev&&prev.aud?{aud:prev.aud,segs:prev.segs}:{}),marks:(window.rMarks||[]).slice(),sources:(window.rSources||[]).slice(),...meta,titre:r.titre||"",points:(r.points||[]).map(String),dur:Math.round(elapsed()/6e4),text:t,resume:r.resume||"",loc:!!r.loc,decisions:(r.decisions||[]).map(String),risques:(r.risques||[]).map(String),questions:(r.questions||[]).map(q=>typeof q==="string"?{q,r:""}:{q:String(q.q||""),r:String(q.r||"")}).filter(q=>q.q),chrono:(r.chrono||[]).map(String),actions:acts};
-    showRes(curH);aiRewrite(false);$("rstate").textContent=r.aiErr?"⚠ IA non utilisée : "+r.aiErr+". Analyse simple à la place (phrases triées, pas rédigées).":r.aiRefus?"L'IA avait ajouté des éléments absents de votre dictée ("+r.aiRefus.join(", ")+") : j'ai gardé l'analyse fidèle, mot pour mot. Vérifiez puis inscrivez.":(dflt?dflt+" action"+(dflt>1?"s":"")+" sans date ou heure dite : j'ai mis une valeur par défaut (8 h, aujourd'hui ou demain), à corriger avec Modifier. ":"")+"Vérifiez puis inscrivez ce qui vous convient.";saveHist(curH);
+    showRes(curH);aiRewrite(false);$("rstate").textContent=r.aiErr?"⚠ IA non utilisée : "+r.aiErr+". Analyse simple à la place (phrases triées, pas rédigées).":r.aiRefus?"L'IA avait ajouté des éléments absents de votre dictée ("+r.aiRefus.join(", ")+") : j'ai gardé l'analyse fidèle, mot pour mot. Vérifiez puis inscrivez.":(!r.loc&&window.lastLLM&&window.lastLLM.cut?"⚠ Texte trop long pour votre clé : la fin n'a pas été lue par l'IA. ":"")+(dflt?dflt+" action"+(dflt>1?"s":"")+" sans date ou heure dite : j'ai mis une valeur par défaut (8 h, aujourd'hui ou demain), à corriger avec Modifier. ":"")+"Vérifiez puis inscrivez ce qui vous convient.";saveHist(curH);
     $("rec").scrollTop=0;
     if(store.get("consigne-auto")!=="0"&&driveOK())saveDrive(curH);else if(curH.drive)showDrive(curH);
     if(typeof pcDir!=="undefined"&&pcDir)savePC(curH,true)}
@@ -4268,7 +4294,9 @@ const _rr80=resetRec;resetRec=function(){const r=_rr80.apply(this,arguments);pag
 const _sl80=srcList;srcList=function(){const r=_sl80.apply(this,arguments);vide80();return r};
 $("rtxt").addEventListener("input",vide80);
 const _an80=analyse;analyse=async function(){analyse80=true;try{return await _an80.apply(this,arguments)}finally{analyse80=false}};
-const _sr80=showRes;showRes=function(h){if(h&&analyse80&&!h.act)h.act=act80;const r=_sr80.apply(this,arguments);page80("resultat");return r};
+const _sr80=showRes;showRes=function(h){if(h&&analyse80&&!h.act)h.act=act80;
+  /* une vidéo ou une page porte son titre, pas une phrase prise au hasard */
+  if(h&&analyse80&&!h.obj&&h.act==="lien"&&(h.sources||[]).length===1&&/^(?:yt|web)$/.test(h.sources[0].type)){const t=h.sources[0].title;if(t.length>7&&!/^Vidéo YouTube$/.test(t))h.obj=t}const r=_sr80.apply(this,arguments);page80("resultat");return r};
 /* depuis le résultat : reprendre la dictée, corriger le texte, ajouter un lien ou un fichier à la même note */
 $("pg-comp").onclick=()=>{const k=curH&&ACT80[curH.act]?curH.act:mode==="reunion"?"reunion":"note";page80(k);$("rstate").textContent="Complétez, puis touchez « "+ACT80[k].b+" »."};
 $("src-open").addEventListener("click",()=>poser80(""),true);
@@ -4300,7 +4328,7 @@ document.addEventListener("click",e=>{if(e.target.closest(".mg80"))menu80()});
  '#rec:is([data-pg=ecrire],[data-pg=lien],[data-pg=fichier],[data-pg=resultat]) .g-cap{display:none!important}#rec[data-pg=resultat] :is(#rdesc,#meet,#pgsrc,.g-txt,.g-act,.g-out),#rec:is([data-pg=resultat],[data-pg=alarme]) :is(.g-rep,.g-out),#rec:not([data-pg=note],[data-pg=reunion]) .g-src{display:none!important}'+
  '#rec.vide:is([data-pg=lien],[data-pg=fichier]) :is(.g-txt,.g-rep){display:none!important}#rec[data-pg=ecrire] #rtxt{min-height:38vh!important}'+
  '.tui{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tui button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);font-weight:700;text-align:left}.tui span{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--pg);color:#fff}'+
- '#suivi-l .nai{display:block}.sb81{display:flex;margin-top:6px;flex-wrap:wrap;gap:4px}.nai .sb81 .btn{margin-left:0;padding:0 12px}.ib81{display:flex;flex-direction:column}.ib81 [aria-pressed=true]{font-weight:800}label.cr{font-size:inherit;color:inherit;margin:0;min-height:48px}select{min-height:44px}summary{padding-block:12px}#reg input,#reg select{min-height:44px}label:has(>input[type=checkbox]),label:has(>span>input[type=checkbox]){min-height:44px}input#drvnom{display:block;width:100%;box-sizing:border-box;margin-top:6px}.lis button{display:block;width:100%;text-align:left;padding:0 4px;min-height:48px;border-bottom:1px solid var(--line);border-radius:0;font-size:16px}#hub h3{font-size:15px;margin:18px 0 8px}@media(min-width:900px){.sheet.page80{max-width:980px;width:92vw}.tui{grid-template-columns:repeat(3,minmax(0,1fr))}}</style>')}
+ '#suivi-l .nai{display:block}.sb81{display:flex;margin-top:6px;flex-wrap:wrap;gap:4px}.nai .sb81 .btn{margin-left:0;padding:0 12px}.ib81{display:flex;flex-direction:column}.ib81 [aria-pressed=true]{font-weight:800}label.cr{font-size:inherit;color:inherit;margin:0;min-height:48px}select{min-height:44px}summary{padding-block:12px}#reg input,#reg select{min-height:44px}label:has(>input[type=checkbox]),label:has(>span>input[type=checkbox]){min-height:44px}input#drvnom{display:block;width:100%;box-sizing:border-box;margin-top:6px}#rsum,#rec .doc,#ritems,.nai span,.nso{overflow-wrap:anywhere}#yt83{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px}#yt83 h3{margin:16px 0 4px}#yt83 p{margin:4px 0 8px}#yt83 .btn{width:100%;margin-top:8px;text-decoration:none;display:flex;align-items:center;justify-content:center}#yt83 .f{width:100%;box-sizing:border-box}.lis button{display:block;width:100%;text-align:left;padding:0 4px;min-height:48px;border-bottom:1px solid var(--line);border-radius:0;font-size:16px}#hub h3{font-size:15px;margin:18px 0 8px}@media(min-width:900px){.sheet.page80{max-width:980px;width:92vw}.tui{grid-template-columns:repeat(3,minmax(0,1fr))}}</style>')}
 /* v82 : chaque réglage a un nom lu à voix haute, repris du texte qui l'accompagne */
 {const nomme=()=>{for(const e of $("cfg").querySelectorAll("input,select,textarea")){if(e.type==="hidden"||e.labels.length||e.getAttribute("aria-label"))continue;
    const r=e.closest(".cr,.row,div"),t=r&&(r.querySelector("span,b,label,summary")||r.previousElementSibling);const n=(t&&t.firstChild&&t.firstChild.textContent||"").trim()||e.placeholder||e.id;e.setAttribute("aria-label",n)}};
