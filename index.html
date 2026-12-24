@@ -854,7 +854,9 @@ async function parse(t){
 Note : """${t}"""
 Réponds uniquement en JSON : {"type":"appel"|"tache"|"rdv","summary":string court et clair (ex. "Appeler M. Kouassi (commissariat)"),"date":"AAAA-MM-JJ","time":"HH:MM","duration":minutes,"reminders":[minutes avant l'heure],"notes":string}
 Règles : "lundi" = le prochain lundi à venir ; "dans 2 heures" = maintenant + 2 h ; "ce soir" = 19:00 ; "matin" = 08:00 ; "midi" = 12:00 ; "après-midi" = 15:00. Sans heure : 08:00 et rappel [0]. Rappels : "15 minutes avant"→[15], "une heure avant"→[60], "la veille"→[1440], "à l'heure"→[0] ; sans indication : appel→[0,10], tache→[0,30], rdv→[15,60]. Durée par défaut : appel 15, tache 30, rdv 60. Mets dans notes les détails utiles (numéro, lieu, personne) sans répéter l'intitulé.`;
-  try{const r=await sample.json(p,{modelTier:"quick"});if(r&&r.date&&r.time)return r}catch(e){if(e&&e.code==="not_granted")sample=null}
+  try{const r=await sample.json(p,{modelTier:"quick"});if(r&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&/^\d{1,2}:\d{2}$/.test(r.time)&&!isNaN(new Date(r.date+"T"+r.time.padStart(5,"0")+":00"))){r.time=r.time.padStart(5,"0");
+    /* date et heure dites clairement : le calcul de l'appli prime sur celui de l'IA */
+    const w=whenOf(t);if(w.d&&w.time){r.date=ymd(w.d);r.time=w.time}if(!String(r.summary||"").trim())r.summary=clean(w.rest)||clean(t);return r}}catch(e){if(e&&e.code==="not_granted")sample=null}
   return localParse(t);
 }
 let heard="";
@@ -3769,10 +3771,12 @@ const _ic66=infoClean;
 infoClean=function(j){const o=_ic66.apply(this,arguments);if(!o)return o;
   const T=String(curH&&curH.text||"").toLowerCase();if(!T)return o;
   const cue=/\d|demain|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|semaine|mois|janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre|avant|d'ici|fin |prochain|aujourd/.test(T);
+  /* v74 : une échéance doit correspondre à une date réellement dite (à un jour ou une semaine près pour « jeudi ») */
+  const dit=[],n0=new Date(curH.t||Date.now());for(const p of T.split(/(?<=[.!?…;])\s+|\n+/)){let r=p;for(let i=0;i<4;i++){const w=whenOf(r,n0);if(!w.d)break;dit.push(w.d);if(w.rest===r)break;r=w.rest}}
   o.risques=o.risques.map(r=>({...r,niveau:/(faible|moyen|élevé|eleve|critique|grave)/.test(T)?r.niveau:""}));
   o.actions=o.actions.map(a=>{const ow=(a.owner||"").toLowerCase().replace(/^(monsieur|madame|m\.|mme)\s+/,"");
     if(a.owner&&ow&&!T.includes(ow)&&!ow.split(/\s+/).some(w=>w.length>2&&T.includes(w)))a={...a,owner:""};
-    if(a.date&&!cue)a={...a,date:"",time:""};
+    if(a.date&&(!cue||!dit.some(x=>[0,1,7].includes(Math.abs(Math.round((new Date(a.date+"T12:00")-x)/864e5))))))a={...a,date:"",time:""};
     if(a.time&&!/\d\s*(h|:)|heure/.test(T))a={...a,time:""};
     return a});
   return o};
