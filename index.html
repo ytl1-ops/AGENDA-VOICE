@@ -1044,7 +1044,7 @@ const TPLS=[
  ["entretien","Entretien","Profil, synthèse de l'échange, points forts, points de vigilance, suites."],
  ["cours","Cours / formation","Notions clés, à retenir, questions de révision."],
  ["infographie","Infographie","Résumé visuel à partager en image : en bref, chiffres, décisions, actions, risques."],
- ["presentation","Présentation","Diapositives : couverture illustrée, en bref, infographie, décisions, actions, risques."],
+ ["presentation","Présentation","En bref, infographie, décisions, actions, risques, sur le moins de diapositives possible."],
  ["carte","Carte mentale","Schéma des idées : points clés, décisions, actions, risques, questions."],
  ["processus","Processus","Schéma en étapes : les actions dans l'ordre, reliées par des flèches."],
  ["plan","Plan d'actions","Tableau par jour des actions, avec le détail en tableau."],
@@ -1062,7 +1062,8 @@ const tmS=a=>{const [H,M]=String(a.time||"").split(":");return(+H||0)+" h"+(+M?"
 const own=a=>a.owner||"Moi";
 const ulS=a=>(a||[]).filter(Boolean).map(x=>"- "+x);
 const mdTab=(head,rows)=>["| "+head.join(" | ")+" |","|"+head.map(()=>"---").join("|")+"|",...rows.map(r=>"| "+r.map(c=>String(c??"").replace(/\|/g,"/").replace(/\n+/g," ")).join(" | ")+" |")];
-const byDate=l=>[...l].sort((x,y)=>((x.def||!x.date?"9999-99-99":x.date)+(x.time||"")).localeCompare((y.def||!y.date?"9999-99-99":y.date)+(y.time||"")));
+const sansDate=a=>!a.date||(a.dl===undefined?a.def:!a.dl);
+const byDate=l=>[...l].sort((x,y)=>((sansDate(x)?"9999-99-99":x.date)+(x.time||"")).localeCompare((sansDate(y)?"9999-99-99":y.date)+(y.time||"")));
 const STOP=new Set("avec dans pour cette comme mais sont nous vous être avoir fait faire plus très aussi alors donc ainsi leur leurs elles ils elle cela celui celle entre depuis sans sous chez même tout tous toute toutes ceux dont quand quoi encore pourrait peut faut doit après avant cela voici".split(" "));
 function kw(h){const f={};for(const w of(String(h.text||"")+" "+(h.resume||"")).toLowerCase().replace(/[^a-zàâäçéèêëîïôöùûüÿœ'\- ]/g," ").split(/\s+/)){if(w.length<5||STOP.has(w))continue;f[w]=(f[w]||0)+1}
   return Object.entries(f).sort((a,b)=>b[1]-a[1]||b[0].length-a[0].length).slice(0,8).map(x=>x[0])}
@@ -1102,7 +1103,9 @@ const allTpls=()=>TPLS.concat(CM.map(m=>["m:"+m.id,m.nom,"Modèle personnalisé 
 
 /* ---- schémas dessinés sur canvas (aperçu + exports) ---- */
 const FONT='Atkinson Hyperlegible,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
-function mkC(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.textBaseline="top";return[c,x]}
+/* v84 : MES = on calcule la taille du dessin sans le peindre ; à l'export, une image large est peinte à 2600 points de large au plus (350 par pouce sur une page A4) */
+let MES=0;
+function mkC(w,h){const c=document.createElement("canvas"),faux=MES&&w>10,k=!faux&&DRW&&w>2600?2600/w:1;c.width=faux?10:Math.round(w*k);c.height=faux?10:Math.round(h*k);const x=c.getContext("2d");if(k!==1)x.scale(k,k);x.fillStyle="#fff";x.fillRect(0,0,w,h);x.textBaseline="top";return[faux?{width:w,height:h}:c,x]}
 function wrapL(x,t,mw,ml){t=plain(t);const L=[];let cur="";
   for(let w of String(t).split(/\s+/).filter(Boolean)){
     while(x.measureText(w).width>mw){let i=w.length-1;while(i>1&&x.measureText(w.slice(0,i)).width>mw)i--;if(cur){L.push(cur);cur=""}L.push(w.slice(0,i));w=w.slice(i)}
@@ -1118,6 +1121,17 @@ function fullL(s){s=String(s||"").replace(/\s*\[\d+\]/g,"").replace(/…$/,"").r
 let DRW=0,DRC=1,DSP={};const MEMO={};
 /* rubriques rangées dans la colonne la moins remplie */
 function colPose(hs,n){const c=Array(n).fill(0),pos=hs.map(v=>{const k=c.indexOf(Math.min(...c)),y=c[k];c[k]+=v;return{c:k,y}});return{pos,h:Math.max(0,...c)}}
+/* v84 : répartition en colonnes lues de haut en bas puis de gauche à droite, commune au PDF, à PowerPoint et à l'infographie.
+   Élément : h hauteur, g espace au-dessus (ignoré en haut de colonne), tete = reste avec le suivant, su = hauteur ajoutée quand une suite commence en haut de colonne */
+function remplir(L,nc,H){const cols=[[]];let y=0,i=0,max=0;
+  for(;i<L.length;i++){const e=L[i];let b=e.h,j=i;while(L[j].tete&&L[j+1]){j++;b+=(L[j].g||0)+L[j].h}
+    if(y&&y+(e.g||0)+b>H){if(cols.length===nc)break;cols.push([]);y=0}
+    const haut=!y;y+=haut?(e.su||0):(e.g||0);cols[cols.length-1].push({e,y,haut});y+=e.h;max=Math.max(max,y)}
+  return{cols,n:i,h:max}}
+function equilibrer(L,nc,H){let r=remplir(L,nc,H);if(nc===1||r.n<L.length)return r;let a=0,b=r.h;for(let k=0;k<14;k++){const m=(a+b)/2,q=remplir(L,nc,m);if(q.n===L.length&&q.h<=H){b=m;r=q}else a=m}return r}
+/* dispo() : hauteur restante ; vierge() : page encore vide ; neuve() : page suivante ; pose(r) : écrit les colonnes */
+function verser(L,nc,o){while(L.length){let b=L[0].h,j=0;while(L[j].tete&&L[j+1]){j++;b+=(L[j].g||0)+L[j].h}
+    if(b+(L[0].su||0)>o.dispo()&&!o.vierge())o.neuve();const r=equilibrer(L,nc,o.dispo());o.pose(r);L=L.slice(r.n);if(L.length)o.neuve()}}
 function drawMap(h){
   const A=AG.of(h),L0=h.loc||(h.man&&Object.keys(h.man).length),g=k=>(!L0&&h[k]&&h[k].length)?h[k]:(A[k]||[]);
   const idx=t=>{const k=String(t).replace(/…$/,"").slice(0,30);return(A.ss||[]).findIndex(z=>z.startsWith(k)||z.includes(k))};
@@ -1150,29 +1164,31 @@ function drawMap(h){
   return c;
 }
 function drawPlan(h){
-  const A=byDate(h.actions||[]),days=[...new Set(A.map(a=>a.date))];if(!A.length)return null;
-  const PER=4,CW=270,G=20,PAD=30,W=PAD*2+PER*CW+(PER-1)*G,[tmp,t]=mkC(10,10);t.font="500 21px "+FONT;
+  const A=byDate(h.actions||[]),jr=a=>sansDate(a)?"":a.date,hr=a=>a.dl!==undefined&&!/\d\s*h/.test(a.dl)?"":tmS(a);if(!A.length)return null;
+  const PER=DRW?DRC:4,G=20,PAD=30,CW=DRW?(DRW-PAD*2-(PER-1)*G)/PER:270,W=PAD*2+PER*CW+(PER-1)*G,[tmp,t]=mkC(10,10);t.font="500 21px "+FONT;
   const card=a=>{const L=wrapL(t,(a.done?"✓ ":"")+a.summary,CW-34,60);return{a,L,h:14+28+L.length*27+(a.owner?26:0)+12}};
-  const rows=[];for(let i=0;i<days.length;i+=PER)rows.push(days.slice(i,i+PER).map(d=>A.filter(a=>a.date===d).map(card)));
-  const rh=r=>56+Math.max(...r.map(col=>col.reduce((s,c)=>s+c.h+14,0)))+20;
-  const H=PAD+rows.reduce((s,r)=>s+rh(r),0)+60,[c,x]=mkC(W,H);
-  let y=PAD;
-  rows.forEach((r,ri)=>{r.forEach((col,ci)=>{const d=new Date(col[0].a.date+"T00:00:00"),cx=PAD+ci*(CW+G);
-    x.fillStyle="#e3ebff";rrect(x,cx,y,CW,46,12);x.fill();x.fillStyle="#2f5bd3";x.font="700 22px "+FONT;x.textAlign="left";x.textBaseline="middle";x.fillText(JC[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()],cx+14,y+24,CW-24);
-    let cyy=y+60;for(const k of col){const a=k.a,tc=COL[a.type]||COL.autre;
+  /* un groupe par jour, puis les actions sans échéance dite ; à l'export les cartes remplissent les colonnes */
+  const J=[];for(const a of[...A.filter(jr),...A.filter(a=>!jr(a))]){const j=jr(a),d=J[J.length-1];if(d&&d.j===j)d.l.push(card(a));else J.push({j,l:[card(a)]})}
+  const nom=j=>{if(!j)return"Sans échéance";const d=new Date(j+"T00:00:00");return JC[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()]};
+  const L=J.flatMap(d=>[{h:46,g:20,tete:1,j:d.j},...d.l.map(k=>({h:k.h,g:14,k}))]);let r=DRW?equilibrer(L,PER,1e9):null;
+  if(!r){r={cols:Array.from({length:PER},()=>[]),h:0};let y0=0;for(let i=0;i<J.length;i+=PER){let hm=0;J.slice(i,i+PER).forEach((d,c)=>{let yy=y0;r.cols[c].push({e:{j:d.j},y:yy});yy+=60;for(const k of d.l){r.cols[c].push({e:{k},y:yy});yy+=k.h+14}hm=Math.max(hm,yy-y0)});y0+=hm+16}r.h=y0-30}
+  const H=PAD+r.h+20+60,[c,x]=mkC(W,H);
+  r.cols.forEach((col,ci)=>{const cx=PAD+ci*(CW+G);for(const{e,y}of col){const cyy=PAD+y;
+    if(!e.k){x.fillStyle="#e3ebff";rrect(x,cx,cyy,CW,46,12);x.fill();x.fillStyle="#2f5bd3";x.font="700 22px "+FONT;x.textAlign="left";x.textBaseline="middle";x.fillText(nom(e.j),cx+14,cyy+24,CW-24);continue}
+    const k=e.k,a=k.a,tc=COL[a.type]||COL.autre;
       x.globalAlpha=a.done?.55:1;x.fillStyle="#fff";rrect(x,cx,cyy,CW,k.h,12);x.fill();x.strokeStyle="#d5dae4";x.lineWidth=2;x.stroke();
       x.fillStyle=tc;rrect(x,cx,cyy,10,k.h,5);x.fill();
-      x.textBaseline="top";x.fillStyle="#1d1f23";x.font="700 21px "+FONT;x.fillText(tmS(a),cx+24,cyy+12);
+      x.textBaseline="top";x.textAlign="left";x.fillStyle="#1d1f23";x.font="700 21px "+FONT;x.fillText(jr(a)?hr(a):"",cx+24,cyy+12);
       x.fillStyle=tc;x.font="700 17px "+FONT;x.textAlign="right";x.fillText((TYPES[a.type]||TYPES.autre)[0].toUpperCase(),cx+CW-14,cyy+15);x.textAlign="left";
       x.fillStyle="#1d1f23";x.font="500 21px "+FONT;k.L.forEach((s,i)=>x.fillText(s,cx+24,cyy+42+i*27));
       if(a.owner){x.fillStyle="#5d6270";x.font="500 18px "+FONT;x.fillText("Resp. "+a.owner,cx+24,cyy+42+k.L.length*27+2)}
-      x.globalAlpha=1;cyy+=k.h+14}});y+=rh(r)});
+      x.globalAlpha=1}});
   [["appel","Appel"],["tache","Tâche"],["rdv","Rendez-vous"]].forEach(([k,n],i)=>{x.fillStyle=COL[k];rrect(x,PAD+i*200,H-46,22,22,5);x.fill();x.fillStyle="#5d6270";x.font="500 19px "+FONT;x.textBaseline="middle";x.fillText(n,PAD+i*200+32,H-35)});
   return c;
 }
 function drawProc(h){
   const A=byDate(h.actions||[]);
-  return drawSteps((A.length?A.map(a=>({t:a.summary,s:[a.def?"":dmy(a)+" · "+tmS(a),a.owner].filter(Boolean).join(" · "),c:COL[a.type]||COL.autre})):(h.points||[]).map(t=>({t,s:"",c:COL.autre}))).slice(0,40));
+  return drawSteps((A.length?A.map(a=>({t:a.summary,s:[a.dl!==undefined?a.dl:a.def?"":dmy(a)+" · "+tmS(a),a.owner].filter(Boolean).join(" · "),c:COL[a.type]||COL.autre})):(h.points||[]).map(t=>({t,s:"",c:COL.autre}))).slice(0,40));
 }
 function drawSteps(S){
   if(!S.length)return null;
@@ -1198,14 +1214,14 @@ function drawDessin(h){const st=h.dessin&&h.dessin.strokes;if(!st||!st.length)re
 const dcache={},IMGS={};
 const vkey=(h,id)=>h.t+":"+id;
 const b64u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-function dessine(kind,h,sp){const F={carte:drawMap,plan:drawPlan,processus:drawProc,dessin:drawDessin,infographie:drawInfo,couverture:drawCover}[kind];
+function dessine(kind,h,sp){const F={carte:drawMap,plan:drawPlan,processus:drawProc,dessin:drawDessin,infographie:drawInfo}[kind];
   DRW=sp?sp[0]:0;DRC=sp?sp[1]:1;try{return F(h)}finally{DRW=0;DRC=1}}
 /* meilleur dessin pour une place donnée (en points) : le texte le plus grand possible. eff : taille du texte une fois imprimé */
-const SPECS={infographie:[[1080,1],[1200,1],[1350,1],[1500,1],[1650,1],[1800,1],[1900,2],[2100,2],[2300,2],[2850,3],[3150,3]],carte:[[1080,1],[1200,1],[1350,1],[1500,1],[1650,1],[1800,1],[1400,2],[1600,2],[1850,2],[2100,2],[2100,3],[2500,3],[2900,3]]};SPECS.processus=[[1000,1],...SPECS.carte.slice(1)];
-function mesure(kind,h,sp){const k=kind+"|"+sp;if(!(k in MEMO))MEMO[k]=dessine(kind,h,sp);return MEMO[k]}
+const SPECS={infographie:[[1080,1],[1200,1],[1350,1],[1500,1],[1650,1],[1800,1],[1900,2],[2100,2],[2300,2],[2850,3],[3150,3],[3500,3],[3400,4],[3800,4],[4300,4],[4300,5],[4800,5],[5400,5]],plan:[[1190,4],[910,3],[620,2],[1480,5],[1770,6],[2060,7]],carte:[[1080,1],[1200,1],[1350,1],[1500,1],[1650,1],[1800,1],[1400,2],[1600,2],[1850,2],[2100,2],[2100,3],[2500,3],[2900,3]]};SPECS.processus=[[1000,1],...SPECS.carte.slice(1)];
+function mesure(kind,h,sp){const k=kind+"|"+sp;if(!(k in MEMO)){MES=1;try{MEMO[k]=dessine(kind,h,sp)}finally{MES=0}}return MEMO[k]}
 function fitImg(kind,h,wp,hp){let best=null;
   if(!SPECS[kind]){DSP[kind]=null;const d=diag(kind,h);if(!d)return null;const sc=Math.min(wp/d.w,hp/d.h);return{sp:null,w:d.w*sc,h:d.h*sc,eff:sc>=Math.min(wp/d.w,.6)*.6?9:sc*20}}
-  for(const sp of SPECS[kind]){const c=mesure(kind,h,sp);if(!c)return null;const sc=Math.min(wp/c.width,hp/c.height),eff=30*sc;if(!best||eff>best.eff+.3)best={sp,w:c.width*sc,h:c.height*sc,eff};if(sp[1]===1&&hp/c.height>=wp/c.width)break}
+  for(const sp of SPECS[kind]){const c=mesure(kind,h,sp);if(!c)return null;const sc=Math.min(wp/c.width,hp/c.height),eff=(kind==="plan"?21:30)*sc;if(!best||eff>best.eff+.3)best={sp,w:c.width*sc,h:c.height*sc,eff};if(sp[1]===1&&hp/c.height>=wp/c.width)break}
   return best}
 /* image encore trop haute pour une page : tranches coupées entre deux blocs, la première dans la place restante */
 function tranches(kind,h,wp,h1,hp){const sp=SPECS[kind]?SPECS[kind].find(q=>q[1]===1&&q[0]>=1500):null;DSP[kind]=sp;const d=diag(kind,h);if(!d||!d.cv)return[{k:kind}];
@@ -1253,28 +1269,32 @@ function zipStore(files,type){
 const XH='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 const NS_R="http://schemas.openxmlformats.org/officeDocument/2006/relationships",NS_PR="http://schemas.openxmlformats.org/package/2006/relationships";
 const rel=(id,type,target)=>`<Relationship Id="${id}" Type="${NS_R}/${type}" Target="${target}"/>`;
-const colW=(head,rows,tot)=>{const wd=x=>Math.max(0,...String(x??"").split(/\s+/).map(w=>w.length)),lens=head.map((_,i)=>Math.max(4,Math.min(40,Math.max(String(head[i]).length,...rows.map(r=>String(r[i]??"").length)))));
-  /* minimum : le mot le plus long de la colonne, à environ 96 caractères par ligne */
-  let min=head.map((h,i)=>Math.min(24,Math.max(wd(h)*1.12,...rows.map(r=>wd(r[i]))))+2.6);const sm=min.reduce((a,c)=>a+c,0);if(sm>96)min=min.map(m=>m*96/sm);
-  const s=lens.reduce((a,c)=>a+c,0),fr=Math.max(0,96-min.reduce((a,c)=>a+c,0)),want=lens.map((l,i)=>Math.max(0,l*96/s-min[i])),sw=want.reduce((a,c)=>a+c,0);
+const colW=(head,rows,tot,cl=96)=>{const wd=x=>Math.max(0,...String(x??"").split(/\s+/).map(w=>w.length)),lens=head.map((_,i)=>Math.max(4,Math.min(40,Math.max(String(head[i]).length,...rows.map(r=>String(r[i]??"").length)))));
+  /* minimum : le mot le plus long de la colonne, cl caractères par ligne */
+  let min=head.map((h,i)=>Math.min(24,Math.max(wd(h)*1.12,...rows.map(r=>wd(r[i]))))+2.6);const sm=min.reduce((a,c)=>a+c,0);if(sm>cl)min=min.map(m=>m*cl/sm);
+  const s=lens.reduce((a,c)=>a+c,0),fr=Math.max(0,cl-min.reduce((a,c)=>a+c,0)),want=lens.map((l,i)=>Math.max(0,l*cl/s-min[i])),sw=want.reduce((a,c)=>a+c,0);
   const w=min.map((m,i)=>m+(sw?want[i]/sw:1/min.length)*fr),t=w.reduce((a,c)=>a+c,0);return w.map(x=>Math.floor(tot*x/t))};
 /* ----- Word (.docx) ----- */
 function makeDocx(h,p){
   /* même taille de texte et mêmes images que le PDF */
-  const Q=pdfPlan(h,p),imgs=[],title=docTitle(h),k0=Q.k,z=n=>Math.max(16,Math.round(n*k0)),pim=Q.im.slice(),B=Q.B.flatMap(b=>{if(b.t!=="img")return[b];const o=[];while(pim.length&&pim[0].k.split("#")[0]===b.k){const q=pim.shift(),nx=pim[0];o.push({t:"img",...q});if(!/#/.test(q.k)||/#(\d+)\/\1$/.test(q.k))break}return o.length?o:[b]});
+  const Q=pdfPlan(h,p),imgs=[],title=docTitle(h),[k0,NC]=Q.niv,z=n=>Math.max(16,Math.round(n*k0)),pim=Q.im.slice(),B=Q.B.flatMap(b=>{if(b.t!=="img")return[b];const o=[];while(pim.length&&pim[0].k.split("#")[0]===b.k){const q=pim.shift(),nx=pim[0];o.push({t:"img",...q});if(!/#/.test(q.k)||/#(\d+)\/\1$/.test(q.k))break}return o.length?o:[b]});
   const wide=B.some(b=>{if(b.t!=="img"||SPECS[b.k.split("#")[0]])return false;const d=diag(b.k,h);return d&&d.w>1900&&d.w/d.h>1.25});
-  const PW=wide?16838:11906,PH=wide?11906:16838,M=680,TW=PW-2*M;
+  const PW=wide?16838:11906,PH=wide?11906:16838,M=NC>1?560:680,TL=PW-2*M,CT=Math.floor((TL-(NC-1)*320)/NC);let TW=TL;
   const run=(t,o={})=>`<w:r><w:rPr>${o.b?"<w:b/>":""}${o.c?`<w:color w:val="${o.c}"/>`:""}${o.sz?`<w:sz w:val="${o.sz}"/>`:""}</w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;
   const runs=(t,o={})=>segs(t).map(s=>run(s.t,{...o,b:o.b||s.b})).join("");
   const para=(inner,st,ppr="")=>`<w:p><w:pPr>${st?`<w:pStyle w:val="${st}"/>`:""}${ppr}</w:pPr>${inner}</w:p>`;
   let o="",afterTitle=false;
-  for(const b of B){
+  /* deux colonnes : chaque changement de largeur ferme une section, sans changer de page */
+  const pg=(n,suite)=>`<w:sectPr>${suite?'<w:type w:val="continuous"/>':""}<w:pgSz w:w="${PW}" w:h="${PH}"${wide?' w:orient="landscape"':""}/><w:pgMar w:top="${M}" w:right="${M}" w:bottom="${M}" w:left="${M}" w:header="340" w:footer="340" w:gutter="0"/>${n>1?`<w:cols w:num="${n}" w:space="320"/>`:""}</w:sectPr>`;
+  let nc=1,sect=0;const coupe=n=>{if(n===nc)return;if(o){o+=`<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>${pg(nc,sect++)}</w:pPr></w:p>`}nc=n;TW=n>1?CT:TL};
+  for(let bi=0;bi<B.length;bi++){const b=B[bi];
+    if(NC>1){const s=b.t==="h2"||b.t==="h3"?B[bi+1]||b:b;coupe(b.t==="h1"||b.t==="p"&&afterTitle||pleine(s,CT/20,80)?1:NC)}
     if(b.t==="h1"){o+=para(run(b.x),"Title");afterTitle=true;continue}
     if(b.t==="p"){o+=para(runs(b.x,b.petit?{sz:z(18)}:{}),afterTitle?"Subtitle":"");afterTitle=false;continue}
     afterTitle=false;
     if(b.t==="h2"||b.t==="h3")o+=para(run(b.x),b.t==="h2"?"Heading1":"Heading2");
     else if(b.t==="ul")for(const i of b.items)o+=para(`<w:r><w:t>${i.c==null?(i.o?i.o+".":"•"):i.c?"☑":"☐"}</w:t></w:r><w:r><w:tab/></w:r>${runs(i.x)}`,"",`<w:keepLines/><w:spacing w:after="20"/><w:ind w:left="${300+(i.l||0)*300}" w:hanging="300"/>`);
-    else if(b.t==="table"){const cw=colW(b.head,b.rows,TW);
+    else if(b.t==="table"){const cw=colW(b.head,b.rows,TW,Math.min(96,TW/z(19)/10*1.95));
       const cell=(t,i,hd)=>`<w:tc><w:tcPr><w:tcW w:w="${cw[i]}" w:type="dxa"/>${hd?'<w:shd w:val="clear" w:color="auto" w:fill="E3EBFF"/>':""}</w:tcPr><w:p><w:pPr><w:spacing w:after="0"/></w:pPr>${runs(t,{b:hd,sz:z(19)})}</w:p></w:tc>`;
       o+=`<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/><w:tblBorders>${["top","left","bottom","right","insideH","insideV"].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="C9CED8"/>`).join("")}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="20" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="20" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cw.map(w=>`<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>`
         +`<w:tr><w:trPr><w:tblHeader/></w:trPr>${b.head.map((t,i)=>cell(t,i,1)).join("")}</w:tr>`+b.rows.map(r=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${b.head.map((_,i)=>cell(r[i]??"",i,0)).join("")}</w:tr>`).join("")+"</w:tbl>"+para("","",'<w:spacing w:after="0" w:line="80" w:lineRule="exact"/>')}
@@ -1282,7 +1302,7 @@ function makeDocx(h,p){
       const idx=imgs.push(d);const wE=Math.round((b.w||TW/20)*.97*12700),hE=Math.round(wE*d.h/d.w);
       o+=para(`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${wE}" cy="${hE}"/><wp:docPr id="${idx}" name="Schéma ${idx}" descr="${X(imgName(b.k,h))}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${idx}" name="schema${idx}.${d.ext}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg${idx}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${wE}" cy="${hE}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`,"",'<w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/>')}
   }
-  const doc=XH+`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="${NS_R}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${o}<w:sectPr><w:pgSz w:w="${PW}" w:h="${PH}"${wide?' w:orient="landscape"':""}/><w:pgMar w:top="${M}" w:right="${M}" w:bottom="${M}" w:left="${M}" w:header="340" w:footer="340" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const doc=XH+`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="${NS_R}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${o}${pg(nc,sect)}</w:body></w:document>`;
   const st=(id,name,ppr,rpr,extra="")=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/>${extra}<w:qFormat/><w:pPr>${ppr}</w:pPr><w:rPr>${rpr}</w:rPr></w:style>`;
   const styles=XH+`<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="${z(21)}"/><w:szCs w:val="${z(21)}"/><w:lang w:val="fr-FR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="50" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>`
    +st("Title","Title",'<w:keepNext/><w:spacing w:after="20"/>','<w:b/><w:color w:val="1D1F23"/><w:sz w:val="32"/><w:szCs w:val="32"/>')
@@ -1297,13 +1317,16 @@ function makeDocx(h,p){
   return zipStore(files,"application/vnd.openxmlformats-officedocument.wordprocessingml.document");
 }
 /* ----- PowerPoint (.pptx) ----- */
-function makePptx(h,p){
-  const B=parseMd(docMd(h,p));let deck=docTitle(h),meta="";const secs=[];let cur=null;
-  for(let i=0;i<B.length;i++){const b=B[i];
-    if(b.t==="h1"){deck=b.x;if(B[i+1]&&B[i+1].t==="p"){meta=B[i+1].x;i++}continue}
-    if(b.t==="h2"||b.t==="h3"){cur={title:b.x,blocks:[]};secs.push(cur);continue}
-    if(!cur){cur={title:deck,blocks:[]};secs.push(cur)}cur.blocks.push(b)}
-  const E=n=>Math.round(n*914400),SW=12192000,SH=6858000,slides=[];
+/* le moins de diapositives possible, puis le texte le plus grand : 16 points sur une colonne, jusqu'à 12 points sur trois colonnes */
+const NIVP=[[16,1],[14,1],[14,2],[12,2],[12,3]];
+function makePptx(h,p){let best=null;
+  for(const B of variantes(h,p))for(const n of NIVP){const r=pptx(h,B,n,true);if(!best||r<best.r)best={r,B,n};if(r===1)return pptx(h,B,n)}
+  return pptx(h,best.B,best.n)}
+function pptx(h,B0,[Z,NC],essai){
+  let deck=docTitle(h),meta="";const B=[];
+  B0.forEach((b,i)=>{if(b.t==="h1")deck=b.x;else if(b.t==="p"&&i&&B0[i-1].t==="h1")meta=b.x;else B.push(b)});
+  const slides=[];
+  const E=n=>Math.round(n*914400),SW=12192000,SH=6858000;
   const rp=o=>`<a:rPr lang="fr-FR" sz="${Math.round(o.sz*100)}"${o.b?' b="1"':""} dirty="0"><a:solidFill><a:srgbClr val="${o.c||"1D1F23"}"/></a:solidFill><a:latin typeface="Calibri"/><a:cs typeface="Calibri"/></a:rPr>`;
   const tr=(t,o)=>segs(t).map(s=>`<a:r>${rp({...o,b:o.b||s.b})}<a:t>${X(s.t)}</a:t></a:r>`).join("");
   const tp=(t,o)=>`<a:p><a:pPr${o.bul?' marL="342900" indent="-342900"':""}${o.al?` algn="${o.al}"`:""}>${o.sp?`<a:spcBef><a:spcPts val="${o.sp*100}"/></a:spcBef>`:""}${o.bul?`<a:buFont typeface="Arial"/><a:buChar char="${o.bul}"/>`:"<a:buNone/>"}</a:pPr>${tr(t,o)}</a:p>`;
@@ -1311,41 +1334,44 @@ function makePptx(h,p){
   const tbx=(id,x,y,w,hh,paras,anchor)=>`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Texte ${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr>${xf(x,y,w,hh)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="91440" tIns="45720" rIns="91440" bIns="45720" rtlCol="0" anchor="${anchor||"t"}"><a:normAutofit/></a:bodyPr><a:lstStyle/>${paras}</p:txBody></p:sp>`;
   const rct=(id,x,y,w,hh,fill)=>`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Forme ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>${xf(x,y,w,hh)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${fill}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/><a:p><a:endParaRPr lang="fr-FR"/></a:p></p:txBody></p:sp>`;
   const head=(t,n,N)=>rct(2,E(.6),E(.84),E(1.2),E(.05),"2F5BD3")+tbx(3,E(.5),E(.18),E(12.3),E(.62),tp(t,{sz:26,b:1}),"ctr")+tbx(4,E(.5),E(7.05),E(9),E(.35),tp("Consigne · "+deck,{sz:10,c:"8A90A0"}),"ctr")+tbx(5,E(11.3),E(7.05),E(1.55),E(.35),tp(n+" / "+N,{sz:10,c:"8A90A0",al:"r"}),"ctr");
-    if(p==="presentation"){/* couverture illustrée : seulement pour le modèle Présentation */const cov=(()=>{try{return diag("couverture",h)}catch(e){return null}})();
-  slides.push((n,N)=>{const tw=cov?E(5.6):E(11.4),pw=cov?SH*cov.w/cov.h:0;
-    return{sp:rct(2,0,0,SW,SH,"1D1F23")+rct(3,0,0,E(.3),SH,"2F5BD3")+tbx(4,E(.9),E(1.8),tw,E(2.8),tp(deck,{sz:cov?34:40,b:1,c:"FFFFFF"}),"b")+tbx(5,E(.9),E(4.8),tw,E(1.2),tp(meta,{sz:cov?16:18,c:"C9D6FF"}),"t")+tbx(6,E(.9),E(6.6),E(6),E(.4),tp("Consigne",{sz:12,c:"8FB0FF"}),"ctr")
-     +(cov?`<p:pic><p:nvPicPr><p:cNvPr id="7" name="Illustration" descr="Illustration de couverture"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${xf(SW-pw,0,pw,SH)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`:""),imgs:cov?[cov]:[]}})}
-  /* v77 : les rubriques se suivent sur la même diapositive tant qu'il reste de la place */
-  const Y0=1.02,Y1=6.98,LW=12.1,HL=(t,z,w)=>Math.max(1,Math.ceil(String(t).replace(/\*\*/g,"").length*z*.5/72/(w-.25)));let cur2=null;
-  const neuve=t=>{const S={t,y:Y0,els:[],imgs:[]};cur2=S;slides.push((n,N)=>{let id=10;return{sp:head(S.t,n,N)+S.els.map(f=>f(id++)).join(""),imgs:S.imgs}});return S};
+  /* v84 : tout le document se suit, sur une à trois colonnes ; Z taille du texte en points */
+  const Y0=.98,Y1=7.02,LW=12.1,/* lignes occupées : largeurs réelles des lettres (Calibri est 8 % plus étroite, 6 % en gras) */
+  HL=(t,z,w)=>{const k=z/1000/72*(/\*\*/.test(t)?.97:.93),mw=w-.205,lg=v=>toWin(v).reduce((a,c)=>a+(HW[c-32]||0),0)*k,sp=.228*z/72;let n=1,x=0;for(const m of String(t).replace(/\*\*/g,"").split(/\s+/)){const l=lg(m);if(x&&x+sp+l>mw){n++;x=l}else x+=(x?sp:0)+l;while(x>mw){n++;x-=mw}}return n};let cur2=null;
+  const neuve=()=>{const S={t:deck+(slides.some(q=>q.txt)?" (suite)":""),y:Y0,els:[],imgs:[]};cur2=S;const f=(n,N)=>{let id=10;return{sp:head(S.t,n,N)+S.els.map(f=>f(id++)).join(""),imgs:S.imgs}};f.txt=1;slides.push(f);return S};
   const pic=(id,k,x,y,w,hh)=>`<p:pic><p:nvPicPr><p:cNvPr id="${id}" name="Schéma ${id}" descr="${X(imgName(k,h))}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${xf(x,y,w,hh)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
-  const place=(hh,t)=>{if(!cur2||cur2.y+hh>Y1)neuve(t);return cur2};
-  const bloc=(paras,hh,t)=>{const S=place(hh,t),y=S.y,prev=S.txt;if(prev&&prev.fin===y){prev.p+=paras;prev.h+=hh;prev.fin=S.y+=hh;return}const o={p:paras,h:hh,fin:y+hh};S.txt=o;S.y+=hh;S.els.push(id=>tbx(id,E(.6),E(y),E(LW),E(o.h+.08),o.p,"t"))};
-  if(p!=="presentation"&&meta&&secs.length)bloc(tp(meta,{sz:13,c:"5D6270"}),HL(meta,13,LW)*.22+.06,deck);
-  for(const s of secs){let first=true;const suite=()=>s.title+(first?"":" (suite)");
-    const ouvre=hh=>{if(!first)return;/* titre de rubrique : en tête de diapositive, ou en sous-titre à la suite */
-      if(cur2&&cur2.y+.46+hh<=Y1&&(cur2.t!==s.title)){if(cur2.y>Y0||cur2.t===deck){cur2.txt=null;bloc(tp(s.title,{sz:18,b:1,c:"2F5BD3",sp:4}),.42,s.title)}}else if(!cur2||cur2.t!==s.title||cur2.y>Y0)neuve(s.title);first=false};
-    for(const b of s.blocks){
-      if(b.t==="p"||b.t==="ul"){const it=b.t==="p"?(b.petit?b.x.split(/(?<=[.!?…])\s+/).reduce((a,x)=>{if(a.length&&a[a.length-1].length+x.length<700)a[a.length-1]+=" "+x;else a.push(x);return a},[]):[b.x]).map(x=>({x,bul:false,petit:b.petit})):b.items;
-        for(const i of it){const z=i.petit?12:16,hh=HL(i.x,z,LW-(i.bul===false?0:.4))*z*1.21/72+.07;ouvre(hh);bloc(tp((i.c==null?(i.o?i.o+". ":""):i.c?"☑ ":"☐ ")+i.x,{sz:z,bul:i.bul===false||i.c!=null||i.o?null:"•",sp:4}),hh,suite())}}
-      else if(b.t==="table"){const cw=colW(b.head,b.rows,E(LW)),RH=(r,hd)=>Math.max(...b.head.map((_,i)=>HL((hd?b.head:r)[i]??"",12.6,cw[i]/914400+.02)))*.205+.1,h0=RH(b.head,1);
-        let r=0;ouvre(h0+RH(b.rows[0]||[]));
-        while(r<b.rows.length){let S=place(h0+RH(b.rows[r]),suite()),y=S.y,rows=[],hs=[];while(r<b.rows.length&&S.y+h0+hs.reduce((a,c)=>a+c,0)+RH(b.rows[r])<=Y1){hs.push(RH(b.rows[r]));rows.push(b.rows[r++])}
-          if(!rows.length){hs.push(RH(b.rows[r]));rows.push(b.rows[r++])}
-          const tot=h0+hs.reduce((a,c)=>a+c,0),ln=c=>`<a:${c} w="9525"><a:solidFill><a:srgbClr val="C9CED8"/></a:solidFill></a:${c}>`;S.y+=tot+.14;S.txt=null;
-          const tc=(t2,i,hd)=>`<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p>${String(t2).trim()?tr(t2,{sz:12,b:hd}):'<a:endParaRPr lang="fr-FR" sz="1200"/>'}</a:p></a:txBody><a:tcPr marL="73152" marR="73152" marT="36576" marB="36576" anchor="ctr">${["lnL","lnR","lnT","lnB"].map(c=>ln(c)).join("")}<a:solidFill><a:srgbClr val="${hd?"E3EBFF":"FFFFFF"}"/></a:solidFill></a:tcPr></a:tc>`;
-          const tbl=`<a:tbl><a:tblPr firstRow="1"/><a:tblGrid>${cw.map(w=>`<a:gridCol w="${w}"/>`).join("")}</a:tblGrid><a:tr h="${E(h0)}">${b.head.map((t2,i)=>tc(t2,i,1)).join("")}</a:tr>${rows.map((rw,q)=>`<a:tr h="${E(hs[q])}">${b.head.map((_,i)=>tc(rw[i]??"",i,0)).join("")}</a:tr>`).join("")}</a:tbl>`;
-          S.els.push(id=>`<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="Tableau ${id}"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${E(.6)}" y="${E(y)}"/><a:ext cx="${E(LW)}" cy="${E(tot)}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table">${tbl}</a:graphicData></a:graphic></p:graphicFrame>`)}}
-      else if(b.t==="img"){const auto=/^(?:infographie|carte)$/.test(b.k),ya=auto?.15:Y0,wp=12.3*72,hp=((auto?7:Y1)-ya)*72;
-        /* assez de place sous le texte de la diapositive en cours : l'image s'y met */
-        if(cur2&&!cur2.imgs.length&&Y1-cur2.y>2.5){const S=cur2,y=S.y+.08,g=fitImg(b.k,h,LW*72,(Y1-y)*72);if(g&&g.eff>=9.5){DSP[b.k]=g.sp;const d=diag(b.k,h);S.imgs.push(d);S.els.push(id=>pic(id,b.k,(SW-g.w*12700)/2,E(y),g.w*12700,g.h*12700));S.y=y+g.h/72+.1;S.txt=null;first=false;continue}}
-        const f=fitImg(b.k,h,wp,hp);if(!f)continue;
-        const met=(k,w,hh)=>{const d=diag(k,h);slides.push((n,N)=>({sp:(auto?"":head(s.title===deck?imgName(k,h):s.title,n,N))+pic(10,k,(SW-w*12700)/2,E(ya)+(hp-hh)*6350,w*12700,hh*12700),imgs:[d]}));if(!auto)cur2=null;/* après l'infographie, le texte continue sur la diapositive déjà commencée */};
-        /* rubrique qui ne contient que l'image : pas de diapositive vide */
-        if(f.eff>=8.5){DSP[b.k]=f.sp;met(b.k,f.w,f.h)}else for(const t of tranches(b.k,h,wp,hp,hp)){met(t.k,t.w,t.h)}first=false}
-    }
+  const CG=.25,CW=(LW-(NC-1)*CG)/NC,FT=Z>=14?12:11;
+  const elts=(b,w)=>{
+    if(b.t==="h2"||b.t==="h3"){const z=Z+2;return[{h:HL(b.x,z*1.05,w)*z*1.21/72+.05,g:.08,tete:1,p:tp(b.x,{sz:z,b:1,c:"2F5BD3",sp:4})}]}
+    if(b.t==="p"){const z=b.petit?(NC>1?11:12):b.meta?13:Z;return(b.petit?b.x.split(/(?<=[.!?…])\s+/).reduce((a,x)=>{if(a.length&&a[a.length-1].length+x.length<(NC>1?420:700))a[a.length-1]+=" "+x;else a.push(x);return a},[]):[b.x]).map(x=>({h:HL(x,z,w)*z*1.21/72+.05,g:0,p:tp(x,{sz:z,sp:3,c:b.meta?"5D6270":""})}))}
+    if(b.t==="ul")return b.items.map(i=>({h:HL(i.x,Z,w-.4)*Z*1.21/72+.05,g:0,p:tp((i.c==null?(i.o?i.o+". ":""):i.c?"☑ ":"☐ ")+i.x,{sz:Z,bul:i.c!=null||i.o?null:"•",sp:3})}));
+    if(b.t==="table"){const cw=colW(b.head,b.rows,E(w),Math.min(96,w*72/FT*1.95)),RH=(r)=>Math.max(...b.head.map((_,i)=>HL(r[i]??"",FT*1.02,cw[i]/914400+.04)))*FT*.0171+.09,h0=RH(b.head),tb={b,cw,h0,w};
+      return b.rows.map((r,n)=>{const hr=RH(r);return n?{h:hr,g:0,su:h0,r,tb,hr}:{h:h0+hr,g:.06,r,tb,hr}})}
+    return[]};
+  const tableau=(id,tb,rows,x,y)=>{const{b,cw,h0,w}=tb,ln=c=>`<a:${c} w="9525"><a:solidFill><a:srgbClr val="C9CED8"/></a:solidFill></a:${c}>`,tot=h0+rows.reduce((a,q)=>a+q.hr,0);
+    const tc=(t2,hd)=>`<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p>${String(t2).trim()?tr(String(t2).replace(/(\d) h(?![\wÀ-ÿ])/g,"$1\u00a0h"),{sz:FT,b:hd}):`<a:endParaRPr lang="fr-FR" sz="${FT*100}"/>`}</a:p></a:txBody><a:tcPr marL="73152" marR="73152" marT="27432" marB="27432" anchor="ctr">${["lnL","lnR","lnT","lnB"].map(c=>ln(c)).join("")}<a:solidFill><a:srgbClr val="${hd?"E3EBFF":"FFFFFF"}"/></a:solidFill></a:tcPr></a:tc>`;
+    const tbl=`<a:tbl><a:tblPr firstRow="1"/><a:tblGrid>${cw.map(v=>`<a:gridCol w="${v}"/>`).join("")}</a:tblGrid><a:tr h="${E(h0)}">${b.head.map(t2=>tc(t2,1)).join("")}</a:tr>${rows.map(q=>`<a:tr h="${E(q.hr)}">${b.head.map((_,i)=>tc(q.r[i]??"",0)).join("")}</a:tr>`).join("")}</a:tbl>`;
+    return`<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="Tableau ${id}"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${E(x)}" y="${E(y)}"/><a:ext cx="${E(w)}" cy="${E(tot)}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table">${tbl}</a:graphicData></a:graphic></p:graphicFrame>`};
+  /* une colonne : les textes qui se suivent forment une seule zone modifiable, les lignes d'un même tableau un seul tableau */
+  const ecrire=(S,r,w)=>{const y0=S.y;r.cols.forEach((col,i)=>{const x=.6+i*(CW+CG);for(let a=0;a<col.length;){const q=col[a];let z=a+1;
+      if(q.e.tb){while(z<col.length&&col[z].e.tb===q.e.tb)z++;const L=col.slice(a,z).map(v=>v.e),y=y0+q.y-(q.e.su||0);S.els.push(id=>tableau(id,q.e.tb,L,x,y))}
+      else{while(z<col.length&&!col[z].e.tb)z++;const L=col.slice(a,z),fin=L[L.length-1],hh=fin.y+fin.e.h-q.y+.08;S.els.push(id=>tbx(id,E(x),E(y0+q.y),E(w),E(hh),L.map(v=>v.e.p).join(""),"t"))}
+      a=z}});S.y+=r.h+.06};
+  let file=[];const vider=nc=>{const L=file;file=[];if(L.length)verser(L,nc,{dispo:()=>(cur2||neuve(),Y1-cur2.y),vierge:()=>cur2.y<=Y0,neuve,pose:r=>ecrire(cur2,r,nc===1?LW:CW)})};
+  if(meta&&B.length)file.push(...elts({t:"p",x:meta,meta:1},NC>1?CW:LW));
+  for(let bi=0;bi<B.length;bi++){const b=B[bi];
+    if(!pleine(b,CW,.95)||NC===1&&b.t!=="img"){file.push(...elts(b,CW));continue}
+    const tetes=[];while(file.length&&file[file.length-1].tete)tetes.unshift(file.pop());
+    if(b.t==="table"){vider(NC);file=[...tetes,...elts(b,LW)];vider(1);continue}
+    const auto=/^(?:infographie|carte)$/.test(b.k),seule=auto&&file.length<2&&!cur2,ya=auto?.15:Y0,wp=12.3*72,hp=((auto?7:Y1)-ya)*72;if(!seule)vider(NC);
+    /* assez de place sous le texte de la diapositive en cours : l'image s'y met */
+    if(cur2&&!cur2.imgs.length&&Y1-cur2.y>2.5){const S=cur2,y=S.y+.08,g=fitImg(b.k,h,LW*72,(Y1-y)*72);if(g&&g.eff>=(NC>1?8:9.5)){DSP[b.k]=g.sp;const d=diag(b.k,h);S.imgs.push(d);S.els.push(id=>pic(id,b.k,(SW-g.w*12700)/2,E(y),g.w*12700,g.h*12700));S.y=y+g.h/72+.1;continue}}
+    const f=fitImg(b.k,h,wp,hp);if(!f)continue;
+    const met=(k,w,hh)=>{const d=diag(k,h);slides.push((n,N)=>({sp:(auto?"":head(imgName(k,h),n,N))+pic(10,k,(SW-w*12700)/2,E(ya)+(hp-hh)*6350,w*12700,hh*12700),imgs:[d]}));if(!auto)cur2=null;/* après l'infographie, le texte continue sur la diapositive déjà commencée */};
+    if(f.eff>=7.2){DSP[b.k]=f.sp;met(b.k,f.w,f.h)}else for(const t of tranches(b.k,h,wp,hp,hp)){met(t.k,t.w,t.h)}
   }
-  if(!slides.length)neuve(deck);
+  vider(NC);
+  if(essai)return slides.length;
+  if(!slides.length)neuve();
   const N=slides.length,SP='xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="'+NS_R+'" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
   const files=[],ctSl=[];
   slides.forEach((fn,i)=>{const s=fn(i+1,N);
@@ -1374,20 +1400,28 @@ function toWin(s){const o=[],put=ch=>{const c=ch.codePointAt(0);if(c>=32&&c<127|
     const b=ch.normalize("NFKD").replace(/[\u0300-\u036f]/g,"");if(b!==ch)for(const x of b)put(x)}
   return o}
 /* v77 : le nombre de pages le plus bas, puis le texte le plus grand qui tient dans ce nombre de pages (jamais sous 9 points, 8 pour les propos relevés) */
-const NIV=[1,.95,.9,.86];
-function pdfPlan(h,p){const B=parseMd(docMd(h,p));let best=null;for(const k of NIV){const r=pdfPage(h,B,k,true);if(!best||r.n<best.n)best={n:r.n,k,B,im:r.im};if(r.n===1)break}return best}
-function makePdf(h,p){const q=pdfPlan(h,p);return pdfPage(h,q.B,q.k,false)}
-function pdfPage(h,B,K0,essai){
+/* v84 : [taille, colonnes]. D'abord une colonne, puis deux colonnes et des marges plus étroites (texte de 8,5 points au moins), et sans les répétitions si elles coûtent une page */
+const NIV=[[1,1],[.95,1],[.9,1],[.86,1]],NIV2=[[.9,2],[.86,2],[.81,2]];
+function variantes(h,p){const md=docMd(h,p),lire=r=>{REDUC=r;try{return parseMd(md)}finally{REDUC=0}},a=lire(0),b=lire(1);return JSON.stringify(a)===JSON.stringify(b)?[a]:[a,b]}
+function pdfPlan(h,p){const V=variantes(h,p);let best=null;
+  for(const N of[NIV,NIV2])for(const B of V)for(const n of N){const r=pdfPage(h,B,n,"essai");if(!best||r.n<best.n)best={n:r.n,niv:n,B,im:r.im};if(best.n===1)return best}
+  return best}
+function makePdf(h,p){const q=pdfPlan(h,p);return pdfPage(h,q.B,q.niv,"pdf")}
+/* impression : les mêmes pages que le PDF, dessinées dans la page */
+function pagesImp(h,p){const q=pdfPlan(h,p);return pdfPage(h,q.B,q.niv,"svg")}
+/* tableau trop large pour une colonne : il prend toute la largeur */
+const pleine=(b,cw,min)=>b.t==="img"||b.t==="table"&&cw/b.head.length<min;
+function pdfPage(h,B,[K0,NC],mode){const essai=mode==="essai",svg=mode==="svg",xe=s=>X(s).replace(/'/g,"&#39;");
   const title=docTitle(h),large=B.some(b=>{if(b.t!=="img"||SPECS[b.k])return false;const d=diag(b.k,h);return d&&d.w>1900&&d.w/d.h>1.25});
-  const PWd=large?842:595,PHt=large?595:842,M=34,CW=PWd-2*M,pages=[],used=[],im=[],BZ=10.5*K0,BL=BZ*1.24;let ops,y;
+  const PWd=large?842:595,PHt=large?595:842,M=NC>1?28:34,CW=PWd-2*M,GC=16,CC=(CW-(NC-1)*GC)/NC,pages=[],used=[],im=[],BZ=10.5*K0,BL=BZ*1.24;let ops,y;
   const newPage=()=>{ops=[];pages.push(ops);y=PHt-M};newPage();
   const col=hx=>{const n=parseInt(hx,16);return[n>>16&255,n>>8&255,n&255].map(v=>(v/255).toFixed(3)).join(" ")};
   const hexs=s=>"<"+toWin(s).map(c=>c.toString(16).padStart(2,"0")).join("")+">";
   const tw=(s,z,b)=>toWin(s).reduce((a,c)=>a+((b?HB:HW)[c-32]||0),0)*z/1000;
   const f2=n=>n.toFixed(2);
-  const T=(x,yy,s,z,b,c)=>ops.push(`BT /F${b?2:1} ${z} Tf ${col(c||"1D1F23")} rg ${f2(x)} ${f2(yy)} Td ${hexs(s)} Tj ET`);
-  const R=(x,yy,w,hh,c)=>ops.push(`${col(c)} rg ${f2(x)} ${f2(yy)} ${f2(w)} ${f2(hh)} re f`);
-  const Ln=(x1,y1,x2,y2,c)=>ops.push(`${col(c)} RG 0.6 w ${f2(x1)} ${f2(y1)} m ${f2(x2)} ${f2(y2)} l S`);
+  const T=(x,yy,s,z,b,c)=>ops.push(svg?`<text x="${f2(x)}" y="${f2(PHt-yy)}" font-size="${z}"${b?' font-weight="700"':""} fill="#${c||"1D1F23"}" textLength="${f2(tw(s,z,b))}" lengthAdjust="spacingAndGlyphs">${xe(s)}</text>`:`BT /F${b?2:1} ${z} Tf ${col(c||"1D1F23")} rg ${f2(x)} ${f2(yy)} Td ${hexs(s)} Tj ET`);
+  const R=(x,yy,w,hh,c)=>ops.push(svg?`<rect x="${f2(x)}" y="${f2(PHt-yy-hh)}" width="${f2(w)}" height="${f2(hh)}" fill="#${c}"/>`:`${col(c)} rg ${f2(x)} ${f2(yy)} ${f2(w)} ${f2(hh)} re f`);
+  const Ln=(x1,y1,x2,y2,c)=>ops.push(svg?`<path d="M${f2(x1)} ${f2(PHt-y1)}L${f2(x2)} ${f2(PHt-y2)}" stroke="#${c}" stroke-width=".6"/>`:`${col(c)} RG 0.6 w ${f2(x1)} ${f2(y1)} m ${f2(x2)} ${f2(y2)} l S`);
   const wrap=(s,z,b,mw)=>{const out=[];let cur="";for(let w of String(s).split(/\s+/).filter(Boolean)){
     while(tw(w,z,b)>mw){let i=w.length-1;while(i>1&&tw(w.slice(0,i),z,b)>mw)i--;if(cur){out.push(cur);cur=""}out.push(w.slice(0,i));w=w.slice(i)}
     const n=cur?cur+" "+w:w;if(tw(n,z,b)<=mw)cur=n;else{out.push(cur);cur=w}}
@@ -1400,33 +1434,45 @@ function pdfPage(h,B,K0,essai){
     if(cur.length)lines.push(cur);return lines.length?lines:[[]]};
   const DL=(x,yy,line,z,bb,c)=>{let xx=x;line.forEach((k,i)=>{if(i&&!k.g)xx+=sp*z;T(xx,yy,k.w,z,k.b||bb,c);xx+=tw(k.w,z,k.b||bb)})};
   const ensure=hh=>{if(y-hh<M+12)newPage()};
-  const texte=(x,z,lh,ind)=>{const L=wrapS(x,z,0,CW-ind);if(L.length<=10)ensure(L.length*lh+2);/* une phrase n'est pas partagée entre deux pages */return L};
-  const pose=(k,w,hh)=>{if(!essai){const d=diag(k,h);let ix=used.indexOf(d);if(ix<0)ix=used.push(d)-1;ops.push(`q ${f2(w)} 0 0 ${f2(hh)} ${f2(M+(CW-w)/2)} ${f2(y-hh)} cm /Im${ix+1} Do Q`)}im.push({k,w,h:hh});y-=hh+8};
+  /* éléments d'un bloc de texte pour une largeur donnée ; d(x, y) écrit vers le bas à partir de y */
+  const lignes=(L,z,lh,g,d)=>L.length<=10?[{h:L.length*lh,g,d:(x,yy)=>L.forEach((l,k)=>d(x,yy-lh*(k+1),l,k))}]:/* une phrase n'est pas partagée entre deux pages */L.map((l,k)=>({h:lh,g:k?0:g,d:(x,yy)=>d(x,yy-lh,l,k)}));
+  const elts=(b,w)=>{
+    if(b.t==="h2"||b.t==="h3"){const z=(b.t==="h2"?12.5:11.5)*(NC>1?.9:1),L=wrap(b.x,z,1,w-9),lh=z*1.15;return[{h:L.length*lh+1,g:NC>1?8:10,tete:1,d:(x,yy)=>{R(x,yy-L.length*lh+.5,3.5,L.length*lh,"2F5BD3");L.forEach((l,k)=>T(x+9,yy-z*.85-k*lh,l,z,1))}}]}
+    if(b.t==="p"){const z=b.petit?Math.max(8,BZ*.86):BZ;return lignes(wrapS(b.x,z,0,w),z,z*1.22,2,(x,yy,l)=>DL(x,yy,l,z,0))}
+    if(b.t==="ul")return b.items.flatMap((i,n)=>{const ind=(i.l||0)*12,dx=(i.c==null?16:20)+ind;
+      return lignes(wrapS(i.x,BZ,0,w-dx),BZ,BL,n?1.5:1,(x,yy,l,k)=>{if(!k)T(x+3+ind,yy,i.c==null?(i.o?i.o+".":"•"):i.c?"[x]":"[ ]",BZ,0,"2F5BD3");DL(x+dx,yy,l,BZ,0)})});
+    if(b.t==="table"){const Z=Math.max(NC>1?8:8.5,9.5*K0),cw=colW(b.head,b.rows,w,Math.min(96,w/Z*1.85)),LH=Z*1.2,
+      rang=(cells,hd)=>{const cl=cells.map((t,i)=>wrapS(t,Z,hd,cw[i]-8)),rh=Math.max(...cl.map(a=>a.length))*LH+(NC>1?4:5);return{rh,d:(x,yy)=>{if(hd)R(x,yy-rh,w,rh,"E3EBFF");
+        let xx=x;cl.forEach((a,i)=>{a.forEach((l,k)=>DL(xx+4,yy-LH*(k+1)+.6,l,Z,hd));Ln(xx,yy,xx,yy-rh,"C9CED8");xx+=cw[i]});Ln(x+w,yy,x+w,yy-rh,"C9CED8");Ln(x,yy,x+w,yy,"C9CED8");Ln(x,yy-rh,x+w,yy-rh,"C9CED8")}}};
+      const H=rang(b.head,1);return b.rows.map((r,n)=>{const q=rang(b.head.map((_,i)=>String(r[i]??"")),0);
+        /* l'en-tête est répété en haut de chaque colonne ou page */
+        return n?{h:q.rh,g:0,su:H.rh,d:(x,yy,haut)=>{if(haut)H.d(x,yy+H.rh);q.d(x,yy)}}:{h:H.rh+q.rh,g:3,d:(x,yy)=>{H.d(x,yy);q.d(x,yy-H.rh)}}})}
+    return[]};
+  let file=[];const vider=nc=>{const L=file;file=[];if(!L.length)return;if(y<PHt-M-1)y-=L[0].g||0;
+    verser(L,nc,{dispo:()=>y-M-12,vierge:()=>y>=PHt-M-1,neuve:newPage,pose:r=>{r.cols.forEach((c,i)=>c.forEach(q=>q.e.d(M+i*(CC+GC),y-q.y,q.haut)));y-=r.h}});y-=3};
+  const pose=(k,w,hh)=>{if(!essai){const d=diag(k,h);let ix=used.indexOf(d);if(ix<0)ix=used.push(d)-1;ops.push(svg?`<image href="${d.url}" x="${f2(M+(CW-w)/2)}" y="${f2(PHt-y)}" width="${f2(w)}" height="${f2(hh)}" preserveAspectRatio="none"/>`:`q ${f2(w)} 0 0 ${f2(hh)} ${f2(M+(CW-w)/2)} ${f2(y-hh)} cm /Im${ix+1} Do Q`)}im.push({k,w,h:hh});y-=hh+8};
   let afterTitle=false;
   for(let bi=0;bi<B.length;bi++){const b=B[bi];
     if(b.t==="h1"){const L=wrap(b.x,17,1,CW);for(const l of L){y-=18;T(M,y,l,17,1);y-=2}afterTitle=true;continue}
     if(b.t==="p"&&afterTitle){afterTitle=false;for(const l of wrapS(b.x,9.5,0,CW)){y-=12;DL(M,y,l,9.5,0,"5D6270")}y-=5;Ln(M,y,M+CW,y,"2F5BD3");y-=3;continue}
     afterTitle=false;
-    if(b.t==="h2"||b.t==="h3"){ensure(20+BL*3);y-=7;R(M,y-13,3.5,14,"2F5BD3");T(M+9,y-10.5,b.x,b.t==="h2"?12.5:11.5,1);y-=18}
-    else if(b.t==="p"){const z=b.petit?Math.max(8,BZ*.86):BZ,lh=z*1.22;for(const l of texte(b.x,z,lh,0)){ensure(lh);y-=lh;DL(M,y,l,z,0)}y-=3}
-    else if(b.t==="ul"){for(const i of b.items){const ind=(i.l||0)*12;
-      texte(i.x,BZ,BL,16+ind).forEach((l,k)=>{if(k)ensure(BL);y-=BL;if(!k)T(M+3+ind,y,i.c==null?(i.o?i.o+".":"•"):i.c?"[x]":"[ ]",BZ,0,"2F5BD3");DL(M+(i.c==null?16:20)+ind,y,l,BZ,0)});y-=1.5}y-=2}
-    else if(b.t==="table"){const cw=colW(b.head,b.rows,CW),Z=Math.max(8.5,9.5*K0),LH=Z*1.2;
-      const row=(cells,hd)=>{const cl=cells.map((t,i)=>wrapS(t,Z,hd,cw[i]-8)),n=Math.max(...cl.map(a=>a.length)),rh=n*LH+5;
-        if(y-rh<M+12){newPage();if(!hd)row(b.head,1)}
-        if(hd)R(M,y-rh,CW,rh,"E3EBFF");
-        let xx=M;cl.forEach((a,i)=>{a.forEach((l,k)=>DL(xx+4,y-LH*(k+1)+.6,l,Z,hd));Ln(xx,y,xx,y-rh,"C9CED8");xx+=cw[i]});Ln(M+CW,y,M+CW,y-rh,"C9CED8");Ln(M,y,M+CW,y,"C9CED8");Ln(M,y-rh,M+CW,y-rh,"C9CED8");y-=rh};
-      ensure(44);row(b.head,1);for(const r of b.rows)row(b.head.map((_,i)=>String(r[i]??"")),0);y-=5}
-    else if(b.t==="img"){const full=PHt-2*M-14,rem=y-M-14,vide=y>=PHt-M-1;let f=fitImg(b.k,h,CW,full);
+    const large2=pleine(b,CC,80);
+    if(!large2||NC===1&&b.t!=="img"){file.push(...elts(b,CC));continue}
+    /* image ou grand tableau : toute la largeur, avec son titre */
+    const tetes=[];while(file.length&&file[file.length-1].tete)tetes.unshift(file.pop());vider(NC);
+    if(b.t==="table"){file=[...tetes,...elts(b,CW)];vider(1)}
+    else if(b.t==="img"){for(const e of tetes){ensure(e.h+90);y-=e.g;e.d(M,y);y-=e.h+2}const full=PHt-2*M-14,rem=y-M-14,vide=y>=PHt-M-1;let f=fitImg(b.k,h,CW,full);
       if(!f){ensure(20);y-=14;T(M,y,b.k==="dessin"?"(Aucun dessin)":"(Schéma vide)",10,0,"5D6270");continue}
       /* dans la place restante si le texte y reste lisible, sinon page suivante, sinon en tranches */
       const g=rem>90?fitImg(b.k,h,CW,rem):null;
-      if(g&&g.eff>=8){DSP[b.k]=g.sp;pose(b.k,g.w,g.h)}
-      else if(f.eff>=7.8){if(!vide)newPage();DSP[b.k]=f.sp;pose(b.k,f.w,f.h)}
+      if(g&&(g.eff>=8||g.eff>=7.2&&bi===B.length-1&&g.eff>f.eff-1)){DSP[b.k]=g.sp;pose(b.k,g.w,g.h)}
+      else if(f.eff>=7.2){if(!vide)newPage();DSP[b.k]=f.sp;pose(b.k,f.w,f.h)}
       else for(const t of tranches(b.k,h,CW,rem>260?rem:full,full)){if(y-t.h<M+10)newPage();pose(t.k,t.w,t.h)}}
   }
+  vider(NC);
   if(essai)return{n:pages.length,im};
   pages.forEach((o,i)=>{ops=o;const ft="Consigne · "+tc(title,70),pn=(i+1)+" / "+pages.length;T(M,18,ft,8,0,"8A90A0");T(PWd-M-tw(pn,8,0),18,pn,8,0,"8A90A0")});
+  if(svg)return pages.map(o=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PWd} ${PHt}" font-family="Helvetica,Arial,Liberation Sans,sans-serif">${o.join("")}</svg>`);
   const chunks=[],offs=[];let pos=0;const put=x=>{const u=typeof x==="string"?u8(x):x;chunks.push(u);pos+=u.length};
   const obj=(n,body,stream)=>{offs[n]=pos;put(`${n} 0 obj\n${body}`);if(stream){put("\nstream\n");put(stream);put("\nendstream")}put("\nendobj\n")};
   put(new Uint8Array([37,80,68,70,45,49,46,52,10,37,226,227,207,211,10]));
@@ -1493,6 +1539,13 @@ $("sh-native").onclick=()=>busy($("sh-native"),async()=>{const blob=await buildF
   else await navigator.share({title:docTitle(curH),text:docPlain(curH,tpl).slice(0,3500)}).catch(()=>{})});
 $("sh-copy").onclick=()=>copyTxt(docPlain(curH,tpl),"Texte copié.");
 $("sh-link").onclick=()=>copyTxt($("sh-link").dataset.u,"Lien Drive copié.");
+/* v84 : l'impression sort les pages du PDF, au lieu de la page web qui s'étalait ou sortait blanche */
+const impFin=()=>{const e=$("imp84"),c=$("imp84css");if(e)e.remove();if(c)c.remove()};
+function impDeb(){impFin();if(!curH||$("rec").hidden||$("rres").hidden||editing||document.body.classList.contains("print-reg"))return;
+  let P;try{P=pagesImp(curH,tpl)}catch(e){return}
+  const paysage=/viewBox="0 0 842 /.test(P[0]);
+  document.body.insertAdjacentHTML("beforeend",'<style id="imp84css">@page{size:A4'+(paysage?" landscape":"")+';margin:0}#imp84{display:none}@media print{html,body{margin:0!important;padding:0!important;height:auto!important;background:#fff!important}body>*:not(#imp84){display:none!important}body #imp84,body #imp84 *{visibility:visible}#imp84{display:block}#imp84 svg{stroke:none;fill:none}#imp84 svg{display:block;width:100%;height:'+(paysage?"209.5mm":"296.5mm")+';break-inside:avoid}#imp84 svg+svg{break-before:page}}</style><div id="imp84">'+P.join("")+"</div>")}
+window.addEventListener("beforeprint",impDeb);window.addEventListener("afterprint",impFin);
 $("sh-print").onclick=()=>{try{window.print()}catch(e){}if(!SA)copyTxt(docPlain(curH,tpl),"Impression bloquée ici : texte copié.")};
 /* ----- dessin à main levée ----- */
 const DR={strokes:[],cur:null,col:"#1d1f23",wd:9,er:false};
@@ -2785,7 +2838,7 @@ $("rclose").addEventListener("click",()=>{rPaused=false;ctlRefresh()});
 $("mic").addEventListener("click",()=>{rPaused=false;ctlRefresh()});
 window.__dbg&&(window.__dbg.pf={rPause,rResume,rFin});
 
-/* ---- Infographie (image à partager) et illustration de couverture ---- */
+/* ---- Infographie (image à partager) ---- */
 function infoData(h){
   const A=AG.of(h),L0=h.loc||(h.man&&Object.keys(h.man).length),has=k=>!L0&&h[k]&&h[k].length;
   const acts=(has("actions")?h.actions:(A.actions||[])).filter(a=>a&&a.summary);
@@ -2827,19 +2880,7 @@ function drawInfo(h){
       y+=it.h+14});y+=14});
   x.fillStyle="#5d6b74";x.font="500 20px "+FONT;x.textAlign="center";x.fillText("Fait avec Consigne d'après la transcription du "+dd+". À vérifier avant diffusion.",W/2,H-P-6);
   return c}
-function drawCover(h){
-  const W=1000,H=1125,[c,x]=mkC(W,H);let sd=(Math.abs(Math.floor(h.t||1))%2147483647)||7;const rnd=()=>(sd=sd*48271%2147483647)/2147483647;
-  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#0d4a55");g.addColorStop(1,"#12232e");x.fillStyle=g;x.fillRect(0,0,W,H);
-  const gl=x.createRadialGradient(560,360,20,560,360,520);gl.addColorStop(0,"rgba(255,180,0,.28)");gl.addColorStop(1,"rgba(255,180,0,0)");x.fillStyle=gl;x.fillRect(0,0,W,H);
-  x.lineCap="round";for(let i=0;i<6;i++){const r=110+i*70;x.strokeStyle="rgba(255,180,0,"+(0.75-i*0.11)+")";x.lineWidth=7;x.beginPath();x.arc(500,380,r,-2.55,-0.59);x.stroke();x.beginPath();x.arc(500,380,r,0.59,2.55);x.stroke()}
-  x.fillStyle="#0b6e6d";x.beginPath();x.arc(500,380,88,0,7);x.fill();x.strokeStyle="#fff";x.lineWidth=9;x.fillStyle="#fff";
-  rrect(x,474,322,52,86,26);x.fill();x.beginPath();x.arc(500,392,42,0.15*Math.PI,0.85*Math.PI);x.stroke();x.beginPath();x.moveTo(500,436);x.lineTo(500,452);x.stroke();
-  let bx=-20;const base=H;while(bx<W){const w=70+Math.floor(rnd()*60),bh=200+Math.floor(rnd()*380);x.fillStyle=rnd()>.5?"#0e2a35":"#133846";x.fillRect(bx,base-bh,w,bh);
-    for(let wy=base-bh+22;wy<base-30;wy+=34)for(let wx=bx+12;wx<bx+w-18;wx+=26)if(rnd()>.62){x.fillStyle="rgba(255,180,0,"+(0.35+rnd()*0.5)+")";x.fillRect(wx,wy,12,16)}
-    bx+=w+6}
-  x.fillStyle="#ffb400";x.beginPath();x.arc(770,700,52,0,7);x.fill();x.strokeStyle="#12232e";x.lineWidth=13;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(746,702);x.lineTo(764,722);x.lineTo(796,680);x.stroke();
-  return c}
-window.__dbg&&(window.__dbg.info={drawInfo,drawCover,infoData});
+window.__dbg&&(window.__dbg.info={drawInfo,infoData});
 
 /* ---- Demander à toutes mes notes ; Revue de la semaine (Routine du lundi) ---- */
 function nSnip(h){return AG.of(h).ss||[]}
@@ -3701,10 +3742,14 @@ genMd=function(h,p){
     return L.join("\n")}
   return _gm.apply(this,arguments)};
 /* ---- dessin : infographie avec objets ---- */
-function drawInfo(h){
+/* textes écrits dans la dernière infographie dessinée : ils n'ont pas à être répétés dessous */
+let DIT=new Set();const ditK=s=>fullL(plain(String(s||"")).replace(/ \(niveau [^)]*\)\s*$/,"")).toLowerCase();
+function drawInfo(h){DIT=new Set();
   const D=infoData(h),ai=D.ai||null,X=ai||D.x||null;
+  /* à l'export sans IA : le même « En bref » que la présentation, pour ne pas l'écrire deux fois */
+  if(DRW&&!ai&&D.resume){const L0=h.loc||(h.man&&Object.keys(h.man).length),r=String((L0?"":h.resume)||AG.of(h).resume||"").split(/(?<=\.)\s+/).map(x=>x.replace(/\.$/,"")).filter(Boolean).slice(0,(RCN[rcGet().len]||RCN.std).rs).map(x=>AG.short(x,150));if(r.length)D.resume=r.join(". ")+"."}
   if(!D.acts.length&&!D.dec.length&&!D.risk.length&&!D.qs.length&&!D.resume&&!(X&&(X.deroule.length||(X.points||[]).length)))return null;
-  const tous=ai?retenir(h,ai,99):[],plein=D.acts.length+D.dec.length>4,NR=plein?8:12,der=X?(tous.length&&intitules(X.deroule)?[]:X.deroule.filter(a=>!tous.slice(0,NR).some(b=>pareil(a,b)))):[];
+  const tous=ai?retenir(h,ai,99):[],plein=D.acts.length+D.dec.length>4,NR=DRW?99:plein?8:12,der=X?(tous.length&&intitules(X.deroule)?[]:X.deroule.filter(a=>!tous.slice(0,NR).some(b=>pareil(a,b)))):[];
   const W=DRW||1080,P=44,FW=W-2*P;let IW=FW;const t=mkC(10,10)[1],B=[];
   const d0=new Date(h.t),dd=String(d0.getDate()).padStart(2,"0")+"/"+String(d0.getMonth()+1).padStart(2,"0")+"/"+d0.getFullYear();
   let title=docTitle(h);if(/^(?:Note vocale|Compte rendu de réunion)$/.test(title))title=(h.mode==="reunion"?"Réunion":"Note")+" du "+d0.getDate()+" "+MOIS[d0.getMonth()];
@@ -3717,6 +3762,7 @@ function drawInfo(h){
   if(D.resume){t.font="500 34px "+FONT;const BL=wrapL(t,fullL(D.resume),IW-64,60),bh=34+BL.length*46+30;
     B.push({h:bh,d:(x,y)=>{x.fillStyle="#dcebea";rrect(x,P,y,IW,bh,22);x.fill();x.fillStyle="#0b6e6d";x.font="700 22px "+FONT;x.fillText("En bref",P+32,y+22);x.fillStyle="#12232e";x.font="500 34px "+FONT;BL.forEach((s,i)=>x.fillText(s,P+32,y+58+i*46))}})}
   const KP=[["Décisions",D.dec.length,"#0b8043"],["Actions",D.acts.length,"#2f5bd3"],["Risques",D.risk.length,"#c0392b"],["À vérifier",D.qs.length,"#a06a00"]].filter(k=>k[1]>0);
+  if(D.resume)DIT.add(ditK(D.resume));for(const s of der)DIT.add(ditK(s));
   /* chiffres clés dits (IA) */
   if(X&&X.chiffres.length){const n=X.chiffres.length,g=14,w=(IW-(n-1)*g)/n;
     B.push({h:152,d:(x,y)=>{X.chiffres.forEach((k,i)=>{const kx=P+i*(w+g);x.fillStyle="#fff";rrect(x,kx,y,w,152,20);x.fill();x.fillStyle="#12232e";rrect(x,kx,y+142,w,10,5);x.fill();x.textAlign="center";
@@ -3749,7 +3795,7 @@ function drawInfo(h){
         x.fillStyle="#fff";rrect(x,P+74,yy,IW-74,s.h,16);x.fill();x.fillStyle="#12232e";x.font="500 28px "+FONT;s.L.forEach((l,j)=>x.fillText(l,P+96,yy+(s.h-s.L.length*36)/2+5+j*36));yy+=s.h+10})}})}
   /* échéances : actions datées dans l'ordre */
   const dated=D.acts.filter(a=>a.date&&!a.def&&a.dl!=="").sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
-  if(dated.length){t.font="500 27px "+FONT;const ev=dated.slice(0,6).map(a=>{const L=wrapL(t,fullL(a.summary),IW-250,60);return{a,L,h:Math.max(60,L.length*34+20)}});const hh=64+ev.reduce((s,e)=>s+e.h+8,0);
+  if(dated.length&&!DRW){/* à l'export, la date est déjà écrite sous chaque action */t.font="500 27px "+FONT;const ev=dated.slice(0,6).map(a=>{const L=wrapL(t,fullL(a.summary),IW-250,60);return{a,L,h:Math.max(60,L.length*34+20)}});const hh=64+ev.reduce((s,e)=>s+e.h+8,0);
     B.push({h:hh,d:(x,y)=>{x.fillStyle="#12232e";x.font="700 36px "+FONT;x.fillText("Échéances",P+8,y+8);let yy=y+64;
       x.strokeStyle="#c9d6da";x.lineWidth=4;x.beginPath();x.moveTo(P+30,yy+20);x.lineTo(P+30,yy+hh-64-ev[ev.length-1].h+20);x.stroke();
       ev.forEach(e=>{x.fillStyle="#2f5bd3";x.beginPath();x.arc(P+30,yy+20,13,0,7);x.fill();x.fillStyle="#fff";x.beginPath();x.arc(P+30,yy+20,5,0,7);x.fill();
@@ -3761,8 +3807,15 @@ function drawInfo(h){
   /* noms rétablis et passages à réécouter, en petit */
   {const N=notes78(ai);if(N.length){t.font="500 23px "+FONT;const L=N.flatMap(n=>wrapL(t,n,IW-20,60)),hh=L.length*31+8;B.push({h:hh,d:(x,y)=>{x.fillStyle="#4d5a63";x.font="500 23px "+FONT;L.forEach((l,i)=>x.fillText(l,P+10,y+4+i*31))}})}}
   function liste(SEC){t.font="500 30px "+FONT;
-  SEC.forEach(s=>{const k=s[3].length-s[4];/* rien ne disparaît en silence */if(k>1)s[3]=[...s[3].slice(0,s[4]),{l:"et "+k+" autres, dans le modèle Présentation",petit:1}]});
+  if(!DRW)SEC.forEach(s=>{const k=s[3].length-s[4];/* rien ne disparaît en silence */if(k>1)s[3]=[...s[3].slice(0,s[4]),{l:"et "+k+" autres, dans le modèle Présentation",petit:1}]});
   SEC.forEach(s=>s[3].forEach(it=>{it.L=wrapL(t,it.l,IW-130-(it.lv?120:0),60);it.h=it.L.length*40+(it.m?32:0)+30}));
+  for(const s of SEC)for(const it of s[3])DIT.add(ditK(it.l));
+  /* v84 : en colonnes, une rubrique peut continuer dans la colonne suivante, avec son nom rappelé */
+  if(DRC>1){const PY=11;SEC.forEach(([n,col,ic,items])=>items.forEach((it,k)=>{const h0=k?0:62,bh=it.L.length*38+(it.m?30:0)+PY*2,carte=(x,y)=>{x.fillStyle="#fff";rrect(x,P,y,IW,bh,14);x.fill();x.fillStyle=col;rrect(x,P,y,10,bh,5);x.fill();x.fillStyle="#12232e";x.font="500 30px "+FONT;it.L.forEach((s,i)=>x.fillText(s,P+30,y+PY+3+i*38));
+      if(it.m){x.fillStyle=col;x.font="600 24px "+FONT;x.fillText(it.m,P+30,y+PY+it.L.length*38+1)}
+      if(it.lv){x.fillStyle=lv[it.lv]||col;rrect(x,P+IW-126,y+PY,110,34,17);x.fill();x.fillStyle="#fff";x.font="700 20px "+FONT;x.textAlign="center";x.fillText(it.lv,P+IW-71,y+PY+7);x.textAlign="left"}};
+    B.push({h:h0+bh,g:k?9:24,su:k?44:0,d:(x,y,haut)=>{if(!k){x.fillStyle=col;x.beginPath();x.arc(P+26,y+26,25,0,7);x.fill();x.fillStyle="#fff";x.font="700 29px "+FONT;x.textAlign="center";x.textBaseline="middle";x.fillText(ic,P+26,y+27);x.textAlign="left";x.textBaseline="top";x.fillStyle="#12232e";x.font="700 34px "+FONT;x.fillText(n,P+66,y+10)}
+      else if(haut){x.fillStyle=col;x.font="700 26px "+FONT;x.fillText(n+" (suite)",P+4,y-40)}carte(x,y+h0)}})}));return}
   SEC.forEach(([n,col,ic,items])=>{const hh=70+items.reduce((a,it)=>a+it.h+14,0);
     B.push({h:hh,d:(x,y)=>{x.fillStyle=col;x.beginPath();x.arc(P+28,y+30,28,0,7);x.fill();x.fillStyle="#fff";x.font="700 32px "+FONT;x.textAlign="center";x.textBaseline="middle";x.fillText(ic,P+28,y+31);
       x.textAlign="left";x.textBaseline="top";x.fillStyle="#12232e";x.font="700 36px "+FONT;x.fillText(n,P+72,y+12);let yy=y+70;
@@ -3771,8 +3824,9 @@ function drawInfo(h){
         if(it.lv){x.fillStyle=lv[it.lv]||col;rrect(x,P+IW-130,yy+14,110,34,17);x.fill();x.fillStyle="#fff";x.font="700 20px "+FONT;x.textAlign="center";x.fillText(it.lv,P+IW-75,yy+21);x.textAlign="left"}
         yy+=it.h+14})}})});}
   function SEC0(){liste([["À retenir","#0b6e6d","★",tous.map(l=>({l:fullL(l)})),NR]])}
-  const hT=B.slice(0,nTop).reduce((a,b)=>a+b.h+24,0),{pos,h:hC}=colPose(B.slice(nTop).map(b=>b.h+24),DRC),H=P+hT+hC+60,[c,x]=mkC(W,H);x.fillStyle="#eef3f4";x.fillRect(0,0,W,H);x.textBaseline="top";x.textAlign="left";
-  let y=P;IW=FW;B.forEach((b,i)=>{x.textAlign="left";x.textBaseline="top";if(i<nTop){b.d(x,y);y+=b.h+24;return}IW=CWc;const q=pos[i-nTop];x.save();x.translate(q.c*(CWc+GC),0);b.d(x,y+q.y);x.restore()});
+  const hT=B.slice(0,nTop).reduce((a,b)=>a+b.h+24,0),R=equilibrer(B.slice(nTop).map(b=>({...b,g:b.g===undefined?24:b.g})),DRC,1e9),H=P+hT+R.h+24+60,[c,x]=mkC(W,H);x.fillStyle="#eef3f4";x.fillRect(0,0,W,H);x.textBaseline="top";x.textAlign="left";
+  let y=P;IW=FW;for(const b of B.slice(0,nTop)){x.textAlign="left";x.textBaseline="top";b.d(x,y);y+=b.h+24}
+  IW=CWc;R.cols.forEach((col,ci)=>{x.save();x.translate(ci*(CWc+GC),0);for(const q of col){x.textAlign="left";x.textBaseline="top";q.e.d(x,y+q.y,q.haut)}x.restore()});
   x.fillStyle="#5d6b74";x.font="500 20px "+FONT;x.textAlign="center";x.fillText("Fait avec Consigne d'après la transcription du "+dd+". À vérifier avant diffusion.",W/2,H-P-10);
   return c}
 window.__dbg&&(window.__dbg.v60={infoClean,aiInfoRun,drawInfo});
@@ -3781,7 +3835,7 @@ window.__dbg&&(window.__dbg.v60={infoClean,aiInfoRun,drawInfo});
 const _of=AG.of;
 AG.of=function(h){const A=_of.apply(this,arguments),o=h&&h.aiinfo;if(!o)return A;
   const acts=o.actions.map(a=>{const b=localParse(a.summary);b.summary=a.summary;b.owner=a.owner||"";b.constat=a.constat||"";b.obs=a.observation||"";b.src=a.summary;
-    if(a.date){b.date=a.date;b.time=a.time||b.time||"09:00";b.dl=dmy(b)+(a.time?" "+tmS(b):"")}else{b.dl="";b.def=1}return b});
+    if(a.date){b.def=0;b.date=a.date;b.time=a.time||b.time||"09:00";b.dl=dmy(b)+(a.time?" "+tmS(b):"")}else{b.dl="";b.def=1}return b});
   return{...A,constats:o.constats||[],resume:o.synthese||o.enbref||A.resume,decisions:o.decisions,actions:acts,questions:o.questions.map(q=>({q,r:""})),risques:o.risques.map(r=>r.t),points:o.points.length?o.points:(o.deroule.length?o.deroule:A.points),chrono:o.deroule.length?o.deroule:A.chrono,who:A.who,keys:o.points.slice(0,4)}};
 /* lancement automatique dès qu'un rendu s'affiche et qu'une IA est disponible */
 const _rd=renderDoc;
@@ -4038,13 +4092,30 @@ parseMd=function(md){const B=_pm64.apply(this,arguments);if(!EXP64||!curH)return
   const out=[];
   for(let i=0;i<B.length;i++){const b=B[i],n=B[i+1];
     if(b.t==="h2"&&b.x==="Informations"&&n&&n.t==="table"&&n.head[0]==="Rubrique"){const x=n.rows.map(r=>"**"+r[0]+" :** "+r[1]).join(" · "),k=out.findIndex(q=>q.t==="h1");if(k>=0&&out[k+1]&&out[k+1].t==="p")out[k+1]={t:"p",x};else out.push({t:"p",x});i++;continue}
-    if(b.t==="h2"&&/^(?:Propos relevés|Autres faits dits)/.test(b.x)&&n&&n.t==="ul"){out.push(b,{t:"p",x:n.items.map(q=>q.x).join(" "),petit:1});i++;continue}
+    if(b.t==="h2"&&/^(?:Propos relevés|Autres faits dits)/.test(b.x)&&n&&n.t==="ul"){out.push(b,{t:"p",x:n.items.map(q=>q.x).join(" "),src:n.items.map(q=>q.x),petit:1});i++;continue}
     out.push(b)}
-  const im=out.findIndex(b=>b.t==="img");if(im>0&&im<=2&&out.length===im+1&&/^(?:infographie|carte)$/.test(out[im].k)&&diag(out[im].k,curH))return out.slice(im);
+  alleger(out,md);
+  const im=out.findIndex(b=>b.t==="img");if(im>0&&im<=3&&(out.length===im+1||REDUC)&&/^(?:infographie|carte)$/.test(out[im].k)&&out.slice(0,im).every((b,i)=>i<2||b.t==="h2"&&b.x==="Infographie")&&diag(out[im].k,curH))return out.slice(im);
   return out};
+/* v84 : REDUC = version sans répétition, essayée quand la version entière prend une page de plus. Seul un texte déjà écrit ailleurs dans le même document est retiré ; un texte modifié à la main n'est jamais touché. */
+let REDUC=0;
+function alleger(out,md){
+  /* colonne de tableau entièrement vide */
+  for(const b of out)if(b.t==="table"&&b.rows.length)for(let c=b.head.length-1;c>0;c--)if(b.rows.every(r=>/^\s*—?\s*$/.test(r[c]??""))){b.head=b.head.filter((_,i)=>i!==c);b.rows=b.rows.map(r=>r.filter((_,i)=>i!==c))}
+  if(!REDUC||Object.values(curH.docs||{}).includes(md))return;
+  const sansVide=()=>{for(let i=out.length-1;i>=0;i--)if((out[i].t==="ul"||out[i].t==="table")&&!(out[i].items||out[i].rows).length)out.splice(i,1);for(let i=out.length-1;i>=0;i--)if(out[i].t==="h2"&&(!out[i+1]||out[i+1].t==="h2"))out.splice(i,1)};
+  const k=out.findIndex(b=>b.t==="h2"&&/^Propos relevés/.test(b.x));
+  if(k>0&&out[k+1]&&out[k+1].t==="p"){const U=out.slice(0,k).flatMap(b=>b.t==="ul"?b.items.map(i=>i.x):b.t==="table"?b.rows.map(r=>r.join(" ")):[]).map(plain);
+    const ps=out[k+1].src.filter(x=>!FID.couvert(x,U));out[k]={t:"h2",x:"Propos relevés non repris ci-dessus (tels que dictés)"};if(ps.length)out[k+1]={...out[k+1],x:ps.join(" "),src:ps};else out.splice(k,2)}
+  const im=out.findIndex(b=>b.t==="img"&&b.k==="infographie");
+  if(im>=0&&out.length>im+1&&mesure("infographie",curH,[2100,2])){MES=1;try{dessine("infographie",curH,[2100,2])}finally{MES=0}
+    const dit=x=>DIT.has(ditK(x));for(let i=out.length-1;i>=0;i--){const b=out[i];if(b.t==="ul")b.items=b.items.filter(q=>!dit(q.x));else if(b.t==="table")b.rows=b.rows.filter(r=>!dit(r[0]));else if(b.t==="p"&&i>1&&dit(b.x))out.splice(i,1)}
+    sansVide()}
+  const pl=out.findIndex(b=>b.t==="img"&&b.k==="plan");
+  if(pl>=0){const A=new Set((curH.actions||[]).map(a=>ditK(a.summary)));for(const b of out)if(b.t==="table")b.rows=b.rows.filter(r=>!A.has(ditK(r[0])));else if(b.t==="ul")b.items=b.items.filter(q=>!A.has(ditK(q.x)));sansVide()}}
 const _mk64={pdf:makePdf,docx:makeDocx,pptx:makePptx};
 const w64=(f,fl)=>function(){EXP64=fl;for(const k in MEMO)delete MEMO[k];DSP={};try{return f.apply(this,arguments)}finally{EXP64=0;DSP={};for(const k in MEMO)delete MEMO[k]}};
-makePdf=w64(_mk64.pdf,1);makeDocx=w64(_mk64.docx,1);makePptx=w64(_mk64.pptx,2);
+makePdf=w64(_mk64.pdf,1);makeDocx=w64(_mk64.docx,1);makePptx=w64(_mk64.pptx,2);pagesImp=w64(pagesImp,1);
 /* ---- v66 : ne rien inventer : niveaux de risque non dits retirés, responsables et dates absents de la transcription effacés ---- */
 const _ic66=infoClean;
 infoClean=function(j){const o=_ic66.apply(this,arguments);if(!o)return o;
