@@ -12,8 +12,8 @@ const moyen=(P.join(". ")+". "+A.join(". ")+". ").repeat(2),long=Array.from({len
   /* une colonne de tableau vide (« — » partout) n'est plus imprimée */
   const sansVide=md=>md.replace(/(?:^\|.*\n?)+/gm,t=>{const L=t.trim().split("\n").map(l=>l.split("|").slice(1,-1).map(c=>c.trim())),k=L[0].map((_,i)=>!i||L.slice(2).some(r=>r[i]&&r[i]!=="—"));return L.map(r=>"| "+r.filter((_,i)=>k[i]).join(" | ")+" |").join("\n")+"\n"});
   const mots=t=>t.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim().split(" ").filter(Boolean),compte=L=>{const o=new Map();for(const w of L)o.set(w,(o.get(w)||0)+1);return o};
-  /* v84 : une page par rendu, une diapositive sauf pour le procès-verbal et le modèle Complet des longues notes */
-  const MAXP=(n,f,m)=>f==="pdf"?1:f==="pptx"?(n==="long"&&/^(?:pv|complet)$/.test(m)?2:1):1e9;
+  /* v84 : une page par rendu, une diapositive sauf pour la présentation (couverture demandée par YORO), le procès-verbal et le modèle Complet des longues notes */
+  const MAXP=(n,f,m)=>f==="pdf"?1:f==="pptx"?(m==="presentation"||n==="long"&&/^(?:pv|complet)$/.test(m)?2:1):1e9;
   for(const[n,txt,k]of[["moyen",moyen,4],["long",long,6]]){
     await ev(`(async([t,ia])=>{resetRec();setMode("reunion");await analyse(t);curH.aiinfo=infoClean(ia);const A=AG.of(curH);Object.assign(curH,{resume:A.resume,decisions:A.decisions,points:A.points,risques:A.risques,questions:A.questions,actions:A.actions});for(const k in dcache)delete dcache[k]})(window.__a)`,[txt,info(k)]);
     const trop=[],perdus=[],K=await ev("allTpls().map(x=>x[0])");

@@ -1044,7 +1044,7 @@ const TPLS=[
  ["entretien","Entretien","Profil, synthèse de l'échange, points forts, points de vigilance, suites."],
  ["cours","Cours / formation","Notions clés, à retenir, questions de révision."],
  ["infographie","Infographie","Résumé visuel à partager en image : en bref, chiffres, décisions, actions, risques."],
- ["presentation","Présentation","En bref, infographie, décisions, actions, risques, sur le moins de diapositives possible."],
+ ["presentation","Présentation","Couverture illustrée, en bref, infographie, décisions, actions, risques, sur le moins de diapositives possible."],
  ["carte","Carte mentale","Schéma des idées : points clés, décisions, actions, risques, questions."],
  ["processus","Processus","Schéma en étapes : les actions dans l'ordre, reliées par des flèches."],
  ["plan","Plan d'actions","Tableau par jour des actions, avec le détail en tableau."],
@@ -1214,7 +1214,7 @@ function drawDessin(h){const st=h.dessin&&h.dessin.strokes;if(!st||!st.length)re
 const dcache={},IMGS={};
 const vkey=(h,id)=>h.t+":"+id;
 const b64u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-function dessine(kind,h,sp){const F={carte:drawMap,plan:drawPlan,processus:drawProc,dessin:drawDessin,infographie:drawInfo}[kind];
+function dessine(kind,h,sp){const F={carte:drawMap,plan:drawPlan,processus:drawProc,dessin:drawDessin,infographie:drawInfo,couverture:drawCover}[kind];
   DRW=sp?sp[0]:0;DRC=sp?sp[1]:1;try{return F(h)}finally{DRW=0;DRC=1}}
 /* meilleur dessin pour une place donnée (en points) : le texte le plus grand possible. eff : taille du texte une fois imprimé */
 const SPECS={infographie:[[1080,1],[1200,1],[1350,1],[1500,1],[1650,1],[1800,1],[1900,2],[2100,2],[2300,2],[2850,3],[3150,3],[3500,3],[3400,4],[3800,4],[4300,4],[4300,5],[4800,5],[5400,5]],plan:[[1190,4],[910,3],[620,2],[1480,5],[1770,6],[2060,7]],carte:[[1080,1],[1200,1],[1350,1],[1500,1],[1650,1],[1800,1],[1400,2],[1600,2],[1850,2],[2100,2],[2100,3],[2500,3],[2900,3]]};SPECS.processus=[[1000,1],...SPECS.carte.slice(1)];
@@ -1319,10 +1319,10 @@ function makeDocx(h,p){
 /* ----- PowerPoint (.pptx) ----- */
 /* le moins de diapositives possible, puis le texte le plus grand : 16 points sur une colonne, jusqu'à 12 points sur trois colonnes */
 const NIVP=[[16,1],[14,1],[14,2],[12,2],[12,3]];
-function makePptx(h,p){let best=null;
-  for(const B of variantes(h,p))for(const n of NIVP){const r=pptx(h,B,n,true);if(!best||r<best.r)best={r,B,n};if(r===1)return pptx(h,B,n)}
-  return pptx(h,best.B,best.n)}
-function pptx(h,B0,[Z,NC],essai){
+function makePptx(h,p){let best=null;const V=variantes(h,p);
+  for(const B of V)for(const n of NIVP){const r=pptx(h,B,n,true);if(!best||r<best.r)best={r,B,n};if(r===1)break}
+  return pptx(h,best.B,best.n,false,p==="presentation"&&{/* date et participants, même quand le titre est porté par l'infographie */meta:V[0][1]&&V[0][1].t==="p"?V[0][1].x:""})}
+function pptx(h,B0,[Z,NC],essai,couv){
   let deck=docTitle(h),meta="";const B=[];
   B0.forEach((b,i)=>{if(b.t==="h1")deck=b.x;else if(b.t==="p"&&i&&B0[i-1].t==="h1")meta=b.x;else B.push(b)});
   const slides=[];
@@ -1334,6 +1334,10 @@ function pptx(h,B0,[Z,NC],essai){
   const tbx=(id,x,y,w,hh,paras,anchor)=>`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Texte ${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr>${xf(x,y,w,hh)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="91440" tIns="45720" rIns="91440" bIns="45720" rtlCol="0" anchor="${anchor||"t"}"><a:normAutofit/></a:bodyPr><a:lstStyle/>${paras}</p:txBody></p:sp>`;
   const rct=(id,x,y,w,hh,fill)=>`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Forme ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>${xf(x,y,w,hh)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${fill}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/><a:p><a:endParaRPr lang="fr-FR"/></a:p></p:txBody></p:sp>`;
   const head=(t,n,N)=>rct(2,E(.6),E(.84),E(1.2),E(.05),"2F5BD3")+tbx(3,E(.5),E(.18),E(12.3),E(.62),tp(t,{sz:26,b:1}),"ctr")+tbx(4,E(.5),E(7.05),E(9),E(.35),tp("Consigne · "+deck,{sz:10,c:"8A90A0"}),"ctr")+tbx(5,E(11.3),E(7.05),E(1.55),E(.35),tp(n+" / "+N,{sz:10,c:"8A90A0",al:"r"}),"ctr");
+  if(couv&&!essai){/* couverture illustrée : seulement pour le modèle Présentation */const cov=(()=>{try{return diag("couverture",h)}catch(e){return null}})();
+  slides.push((n,N)=>{const tw=cov?E(5.6):E(11.4),pw=cov?SH*cov.w/cov.h:0;
+    return{sp:rct(2,0,0,SW,SH,"1D1F23")+rct(3,0,0,E(.3),SH,"2F5BD3")+tbx(4,E(.9),E(1.8),tw,E(2.8),tp(deck,{sz:cov?34:40,b:1,c:"FFFFFF"}),"b")+tbx(5,E(.9),E(4.8),tw,E(1.2),tp(meta||couv.meta,{sz:cov?16:18,c:"C9D6FF"}),"t")+tbx(6,E(.9),E(6.6),E(6),E(.4),tp("Consigne",{sz:12,c:"8FB0FF"}),"ctr")
+     +(cov?`<p:pic><p:nvPicPr><p:cNvPr id="7" name="Illustration" descr="Illustration de couverture"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${xf(SW-pw,0,pw,SH)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`:""),imgs:cov?[cov]:[]}})}
   /* v84 : tout le document se suit, sur une à trois colonnes ; Z taille du texte en points */
   const Y0=.98,Y1=7.02,LW=12.1,/* lignes occupées : largeurs réelles des lettres (Calibri est 8 % plus étroite, 6 % en gras) */
   HL=(t,z,w)=>{const k=z/1000/72*(/\*\*/.test(t)?.97:.93),mw=w-.205,lg=v=>toWin(v).reduce((a,c)=>a+(HW[c-32]||0),0)*k,sp=.228*z/72;let n=1,x=0;for(const m of String(t).replace(/\*\*/g,"").split(/\s+/)){const l=lg(m);if(x&&x+sp+l>mw){n++;x=l}else x+=(x?sp:0)+l;while(x>mw){n++;x-=mw}}return n};let cur2=null;
@@ -2838,7 +2842,7 @@ $("rclose").addEventListener("click",()=>{rPaused=false;ctlRefresh()});
 $("mic").addEventListener("click",()=>{rPaused=false;ctlRefresh()});
 window.__dbg&&(window.__dbg.pf={rPause,rResume,rFin});
 
-/* ---- Infographie (image à partager) ---- */
+/* ---- Infographie (image à partager) et illustration de couverture ---- */
 function infoData(h){
   const A=AG.of(h),L0=h.loc||(h.man&&Object.keys(h.man).length),has=k=>!L0&&h[k]&&h[k].length;
   const acts=(has("actions")?h.actions:(A.actions||[])).filter(a=>a&&a.summary);
@@ -2880,7 +2884,19 @@ function drawInfo(h){
       y+=it.h+14});y+=14});
   x.fillStyle="#5d6b74";x.font="500 20px "+FONT;x.textAlign="center";x.fillText("Fait avec Consigne d'après la transcription du "+dd+". À vérifier avant diffusion.",W/2,H-P-6);
   return c}
-window.__dbg&&(window.__dbg.info={drawInfo,infoData});
+function drawCover(h){
+  const W=1000,H=1125,[c,x]=mkC(W,H);let sd=(Math.abs(Math.floor(h.t||1))%2147483647)||7;const rnd=()=>(sd=sd*48271%2147483647)/2147483647;
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#0d4a55");g.addColorStop(1,"#12232e");x.fillStyle=g;x.fillRect(0,0,W,H);
+  const gl=x.createRadialGradient(560,360,20,560,360,520);gl.addColorStop(0,"rgba(255,180,0,.28)");gl.addColorStop(1,"rgba(255,180,0,0)");x.fillStyle=gl;x.fillRect(0,0,W,H);
+  x.lineCap="round";for(let i=0;i<6;i++){const r=110+i*70;x.strokeStyle="rgba(255,180,0,"+(0.75-i*0.11)+")";x.lineWidth=7;x.beginPath();x.arc(500,380,r,-2.55,-0.59);x.stroke();x.beginPath();x.arc(500,380,r,0.59,2.55);x.stroke()}
+  x.fillStyle="#0b6e6d";x.beginPath();x.arc(500,380,88,0,7);x.fill();x.strokeStyle="#fff";x.lineWidth=9;x.fillStyle="#fff";
+  rrect(x,474,322,52,86,26);x.fill();x.beginPath();x.arc(500,392,42,0.15*Math.PI,0.85*Math.PI);x.stroke();x.beginPath();x.moveTo(500,436);x.lineTo(500,452);x.stroke();
+  let bx=-20;const base=H;while(bx<W){const w=70+Math.floor(rnd()*60),bh=200+Math.floor(rnd()*380);x.fillStyle=rnd()>.5?"#0e2a35":"#133846";x.fillRect(bx,base-bh,w,bh);
+    for(let wy=base-bh+22;wy<base-30;wy+=34)for(let wx=bx+12;wx<bx+w-18;wx+=26)if(rnd()>.62){x.fillStyle="rgba(255,180,0,"+(0.35+rnd()*0.5)+")";x.fillRect(wx,wy,12,16)}
+    bx+=w+6}
+  x.fillStyle="#ffb400";x.beginPath();x.arc(770,700,52,0,7);x.fill();x.strokeStyle="#12232e";x.lineWidth=13;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(746,702);x.lineTo(764,722);x.lineTo(796,680);x.stroke();
+  return c}
+window.__dbg&&(window.__dbg.info={drawInfo,drawCover,infoData});
 
 /* ---- Demander à toutes mes notes ; Revue de la semaine (Routine du lundi) ---- */
 function nSnip(h){return AG.of(h).ss||[]}
